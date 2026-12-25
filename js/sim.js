@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - the yearly simulation (Age Up)
+   SECOND CHANCE - the yearly simulation (Age Up)
    Order: school -> work -> money -> body -> people -> death ->
    events. Each step reads/writes G and logs what happened.
    ============================================================ */
@@ -13,8 +13,12 @@ function ageUp(s) {
   p.age++;
   s.year++;
 
-  yearSchool(s);
-  yearWork(s);
+  const jailed = yearPrison(s);
+  if (!jailed) {
+    yearSchool(s);
+    yearWork(s);
+  }
+  yearCrime(s);
   yearMoney(s);
   yearBody(s);
   yearPeople(s);
@@ -146,6 +150,7 @@ function meetsJobRequirements(s, career) {
       return `Needs a degree in ${m ? m.label : career.major}`;
     }
   }
+  if (career.cleanRecord && p.crime.record > 0) return 'Needs a clean criminal record';
   if (career.minSmarts && p.stats.smarts < career.minSmarts) return `Needs Smarts ${career.minSmarts}+`;
   if (career.minFitness && p.stats.fitness < career.minFitness) return `Needs Fitness ${career.minFitness}+`;
   return null;
@@ -153,7 +158,7 @@ function meetsJobRequirements(s, career) {
 
 function refreshJobBoard(s) {
   const p = s.person;
-  if (p.age < 16 || p.retired) { s.jobBoard = []; return; }
+  if (p.age < 16 || p.retired || p.prison) { s.jobBoard = []; return; }
   const teen = p.age < 18;
   const pool = CAREERS.filter(c => !teen || c.req === 'none');
   const picks = [];
@@ -186,7 +191,7 @@ function yearMoney(s) {
       p.housing = 'renting';
       log(s, 'With no family home to return to, you started renting a place of your own.', 'money');
     }
-    if (p.housing === 'renting') costs += RENT_PER_YEAR;
+    if (p.housing === 'renting' && !p.prison) costs += RENT_PER_YEAR;
     if (p.housing === 'parents' && p.age >= 26) adjust(s, { happiness: -2 });
   }
 
@@ -330,12 +335,17 @@ function divorce(s, spouse, reason) {
 function checkDeath(s) {
   const p = s.person;
   if (p.stats.health > 0 && !chance(deathChance(p.age, p.stats.health))) return false;
+  killPlayer(s, causeOfDeath(s));
+  return true;
+}
+
+function killPlayer(s, cause) {
+  const p = s.person;
   p.alive = false;
-  p.cause = causeOfDeath(s);
+  p.cause = cause;
   s.pendingEvent = null;
   s.eventQueue = [];
   log(s, `You died at age ${p.age} (${p.cause}).`, 'death');
-  return true;
 }
 
 function causeOfDeath(s) {
@@ -416,6 +426,12 @@ function continueAsHeir(s, childId) {
     ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + old.stats[k]) / 2 + rand(-8, 8)), 5, 95);
   }
   ns.person.money = share;
+
+  // A criminal operation can be handed down to the next generation.
+  if (old.crime && old.crime.state) {
+    ns.person.crime.inherit = { state: old.crime.state, dirtyCash: old.crime.state.player.cash.dirty, from: old.first };
+    log(ns, `${old.first}'s criminal operation is still out there, waiting for someone to take it over.`, 'crime');
+  }
 
   // Carry the family over from the heir's point of view.
   const spouse = s.people.find(n => n.alive && (n.role === 'spouse' || n.role === 'partner'));

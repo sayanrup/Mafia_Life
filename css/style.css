@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - styles (mobile-first, dark)
+   SECOND CHANCE - styles (mobile-first, dark)
    ============================================================ */
 
 :root {
@@ -157,3 +157,22 @@ input, select {
 .legacy-link { display: block; text-align: center; margin-top: 18px; }
 .form label { display: block; margin-bottom: 12px; color: var(--muted); font-size: 0.88rem; }
 .epitaph { font-style: italic; color: var(--gold); }
+
+/* ---------- Crime ---------- */
+.dirty { color: #f0954a; font-weight: 500; }
+.prison-tag { color: var(--bad); font-weight: 600; margin-top: 2px; }
+.prison-card { border-color: var(--bad); }
+.streets-card { border-color: #7a4a2a; }
+.streets-card h2 { color: #f0954a; }
+.crime-view {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column;
+  max-width: 640px; margin: 0 auto;
+  background: var(--bg);
+}
+.crime-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 10px; background: #1d1410; border-bottom: 1px solid #7a4a2a;
+}
+.crime-bar button { min-height: 34px; padding: 6px 12px; }
+.crime-frame, #crime-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }

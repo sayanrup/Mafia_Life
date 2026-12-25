@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - player actions (Activities, People, Career)
+   SECOND CHANCE - player actions (Activities, People, Career)
    Every action can be used once per year. Each returns
    { ok, text } and the UI shows the text as a result banner.
    ============================================================ */
@@ -61,12 +61,16 @@ const ACTIVITIES = [
 
 function availableActivities(s) {
   const age = s.person.age;
-  return ACTIVITIES.filter(a => age >= a.minAge && (a.maxAge === undefined || age <= a.maxAge) && (!a.cond || a.cond(s)));
+  const jailed = !!s.person.prison;
+  return ACTIVITIES.filter(a => {
+    if (jailed ? !(a.prison || a.prisonOnly) : a.prisonOnly) return false;
+    return age >= a.minAge && (a.maxAge === undefined || age <= a.maxAge) && (!a.cond || a.cond(s));
+  });
 }
 
 function doActivity(s, id) {
-  const a = ACTIVITIES.find(x => x.id === id);
-  if (!a) return { ok: false, text: 'Unknown activity.' };
+  const a = availableActivities(s).find(x => x.id === id);
+  if (!a) return { ok: false, text: "You can't do that right now." };
   const key = 'act_' + id;
   if (usedThisYear(s, key)) return { ok: false, text: "You've already done that this year." };
   const cost = a.cost ? a.cost(s) : 0;
@@ -84,6 +88,7 @@ function personActions(s, n) {
   const p = s.person;
   const acts = [];
   if (!n.alive) return acts;
+  if (p.prison) return [{ id: 'chat', label: 'Prison visit' }];
   const isParent = n.role === 'mother' || n.role === 'father';
   acts.push({ id: 'chat', label: 'Chat' });
   acts.push({ id: 'time', label: 'Spend time' });
@@ -206,7 +211,8 @@ function applyForJob(s, boardIdx) {
   markUsed(s, 'apply_' + posting.careerId);
   const blocker = meetsJobRequirements(s, career);
   if (blocker) return { ok: false, text: `Application rejected: ${blocker}.` };
-  if (!statCheck((p.stats.smarts + p.stats.looks) / 2 + 15, 50)) {
+  // Background checks: a criminal record makes employers nervous.
+  if (!statCheck((p.stats.smarts + p.stats.looks) / 2 + 15 - p.crime.record * 8, 50)) {
     const text = `You interviewed for ${career.ladder[0]} but didn't get the job.`;
     log(s, text, 'career');
     return { ok: true, text };
@@ -275,6 +281,7 @@ function careerAction(s, act) {
     case 'college':
       if (p.education.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
       if (p.education.enrolled) return { ok: false, text: "You're already enrolled." };
+      if (s.pendingEvent) return { ok: false, text: 'Deal with what is in front of you first.' };
       setPendingEvent(s, 'pick_major');
       return { ok: true, text: null };
     case 'drop_out':

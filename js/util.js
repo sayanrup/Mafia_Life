@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - small shared helpers
+   SECOND CHANCE - small shared helpers
    ============================================================ */
 
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }

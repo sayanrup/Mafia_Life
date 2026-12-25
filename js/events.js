@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - life events
+   SECOND CHANCE - life events
    Each event: { id, minAge, maxAge, weight, once, cooldown,
    cond(s), setup(s) -> ctx, title, text, choices[] }
    title/text/labels may be strings or (s, ctx) => string.
@@ -454,7 +454,10 @@ function setPendingEvent(s, id) {
     ctx,
     title: resolveText(def.title, s, ctx),
     text: resolveText(def.text, s, ctx),
-    choices: def.choices.map((c, idx) => ({ idx, label: resolveText(c.label, s, ctx) }))
+    choices: def.choices
+      .map((c, idx) => ({ c, idx }))
+      .filter(({ c }) => !c.cond || c.cond(s, ctx))
+      .map(({ c, idx }) => ({ idx, label: resolveText(c.label, s, ctx) }))
   };
   s.eventHistory[id] = s.person.age;
 }
@@ -488,6 +491,12 @@ function resolvePendingEvent(s, idx) {
   const def = EVENTS_BY_ID[pe.id];
   const choice = def && def.choices[idx];
   if (!choice) return null;
+  // If the situation no longer applies (e.g. you lost the job a layoff
+  // offer was about), let the moment pass instead of applying it.
+  if (def.cond && !def.cond(s)) {
+    s.pendingEvent = null;
+    return { title: pe.title, text: 'Things changed, and the moment passed.' };
+  }
   const result = choice.effect(s, pe.ctx) || '';
   s.pendingEvent = null;
   if (result) log(s, result, 'event');
