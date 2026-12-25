@@ -156,7 +156,7 @@ const LAW_EVENTS = [
     text: 'A patrol car flashes its lights. The officer asks you to step out and answer a few questions.',
     choices: [
       { label: 'Cooperate politely', effect: s => { addLawHeat(s, -5); return 'You stayed calm and answered their questions. They let you go.'; } },
-      { label: 'Run for it', effect: s => { if (statCheck(s.person.stats.fitness, 60)) { addLawHeat(s, 10); adjust(s, { crime: 2 }); return 'You lost them in the back alleys. They know your face now.'; } addLawHeat(s, 10); openCase(s, 'resisting arrest', 1); return 'You did not get far. You were arrested for resisting.'; } }
+      { label: 'Run for it', effect: s => { if (statCheck(s.person.stats.fitness, 60, 'fitness')) { addLawHeat(s, 10); adjust(s, { crime: 2 }); return 'You lost them in the back alleys. They know your face now.'; } addLawHeat(s, 10); openCase(s, 'resisting arrest', 1); return 'You did not get far. You were arrested for resisting.'; } }
     ]
   }
 ];

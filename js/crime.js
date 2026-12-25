@@ -70,7 +70,7 @@ const MISCHIEF = [
   { id: 'pickpocket', label: 'Pickpocket', desc: 'Light fingers in a crowd.', minAge: 13, cond: noCareer,
     o: { difficulty: 45, gain: 4, money: [20, 180], karma: 3, label: 'Pickpocketing', serious: true, win: c => `You worked the crowd downtown and came away with ${fmtMoney(c)}.`, lose: 'Your mark felt your hand in their pocket and screamed for help.' } },
   { id: 'street_fight', label: 'Pick a fight', desc: 'Earn some respect the hard way.', minAge: 13, maxAge: 35, cond: noCareer,
-    run: s => { if (statCheck(s.person.stats.fitness, 50)) { adjust(s, { crime: 3, karma: -2, happiness: 3 }); return 'You won the fight. People on the block look at you differently now.'; } adjust(s, { health: -8, crime: 1 }); return 'You lost the fight and limped home with a black eye.'; } },
+    run: s => { if (statCheck(s.person.stats.fitness, 50, 'fitness')) { adjust(s, { crime: 3, karma: -2, happiness: 3 }); return 'You won the fight. People on the block look at you differently now.'; } adjust(s, { health: -8, crime: 1 }); return 'You lost the fight and limped home with a black eye.'; } },
   { id: 'joyride', label: 'Steal a car for a joyride', desc: 'Fast, loud and very illegal.', minAge: 15, maxAge: 30, cond: noCareer,
     o: { difficulty: 55, gain: 6, fun: 8, karma: 3, label: 'Car theft', serious: true, win: 'You hotwired a sports car and tore across town before ditching it.', lose: 'You crashed into a fire hydrant two blocks away.' } },
   { id: 'errands', label: 'Run errands for a local crew', desc: 'Deliver packages. Ask no questions.', minAge: 14, cond: noCareer,
@@ -120,9 +120,9 @@ const PRISON_ACTIVITIES = [
   { id: 'prison_job', label: 'Work in the prison kitchen', desc: 'Pennies an hour, but it passes the time.',
     run: s => { adjust(s, { money: rand(80, 300), stress: -2 }); return 'You worked shifts in the kitchen.'; } },
   { id: 'yard_fight', label: 'Fight in the yard', desc: 'Respect inside comes at a price.',
-    run: s => { if (statCheck(s.person.stats.fitness, 55)) { adjust(s, { crime: 4, karma: -3 }); return 'You won a fight in the yard. Nobody messes with you now.'; } adjust(s, { health: -12, crime: 1 }); return 'You lost a fight in the yard and spent a week in the infirmary.'; } },
+    run: s => { if (statCheck(s.person.stats.fitness, 55, 'fitness')) { adjust(s, { crime: 4, karma: -3 }); return 'You won a fight in the yard. Nobody messes with you now.'; } adjust(s, { health: -12, crime: 1 }); return 'You lost a fight in the yard and spent a week in the infirmary.'; } },
   { id: 'escape', label: 'Attempt an escape', desc: 'If it fails, you get more time.',
-    run: s => { const p = s.person; if (statCheck(p.stats.crime + p.stats.smarts / 3, 85)) { p.prison = null; recordOffense(s, 'escaping from prison', 2); addLawHeat(s, 40); adjust(s, { happiness: 15, crime: 8 }); return 'You slipped out during a laundry run. You are free, and wanted.'; } p.prison.yearsLeft += 2; p.prison.total += 2; adjust(s, { health: -5, happiness: -8 }); return 'The guards caught you at the fence. Two years were added to your sentence.'; } }
+    run: s => { const p = s.person; if (statCheck(p.stats.crime + p.stats.smarts / 3, 85, 'crime')) { p.prison = null; recordOffense(s, 'escaping from prison', 2); addLawHeat(s, 40); adjust(s, { happiness: 15, crime: 8 }); return 'You slipped out during a laundry run. You are free, and wanted.'; } p.prison.yearsLeft += 2; p.prison.total += 2; adjust(s, { health: -5, happiness: -8 }); return 'The guards caught you at the fence. Two years were added to your sentence.'; } }
 ];
 for (const a of PRISON_ACTIVITIES) ACTIVITIES.push(Object.assign({ group: 'Prison Life', minAge: 0, prisonOnly: true }, a));
 
@@ -335,7 +335,7 @@ const CRIME_EVENTS = [
     title: 'Busted at home',
     text: 'Your parent found a stash of things you definitely did not pay for under your bed.',
     choices: [
-      { label: 'Lie about it', effect: s => { if (statCheck(s.person.stats.crime, 45)) { adjust(s, { crime: 2, karma: -2 }); return '"A friend gave it to me." Somehow, they believed you.'; } parents(s).forEach(n => adjustCloseness(n, -10)); return 'Your story fell apart in seconds. You were grounded for two months.'; } },
+      { label: 'Lie about it', effect: s => { if (statCheck(s.person.stats.crime, 45, 'crime')) { adjust(s, { crime: 2, karma: -2 }); return '"A friend gave it to me." Somehow, they believed you.'; } parents(s).forEach(n => adjustCloseness(n, -10)); return 'Your story fell apart in seconds. You were grounded for two months.'; } },
       { label: 'Come clean', effect: s => { parents(s).forEach(n => adjustCloseness(n, 4)); adjust(s, { karma: 4, crime: -2 }); return 'You admitted everything. They were disappointed, but glad you were honest.'; } }
     ]
   },

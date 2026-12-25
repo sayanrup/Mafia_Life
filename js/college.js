@@ -363,7 +363,7 @@ registerSystem({
     if (e.certNow) {
       const c = CERTS_BY_ID[e.certNow];
       e.certNow = null;
-      if (statCheck(p.stats.smarts, c.smarts)) { e.certs.push(c.id); log(s, `You passed your ${c.label.toLowerCase()} certificate.`, 'school'); adjust(s, { happiness: 4 }); }
+      if (statCheck(p.stats.smarts, c.smarts, 'smarts')) { e.certs.push(c.id); log(s, `You passed your ${c.label.toLowerCase()} certificate.`, 'school'); adjust(s, { happiness: 4 }); }
       else log(s, `You failed the ${c.label.toLowerCase()} exam. The fee is not refundable.`, 'school');
     }
     if (e.enrolled === 'high' && p.age === 14 && p.school.electives.length < 4) s.eventQueue.push('pick_elective');

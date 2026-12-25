@@ -253,7 +253,7 @@ const WORK_ACTIONS = {
   learn: { label: 'Learn a new skill', desc: 'Pay for a course that helps the next promotion.', cost: 1500, fx: [['Progress +15'], ['Smarts +']],
     run: (s, j) => { j.progress = clamp(j.progress + 15, 0, 100); adjust(s, { smarts: 2 }); return 'You came back with a folder, a badge and two useful ideas.'; } },
   boss: { label: 'Lunch with the boss', desc: 'Gets you noticed, for better or worse.', fx: [['Boss +']],
-    run: (s, j) => { const ok = statCheck((s.person.stats.looks + s.person.stats.smarts) / 2, 45); j.bond = clamp(j.bond + (ok ? 12 : -6), 0, 100); return ok ? 'You talked about sailing. You have never been on a boat.' : 'You had the soup. It was not a day for soup.'; } }
+    run: (s, j) => { const ok = statCheck((s.person.stats.looks + s.person.stats.smarts) / 2, 45, 'looks'); j.bond = clamp(j.bond + (ok ? 12 : -6), 0, 100); return ok ? 'You talked about sailing. You have never been on a boat.' : 'You had the soup. It was not a day for soup.'; } }
 };
 
 registerAct('work', (s, id) => {
@@ -400,9 +400,9 @@ registerAct('team', (s, i, what) => {
   if (what === 'coffee') { up(rand(6, 12)); return { ok: true, text: `${c.first} takes it black, as it turns out.` }; }
   if (what === 'advice') { up(5); j.progress = clamp(j.progress + 10, 0, 100); return { ok: true, text: `"Finish things," said ${c.first}. "Nobody finishes things." Promotion progress +10.` }; }
   if (what === 'cover') { up(6); j.performance = clamp(j.performance + 7, 0, 100); adjust(s, { stress: -3 }); return { ok: true, text: `Between you and ${c.first}, there was one very good employee. Output +7.` }; }
-  if (what === 'truce') { if (statCheck(s.person.stats.karma, 45)) { up(30); if (c.bond >= 55) c.role = 'ally'; return { ok: true, text: `It turned out ${c.first} thought you hated them.` }; } up(-8); return { ok: true, text: `${c.first} said there was no problem, twice, with a smile like a drawer.` }; }
+  if (what === 'truce') { if (statCheck(s.person.stats.karma, 45, 'karma')) { up(30); if (c.bond >= 55) c.role = 'ally'; return { ok: true, text: `It turned out ${c.first} thought you hated them.` }; } up(-8); return { ok: true, text: `${c.first} said there was no problem, twice, with a smile like a drawer.` }; }
   if (what === 'undermine') {
-    if (statCheck(s.person.stats.crime + 15, 45)) { up(-15); j.progress = clamp(j.progress + 14, 0, 100); adjust(s, { karma: -5, crime: 2 }); return { ok: true, text: `A date moved in a calendar. ${c.first} missed the meeting that mattered. Promotion progress +14.` }; }
+    if (statCheck(s.person.stats.crime + 15, 45, 'crime')) { up(-15); j.progress = clamp(j.progress + 14, 0, 100); adjust(s, { karma: -5, crime: 2 }); return { ok: true, text: `A date moved in a calendar. ${c.first} missed the meeting that mattered. Promotion progress +14.` }; }
     up(-20); j.bond = clamp(j.bond - 15, 0, 100); adjust(s, { karma: -5, stress: 6 }); return { ok: true, text: 'The email went to the wrong person, who was the right person.' };
   }
   const f = addPerson(s, 'friend', { first: c.first, last: c.last, age: clamp(s.person.age + rand(-8, 8), 18, 70), closeness: 60, job: CAREERS_BY_ID[j.careerId].name });
@@ -419,7 +419,7 @@ registerAct('tempt', s => {
   if (!j || usedThisYear(s, 'work_tempt')) return null;
   markUsed(s, 'work_tempt');
   const take = Math.round(jobSalary(j) * rand(8, 25) / 100);
-  if (statCheck(p.stats.crime + 20, 50)) {
+  if (statCheck(p.stats.crime + 20, 50, 'crime')) {
     p.money += take;
     adjust(s, { crime: 4, karma: -6, stress: 4 });
     addLawHeat(s, 6);

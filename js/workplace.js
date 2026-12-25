@@ -136,7 +136,7 @@ function storyChoice(s, story, i) {
   const j = s.person.job;
   const c = story.choices[i];
   if (!j) return 'You do not work there any more. It is somebody else\'s problem now.';
-  const good = c[1] === null || statCheck(s.person.stats[c[1]] + (c[1] === 'crime' ? 12 : 0), 52);
+  const good = c[1] === null || statCheck(s.person.stats[c[1]] + (c[1] === 'crime' ? 12 : 0), 52, c[1]);
   const fx = good ? c[2] : c[4];
   const pay = jobSalary(j);
   for (const [k, v] of Object.entries(fx)) {

@@ -181,7 +181,7 @@ function adjust(s, changes) {
       const gain = p.stats.smarts >= smartsComfort(p.iq) ? 1 : Math.max(1, Math.round(v * learningSpeed(p.iq)));
       p.stats.smarts = clamp(p.stats.smarts + gain, 0, 100);
     }
-    else if (STAT_IDS.includes(k)) p.stats[k] = clamp(p.stats[k] + v, 0, 100);
+    else if (STAT_IDS.includes(k)) p.stats[k] = clamp(p.stats[k] + (k === 'health' && v < 0 ? Math.round(v * LEVELS[levelOf(s)].hurt) : v), 0, 100);
   }
 }
 // Take a snapshot before an action, then describe what changed after it.

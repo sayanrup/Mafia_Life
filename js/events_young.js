@@ -15,7 +15,7 @@ function young(id, minAge, maxAge, title, text, choices, opts) {
       effect: s => {
         if (typeof c[1] === 'function') return c[1](s);
         if (typeof c[1] !== 'string') { adjust(s, c[1]); return c[2]; }
-        const win = statCheck(s.person.stats[c[1]], c[2]);
+        const win = statCheck(s.person.stats[c[1]], c[2], c[1]);
         adjust(s, win ? c[3] : c[5]);
         return win ? c[4] : c[6];
       }
@@ -26,7 +26,7 @@ function young(id, minAge, maxAge, title, text, choices, opts) {
 }
 // Taking a car ends in the usual trouble when it goes wrong.
 function takeTheCar(s) {
-  if (statCheck(s.person.stats.crime, 40)) { adjust(s, { crime: 6, happiness: 8 }); return 'You parked it better than you found it.'; }
+  if (statCheck(s.person.stats.crime, 40, 'crime')) { adjust(s, { crime: 6, happiness: 8 }); return 'You parked it better than you found it.'; }
   adjust(s, { crime: 3, stress: 8, happiness: -6 });
   recordOffense(s, 'joyriding', 1);
   return 'A blue light came on in the mirror. The owner turned out to be a judge.';

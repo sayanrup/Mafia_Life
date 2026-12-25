@@ -86,6 +86,7 @@ function celebrateNew() {
   SEEN = { life, count: G.log.length };
   const big = fresh.filter(e => e.tag === 'milestone' && !/went under|collapsed|broke up|^You are now a/.test(e.text)).pop();
   if (!big || document.getElementById('party')) return;
+  sound('big');
   const colors = ['#e8b34a', '#6fb58f', '#7fa8d8', '#d98a9d', '#a68fd0'];
   const bits = Array.from({ length: 26 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${(Math.random() * 0.5).toFixed(2)}s"></i>`).join('');
   document.body.insertAdjacentHTML('beforeend', `<div id="party" class="party" aria-hidden="true">${bits}<div class="party-card">${px(iconFor(big.text, '⭐'), 'xl')}<b>${esc(big.text)}</b></div></div>`);

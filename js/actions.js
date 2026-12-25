@@ -58,9 +58,9 @@ const ACTIVITIES = [
 
   // Social
   { id: 'make_friend', group: 'Socialise', label: 'Make a friend', desc: 'Put yourself out there.', minAge: 4,
-    run: s => { if (statCheck((s.person.stats.happiness + s.person.stats.looks) / 2, 45)) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 4, 99), closeness: 55 }); adjust(s, { happiness: 4 }); return `You met ${f.first} and hit it off.`; } return "You tried to make a friend, but it didn't click."; } },
+    run: s => { if (statCheck((s.person.stats.happiness + s.person.stats.looks) / 2, 45, 'happiness')) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 4, 99), closeness: 55 }); adjust(s, { happiness: 4 }); return `You met ${f.first} and hit it off.`; } return "You tried to make a friend, but it didn't click."; } },
   { id: 'date', group: 'Socialise', label: 'Go on a date', desc: 'Somebody from school.', minAge: 16, maxAge: 17, cond: s => !partnerOf(s),
-    run: s => { if (statCheck(s.person.stats.looks, 50)) { const n = addPerson(s, 'partner', { gender: dateGender(s) === 'female' ? 'female' : 'male', age: dateAge(s), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
+    run: s => { if (statCheck(s.person.stats.looks, 50, 'looks')) { const n = addPerson(s, 'partner', { gender: dateGender(s) === 'female' ? 'female' : 'male', age: dateAge(s), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
 
   // Leisure
   { id: 'party', group: 'Socialise', label: 'Go out partying', desc: 'Fun now, regret later.', minAge: 16, maxAge: 45,
@@ -248,7 +248,7 @@ function careerAction(s, act) {
       if (p.education.level !== 'none' || p.education.enrolled || p.age < 18) return { ok: false, text: 'Not available.' };
       if (p.money < 300) return { ok: false, text: 'The GED exam costs $300.' };
       p.money -= 300;
-      if (statCheck(p.stats.smarts, 40)) {
+      if (statCheck(p.stats.smarts, 40, 'smarts')) {
         p.education.level = 'highschool';
         p.education.grades = 50;
         text = 'You passed the GED! You now have the equivalent of a high school diploma.';

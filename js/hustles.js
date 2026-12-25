@@ -117,7 +117,7 @@ registerAct('hustle_do', (s, id, mid) => {
   if (m[4].money < 0 && s.person.money < -m[4].money) return { ok: false, text: `Needs ${fmtMoney(-m[4].money)}. You have ${fmtMoney(s.person.money)}.` };
   if (!useHustleMove(s, id, mid)) return null;
   const isSkill = d.skills.some(k => k[0] === m[3]);
-  const good = !m[3] || (isSkill ? chance(clamp(0.38 + h.skills[m[3]] / 150, 0.2, 0.95)) : statCheck(s.person.stats[m[3]] + 10, 45));
+  const good = !m[3] || (isSkill ? chance(clamp(0.38 + h.skills[m[3]] / 150, 0.2, 0.95)) : statCheck(s.person.stats[m[3]] + 10, 45, m[3]));
   const fx = good ? m[4] : Object.fromEntries(Object.entries(m[4]).filter(([k, v]) => k === 'burnout' || k === 'heat' || (k === 'money' && v < 0) || k === 'karma' && v < 0).concat(m[4].rep > 0 ? [['rep', -3]] : []));
   const out = applyHustleFx(s, h, d, fx, good);
   const text = good || !m[6] ? m[5] : m[6];
