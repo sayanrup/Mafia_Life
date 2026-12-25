@@ -322,4 +322,6 @@ button.pills { background: none; border: 0; padding: 0; text-align: left; font: 
 
 .career-tabs .chip { position: relative; } .badge { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
 .card .career-tabs { margin: 12px 0; } .amount { margin-bottom: 12px; }
-.with-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; } .with-btn > button:last-child { min-width: 84px; }
+.with-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; } .with-btn .side { display: grid; gap: 6px; width: 92px; } .with-btn .side button { padding: 6px; font-size: 13px; min-height: 44px; }
+
+.league > div { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); } .league .me { background: var(--sage-1); border-radius: 8px; font-weight: 650; } .league i { font-style: normal; } .league .gap { display: block; text-align: center; color: var(--ink-3); padding: 2px; }

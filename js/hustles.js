@@ -22,7 +22,7 @@ function weekHours(s) {
 }
 // Fame across everything you do, 0-100.
 function fameOf(s) {
-  const crowd = s.person.hustles.list.filter(h => ['author', 'music', 'actor', 'games', 'creator', 'comics', 'guru', 'politics'].includes(h.id)).reduce((t, h) => t + h.crowd, 0);
+  const crowd = s.person.hustles.list.filter(h => ['author', 'music', 'actor', 'games', 'esports', 'creator', 'comics', 'guru', 'politics'].includes(h.id)).reduce((t, h) => t + h.crowd, 0);
   const online = s.person.social ? followersOf(s) * 0.4 : 0;
   return Math.round(clamp(Math.log10(1 + (crowd + online) / 100) * 18, 0, 100));
 }
@@ -50,7 +50,7 @@ registerPopup('hustle_new', (s, id, step, picks) => {
     const [key, title, opts] = d.setup[step];
     return { title: `${d.icon} ${title}`, text: step ? '' : `${d.desc} ${d.risk}`, options: opts.map(o => ({ label: o[1], desc: o[2], act: 'popup_open', args: ['hustle_new', id, step + 1, Object.assign({}, picks, { [key]: o[0] })], locked: block })), close: 'Not now' };
   }
-  return { title: 'Ready?', text: `${d.name}. About ${d.hours} hours a week. Your week would be ${weekHours(s) + d.hours} of 60 hours.`, options: [{ label: 'Begin', fx: d.cost ? [[fmtMoney(d.cost), 'cost']] : [], act: 'hustle_start', args: [id, picks], locked: block }], close: 'Not now' };
+  return { title: 'Ready?', text: `${d.name}. About ${d.hours} hours a week. ${activeHustle(s) ? `${HUSTLES_BY_ID[activeHustle(s).id].name} would go on hold: one hustle at a time.` : `Your week would be ${weekHours(s) + d.hours} of 60 hours.`}`, options: [{ label: 'Begin', fx: d.cost ? [[fmtMoney(d.cost), 'cost']] : [], act: 'hustle_start', args: [id, picks], locked: block }], close: 'Not now' };
 });
 function startHustle(s, id, picks) {
   const d = HUSTLES_BY_ID[id];
@@ -66,6 +66,7 @@ function startHustle(s, id, picks) {
   s.person.hustles.list.push(h);
   ensureProjects(h);
   refreshOpenings(s, h);
+  onlyHustle(s, id);
   log(s, `You started out as ${/^(Author|Actor)/.test(d.name) ? 'an' : 'a'} ${{ music: 'musician', games: 'game maker', restaurant: 'restaurant owner', startup: 'start-up founder', politics: 'politician', farm: 'farmer', practice: 'practice owner' }[id] || d.name.toLowerCase()}.`, 'milestone');
   return { ok: true, title: d.name, text: pick(['You told three people. Two of them asked about your real job.', 'You cleared a table and sat down at it. It has begun.', 'Nobody is watching yet. It is the best time.']) };
 }
@@ -225,7 +226,7 @@ registerAct('hustle_exit', (s, id) => {
   log(s, `You sold your start-up. Your share was ${fmtMoney(v)}.`, 'milestone');
   return { ok: true, title: 'You sold it', text: `${fmtMoney(v)} for your ${h.stake}%, less ${fmtMoney(tax)} in tax. On Monday you woke at six, out of habit, with nothing to save.` };
 });
-registerAct('hustle_pause', (s, id) => { const h = hustleOf(s, id); if (!h) return null; h.paused = !h.paused; return { ok: true, text: h.paused ? 'You stepped back. It will be here, with its arms folded.' : 'You blew the dust off and sat back down.' }; });
+registerAct('hustle_pause', (s, id) => { const h = hustleOf(s, id); if (!h) return null; h.paused = !h.paused; if (!h.paused) onlyHustle(s, id); return { ok: true, text: h.paused ? 'You stepped back. It will be here, with its arms folded.' : 'You blew the dust off and sat back down.' }; });
 registerAct('hustle_quit', (s, id) => { s.person.hustles.list = s.person.hustles.list.filter(h => h.id !== id); log(s, `You gave up on ${HUSTLES_BY_ID[id].name.toLowerCase()} for good.`, 'career'); return { ok: true, text: 'It is a relief, and then on Sunday evening it is not.' }; });
 registerPopup('hustle_leave', (s, id) => {
   const h = hustleOf(s, id);
@@ -328,7 +329,7 @@ function renderHustles() {
   const hours = weekHours(G);
   const groups = [...new Set(HUSTLES.map(h => h.group))];
   return `${list.map(renderHustleCard).join('')}
-    <div class="card"><h2>${list.length ? 'Other callings' : 'Callings'}</h2><div class="muted small">Not jobs, exactly. Most pay badly for years. A few change everything. Take on as many as your week can hold.</div>
+    <div class="card"><h2>${list.length ? 'Other callings' : 'Callings'}</h2><div class="muted small">Not jobs, exactly. Most pay badly for years. A few change everything. One at a time. The others wait, on hold, for as long as you like.</div>
       ${kvRow('Your week', `<span class="${hours > 60 ? 'debt' : ''}">${hours} of 60 hours</span>`)}
       ${groups.map(g => `<p class="eyebrow" style="margin-top:12px">${g}</p><div class="opts">${HUSTLES.filter(d => d.group === g && !list.some(h => h.id === d.id)).map(d => optionButton({ icon: d.icon, label: d.name, desc: d.desc, fx: [[`${d.hours} hours a week`]].concat(d.cost ? [[fmtMoney(d.cost), 'cost']] : []), act: 'popup_open', args: ['hustle_new', d.id, 0, {}], locked: hustleBlocker(G, d) })).join('')}</div>`).join('')}</div>`;
 }

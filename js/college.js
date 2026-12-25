@@ -235,13 +235,13 @@ registerPopup('college_confirm', (s, place, aid, major) => {
   const f = fundingFor(s, pl.cost, aid);
   return {
     title: 'Ready to enrol?',
-    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${s.person.job && !s.person.job.partTime && !pl.evening ? ' You will have to leave your full-time job.' : ''}`,
+    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${s.person.job && !s.person.job.partTime && !pl.evening ? ' You have a full-time job, so you will have to choose: nights, online, or resign.' : ''}`,
     options: [{ label: 'Enrol', act: 'college_enrol', args: [place, aid, major] }, { label: 'Go back', act: 'popup_open', args: ['college_field', place, aid] }], close: 'Not now'
   };
 });
-registerAct('college_enrol', (s, place, aid, major) => Object.assign({ title: 'Freshers week' }, confirmCourse(s, place, aid, major)));
+registerAct('college_enrol', (s, place, aid, major, mode) => (worksFull(s) && !PLACES_BY_ID[place].evening && !mode ? { popup: 'study_how', args: ['college_enrol', [place, aid, major], null] } : Object.assign({ title: 'Freshers week' }, confirmCourse(s, place, aid, major, mode))));
 
-function confirmCourse(s, place, aid, major) {
+function confirmCourse(s, place, aid, major, mode) {
   const p = s.person;
   const e = p.education;
   const pl = PLACES_BY_ID[place];
@@ -249,9 +249,11 @@ function confirmCourse(s, place, aid, major) {
   if (e.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
   if (e.enrolled) return { ok: false, text: "You're already enrolled." };
   if (!pl || !m || placeBlocker(s, pl) || majorBlocker(s, m)) return { ok: false, text: 'They turned you down.' };
-  if (p.job && !p.job.partTime && !pl.evening) endJob(s, 'went back to study');
+  if (worksFull(s) && !pl.evening && !mode) mode = 'quit';
+  if (mode === 'quit') studyMode(s, 'quit');
   const f = fundingFor(s, pl.cost, aid);
   Object.assign(e, { enrolled: 'college', evening: !!pl.evening, program: null, place, major, collegeYears: 0, courseYears: pl.years, yearCost: f.loan, grades: clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95) });
+  if (mode && mode !== 'quit') studyMode(s, mode);
   adjust(s, { happiness: 6 });
   const text = `You enrolled at ${pl.label} to study ${m.label}.`;
   log(s, text, 'milestone');
@@ -275,13 +277,15 @@ registerPopup('postgrad', s => ({
   title: 'Keep studying',
   options: POSTGRAD.map(g => ({ label: g.label, desc: g.desc, locked: postgradBlocker(s, g), fx: [[`${g.years} year${g.years > 1 ? 's' : ''}`], [g.cost > 0 ? `${fmtMoney(g.cost)} a year` : `Paid ${fmtMoney(-g.cost)} a year`, g.cost > 0 ? 'cost' : '']], act: 'postgrad_enrol', args: [g.id] }))
 }));
-registerAct('postgrad_enrol', (s, id) => {
+registerAct('postgrad_enrol', (s, id, mode) => {
   const p = s.person;
   const e = p.education;
   const g = POSTGRAD_BY_ID[id];
   if (!g || e.enrolled || postgradBlocker(s, g)) return { ok: false, text: 'Not open to you right now.' };
-  if (p.job && !p.job.partTime && !g.evening) endJob(s, 'went back to study');
+  if (worksFull(s) && !g.evening && !mode) return { popup: 'study_how', args: ['postgrad_enrol', [id], id] };
+  if (mode === 'quit') studyMode(s, 'quit');
   Object.assign(e, { enrolled: 'college', evening: !!g.evening, program: id, collegeYears: 0, courseYears: g.years, yearCost: g.cost, grades: clamp(e.degreeGrade, 40, 95) });
+  if (mode && mode !== 'quit') studyMode(s, mode);
   const text = `You started your ${g.label.toLowerCase()}.`;
   log(s, text, 'milestone');
   return { ok: true, text };
