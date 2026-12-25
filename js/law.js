@@ -253,7 +253,7 @@ registerSystem({
 
 function lawTabVisible(s) {
   const p = s.person;
-  return p.age >= 10 && (p.law.heat > 0 || p.law.offenses.length > 0 || p.law.probation > 0 || !!p.prison);
+  return p.age >= 18 || p.age >= 10 && (p.law.heat > 0 || p.law.offenses.length > 0 || p.law.probation > 0 || !!p.prison);
 }
 
 function renderLawTab() {
@@ -264,7 +264,7 @@ function renderLawTab() {
     ? law.offenses.slice().reverse().map(o => `<div class="item"><div class="item-info"><div class="item-title">${esc(o.crime)}</div><div class="muted small">Age ${o.age} &middot; ${o.year} &middot; ${CASE_TIERS[o.tier] || 'Minor'} offense</div></div></div>`).join('')
     : '<div class="muted">Clean record.</div>';
   const lieLowUsed = usedThisYear(G, 'law_lie_low');
-  return `
+  return `${renderTaxCard()}
     <div class="card">
       <h2>Heat</h2>
       ${statBar('Heat', law.heat, true)}

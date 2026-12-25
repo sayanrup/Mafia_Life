@@ -119,6 +119,7 @@ function yearMoney(s) {
   p.money = Math.round(p.money + income - costs);
 
   if (p.debt > 0) p.debt = Math.round(p.debt * (1 + (typeof debtRate === 'function' ? debtRate(s) : 0.05)));
+  if (p.money < 0) p.money += coverShort(s, -p.money);
   if (p.money < 0) {
     p.debt += -p.money;
     p.money = 0;

@@ -222,12 +222,13 @@ registerPopup('company', (s, id) => {
     if (c.asking) { const v = Math.round(c.asking * (100 - c.stake) / 100); o.push({ label: `Buy it for ${fmtMoney(v)}`, desc: 'It is for sale.', act: 'corp_buy', args: [id], locked: need(v) }); }
     else for (const pr of [15, 40]) { const v = Math.round(c.value * (1 + pr / 100) * (100 - c.stake) / 100); o.push({ label: `Offer ${pr}% over its value`, desc: `${fmtMoney(v)}. ${pr > 20 ? 'Hard to refuse.' : 'They may laugh.'}`, act: 'corp_offer', args: [id, pr], locked: usedThisYear(s, 'offer_' + id) ? 'One offer a year.' : need(v) }); }
     if (c.listed) {
+      o.push({ label: 'Buy that much', icon: '📥', desc: 'Type an amount above.', act: 'corp_typed', args: [id], locked: c.stake >= 49 ? 'Not quietly.' : need(100) });
       for (const pct of [1, 5, 15]) if (c.stake + pct <= 49) o.push({ label: `Buy ${pct}% of the shares`, desc: fmtMoney(c.value * pct / 100), act: 'corp_shares', args: [id, pct], locked: need(c.value * pct / 100) });
       const v = Math.round(c.value * 1.3 * (51 - c.stake) / 100); o.push({ label: 'Go for control', desc: `Bid ${fmtMoney(v)} for enough shares to run it, whether they like it or not.`, act: 'corp_tender', args: [id], locked: usedThisYear(s, 'tender_' + id) ? 'One bid a year.' : need(v) });
     }
   }
   if (c.stake) o.push({ label: 'Sell half your stake', desc: fmtMoney(c.value * c.stake / 200), act: 'corp_sell', args: [id, 0.5] }, { label: 'Sell it all', desc: fmtMoney(c.value * c.stake / 100), act: 'corp_sell', args: [id, 1] });
-  return { title: c.name, text: `${t.name}, ${c.scale}. ${c.listed ? 'On the exchange.' : 'Private.'}`, html: kvRow('Value', fmtMoney(c.value)) + kvRow('Profit', `${fmtMoney(c.value * c.margin / 100)} a year`) + kvRow('Health', corpHealth(c)) + kvRow('Chief executive', `${c.boss.name} (${BOSS_STYLES[c.boss.style].label.toLowerCase()})`) + kvRow('You own', `${c.stake}%`) + '<div style="height:10px"></div>', options: o };
+  return { title: c.name, text: `${t.name}, ${c.scale}. ${c.listed ? 'On the exchange.' : 'Private.'}`, html: kvRow('Value', fmtMoney(c.value)) + kvRow('Profit', `${fmtMoney(c.value * c.margin / 100)} a year`) + kvRow('Health', corpHealth(c)) + kvRow('Chief executive', `${c.boss.name} (${BOSS_STYLES[c.boss.style].label.toLowerCase()})`) + kvRow('You own', `${c.stake}%`) + (c.listed && c.stake < 49 ? amountBox('10,000') : '<div style="height:10px"></div>'), options: o };
 });
 registerPopup('corp_bosses', (s, id) => ({ title: 'Who should run it?', options: Object.entries(BOSS_STYLES).map(([k, v]) => ({ label: v.label, desc: `Growth ${v.grow >= 0 ? '+' : ''}${v.grow}, margin ${v.margin >= 0 ? '+' : ''}${v.margin}. ${v.swing > 1.2 ? 'Big swings.' : v.swing < 0.8 ? 'Few surprises.' : ''}`, act: 'corp_boss', args: [id, k] })) }));
 

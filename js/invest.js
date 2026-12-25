@@ -33,18 +33,19 @@ const FUNDS = [
   ['wide', 'The Whole Market', 100, 0.018, 1, 0.025, 'A little of everything. Boring. That is the idea.'], ['calm', 'The Quiet Fund', 100, 0.034, 0.32, 0.015, 'Mostly bonds. It falls asleep in a crash.'],
   ['keen', 'Tomorrow Fund', 100, 0, 1.4, 0.07, 'Small, clever companies, some of which will exist.'], ['kind', 'The Good Fund', 100, 0.016, 0.92, 0.035, 'No guns, no smoke, a photograph of a field.']
 ];
+// More funds, two metals and more coins: [id, name, kind, icon, start, pays, beta, swing, line]
+const EXTRAS = [
+  ['chips', 'Technology Index', 'fund', '💻', 100, 0.004, 1.3, 0.05, 'All of the clever ones, including the ones that are not.'], ['bricks', 'Property Index', 'fund', '🏘️', 100, 0.038, 0.8, 0.05, 'A little bit of nine hundred car parks.'], ['kings', 'The Payers', 'fund', '👑', 100, 0.045, 0.7, 0.03, 'Companies that have paid out every year since the war.'], ['crown', 'Government Bonds', 'fund', '📜', 100, 0.032, 0.05, 0.02, 'You have lent money to the country. It has said thank you.'], ['far', 'Far Away Fund', 'fund', '🗺️', 100, 0.02, 1.25, 0.12, 'Places that are about to be rich. They have been about to for some time.'],
+  ['gold', 'Gold', 'metal', '🥇', 180, 0, -0.35, 0.13, 'It does nothing. It has always done nothing. People go to war for it.'], ['silver', 'Silver', 'metal', '🥈', 24, 0, -0.1, 0.24, 'Gold\'s cousin, who drinks.'],
+  ['bitm', 'Bitmark', 'coin', '🪙', 900, 0, 1.6, 0.5, 'The first one. Nobody knows who made it. He is probably very rich, or dead, or Norwegian.'], ['ethra', 'Ethra', 'coin', '💠', 140, 0, 1.8, 0.58, 'It is a computer, and a coin, and an argument.'], ['moonp', 'Moonpup', 'coin', '🐶', 0.4, 0, 2.4, 0.95, 'Wagcoin\'s puppy. Please do not.']
+];
 const COIN = ['wag', 'Wagcoin', 2, 0, 'It began as a joke about a dog. The joke is worth four billion.'];
 const ASSETS = Object.fromEntries(
   SHARES.map(x => [x[0], { id: x[0], name: x[1], kind: 'share', sector: x[2], start: x[3], div: x[4], beta: SECTORS[x[2]][2], swing: x[5], line: x[6], icon: SECTORS[x[2]][1] }])
-    .concat(FUNDS.map(x => [x[0], { id: x[0], name: x[1], kind: 'fund', start: x[2], div: x[3], beta: x[4], swing: x[5], line: x[6], icon: '🧺' }]), [[COIN[0], { id: COIN[0], name: COIN[1], kind: 'coin', start: COIN[2], div: 0, beta: 2.2, swing: 0.75, line: COIN[4], icon: '🐕' }]]));
-const INVESTOR_LEVELS = [[0, 'Beginner', 'Funds and shares.'], [60, 'Careful reader', 'The coin.'], [180, 'Old hand', 'New companies ask you first.'], [400, 'Sees it coming', 'A hint about next year.'], [800, 'The Oracle', 'Clearer hints, and lower fees.']];
+    .concat(FUNDS.map(x => [x[0], { id: x[0], name: x[1], kind: 'fund', start: x[2], div: x[3], beta: x[4], swing: x[5], line: x[6], icon: '🧺' }]), [[COIN[0], { id: COIN[0], name: COIN[1], kind: 'coin', start: COIN[2], div: 0, beta: 2.2, swing: 0.75, line: COIN[4], icon: '🐕' }]]).concat(EXTRAS.map(x => [x[0], { id: x[0], name: x[1], kind: x[2], icon: x[3], start: x[4], div: x[5], beta: x[6], swing: x[7], line: x[8] }])));
+const INVESTOR_LEVELS = [[0, 'Beginner', 'Funds and shares.'], [60, 'Careful reader', 'Coins.'], [180, 'Old hand', 'New companies ask you first, and you may bet against things.'], [400, 'Sees it coming', 'A hint about next year.'], [800, 'The Oracle', 'Clearer hints, and lower fees.']];
 const FEE = 0.004;
 const GAINS_TAX = 0.18;
-
-const ACCOUNTANTS = {
-  none: ['Do it yourself', 0, 0, 0, 'In a shoebox, in April.'], clerk: ['A careful clerk', 700, 0.05, 0, 'Two pencils. Never hurries.'], firm: ['A good firm', 4000, 0.12, 0, 'They found your bicycle, and deducted it.'],
-  shark: ['Somebody Danny knows', 9000, 0.32, 0.07, 'Does not write to you. Rings. From a car.']
-};
 
 function marketOf(s) {
   if (!s.market || !s.market.price) {
@@ -61,7 +62,7 @@ function portWorth(s) { return s.person.port ? Object.keys(s.person.port).reduce
 NET_WORTH_HOOKS.push(portWorth);
 NET_WORTH_HOOKS.push(s => (s.person.books ? s.person.books.abroad : 0));
 function investorLevel(s) { const xp = s.person.inv ? s.person.inv.xp : 0; let i = 0; while (i < INVESTOR_LEVELS.length - 1 && xp >= INVESTOR_LEVELS[i + 1][0]) i++; return i; }
-function feeRate(s) { return investorLevel(s) >= 4 ? FEE / 4 : FEE; }
+function feeRate(s) { const b = s.person.inv && BROKERS[s.person.inv.broker]; const f = b ? b[3] : FEE; return investorLevel(s) >= 4 ? f / 4 : f; }
 
 /* ---------------- Buying and selling ---------------- */
 
@@ -88,8 +89,12 @@ registerPopup('asset', (s, id) => {
   const sellLock = usedThisYear(s, 'sell_' + id) ? 'You sold this year.' : p.prison ? 'Not from in here.' : null;
   const o = [0.1, 0.25, 0.5, 1].map(f => { const c = Math.floor(p.money * f / 100) * 100; return { label: `Buy ${fmtMoney(c)}`, icon: '📥', desc: f === 1 ? 'Everything you have. Think about that sentence.' : `${Math.round(f * 100)}% of your cash.`, act: 'asset_buy', args: [id, c], locked: locked || (c < 100 ? 'You need at least $100.' : null) }; });
   if (h) for (const f of [0.5, 1]) { const tax = sellTax(s, id, f); o.unshift({ label: f === 1 ? `Sell it all, ${fmtMoney(v)}` : `Sell half, ${fmtMoney(v / 2)}`, icon: '📤', fx: [tax ? [`Tax ${fmtMoney(tax)}`, 'cost'] : ['No tax']], act: 'asset_sell', args: [id, f], locked: sellLock }); }
+  const typedO = [{ label: 'Buy that much', icon: '📥', act: 'asset_typed', args: [id, 'buy'], locked: locked || (p.money < 100 ? 'From $100.' : null) }];
+  if (h) typedO.push({ label: 'Sell that much', icon: '📤', act: 'asset_typed', args: [id, 'sell'], locked: sellLock });
+  typedO.push({ label: 'Bet that much against it', icon: '📉', desc: 'If it falls, you win. If it doubles, you lose all of it.', act: 'asset_typed', args: [id, 'short'], locked: shortBlock(s, id) });
+  o.unshift(...typedO);
   const g = h ? v - h.paid : 0;
-  return { title: a.name, icon: a.icon, text: a.line, html: `<div class="chart-box">${chartSvg(m.price[id], 300, 90)}</div>` + kvRow('Price', `${priceText(priceOf(s, id))} (${signed(change(s, id))})`) + (a.sector ? kvRow('Kind', SECTORS[a.sector][0]) : '') + kvRow('Pays out', a.div ? `${Math.round(a.div * 1000) / 10}% a year` : 'Nothing') + kvRow('Moves', a.swing < 0.06 ? 'Gently' : a.swing < 0.18 ? 'A little' : a.swing < 0.3 ? 'A lot' : 'Wildly') + (h ? kvRow('You own', `${fmtMoney(v)} <span class="${g < 0 ? 'debt' : 'gain'}">(${g < 0 ? '-' : '+'}${fmtMoney(Math.abs(g))})</span>`) : '') + (m.news[id] ? `<p class="small muted">${m.news[id]}</p>` : '') + '<div style="height:8px"></div>', options: o };
+  return { title: a.name, icon: a.icon, text: a.line, html: `<div class="chart-box">${chartSvg(m.price[id], 300, 90)}</div>` + kvRow('Price', `${priceText(priceOf(s, id))} (${signed(change(s, id))})`) + (a.sector ? kvRow('Kind', SECTORS[a.sector][0]) : '') + kvRow('Pays out', a.div ? `${Math.round(a.div * 1000) / 10}% a year` : 'Nothing') + kvRow('Moves', a.swing < 0.06 ? 'Gently' : a.swing < 0.18 ? 'A little' : a.swing < 0.3 ? 'A lot' : 'Wildly') + (h ? kvRow('You own', `${fmtMoney(v)} <span class="${g < 0 ? 'debt' : 'gain'}">(${g < 0 ? '-' : '+'}${fmtMoney(Math.abs(g))})</span>`) : '') + (m.news[id] ? `<p class="small muted">${m.news[id]}</p>` : '') + amountBox('1,000'), options: o };
 });
 function sellTax(s, id, f) { const h = held(s, id); return h ? Math.max(0, Math.round((heldValue(s, id) - h.paid) * f * GAINS_TAX)) : 0; }
 registerAct('asset_buy', (s, id, cash) => {
@@ -107,7 +112,7 @@ registerAct('asset_buy', (s, id, cash) => {
 registerAct('asset_sell', (s, id, f) => {
   const p = s.person;
   const h = held(s, id);
-  if (!h || ![0.5, 1].includes(f) || p.prison || usedThisYear(s, 'sell_' + id)) return null;
+  if (!h || !(f > 0 && f <= 1) || p.prison || usedThisYear(s, 'sell_' + id)) return null;
   markUsed(s, 'sell_' + id);
   const got = Math.round(heldValue(s, id) * f);
   const tax = sellTax(s, id, f);
@@ -124,17 +129,12 @@ registerAct('asset_sell', (s, id, f) => {
 
 /* ---------------- The accountant, and money abroad ---------------- */
 
-registerPopup('accountant', s => {
-  const b = s.person.books;
-  return { title: 'Your accountant', icon: '🧾', text: `Last year you paid ${fmtMoney(b.yearTax)} of income tax.`, options: Object.entries(ACCOUNTANTS).map(([id, a]) => ({ label: a[0], icon: { none: '👟', clerk: '✏️', firm: '🏢', shark: '🦈' }[id], desc: a[4], fx: a[1] ? [[`${fmtMoney(a[1])} a year`, 'cost'], [`Saves ${Math.round(a[2] * 100)}% of tax`], ...(a[3] ? [['May be found out', 'down']] : [])] : [], act: 'acc_set', args: [id], locked: b.accountant === id ? 'Does your books now.' : s.person.age < 18 ? 'Needs age 18.' : null })) };
-});
-registerAct('acc_set', (s, id) => { if (!ACCOUNTANTS[id] || s.person.age < 18) return null; s.person.books.accountant = id; return { ok: true, text: id === 'shark' ? 'He asked for nothing in writing. He asked for it twice.' : id === 'none' ? 'You bought a new shoebox.' : 'They read your papers, and closed their eyes for a moment.', stay: true }; });
 registerPopup('abroad', s => {
   const b = s.person.books;
   const p = s.person;
   const once = usedThisYear(s, 'abroad') ? 'Once a year.' : null;
   const dirty = dirtyCash(s);
-  return { title: 'An account abroad', icon: '🏝️', text: 'A small bank on a small island. The manager is also the harbour master. It grows at 5%, and nobody here can see it, unless they look.', html: kvRow('There now', fmtMoney(b.abroad)) + '<div style="height:8px"></div>', options: [0.25, 0.6].map(f => { const v = Math.floor(p.money * f / 1000) * 1000; return { label: `Send ${fmtMoney(v)}`, icon: '🛥️', fx: [['Heat +5', 'down']], act: 'abroad_do', args: ['send', v], locked: once || (v < 10000 ? 'They do not open the door for less than $10,000.' : null) }; }).concat(dirty > 0 ? [{ label: `Send dirty cash, ${fmtMoney(Math.min(dirty, 500000))}`, icon: '🧺', desc: 'A quarter stays with the harbour master.', fx: [['Heat +12', 'down']], act: 'abroad_do', args: ['dirty', Math.min(dirty, 500000)], locked: once }] : [], b.abroad > 0 ? [{ label: `Bring home ${fmtMoney(b.abroad)}`, icon: '🧳', desc: 'In a suitcase, past a man with a hat.', act: 'abroad_do', args: ['home', b.abroad], locked: once }] : []) };
+  return { title: 'An account abroad', icon: '🏝️', text: 'A small bank on a small island. The manager is also the harbour master. It grows at 5%, and nobody here can see it, unless they look.', html: kvRow('There now', fmtMoney(b.abroad)) + amountBox('25,000'), options: [{ label: 'Send that much', icon: '🛥️', fx: [['Heat +5', 'down']], act: 'abroad_typed', locked: once || (p.money < 10000 ? 'They do not open the door for less than $10,000.' : null) }].concat([0.25, 0.6].map(f => { const v = Math.floor(p.money * f / 1000) * 1000; return { label: `Send ${fmtMoney(v)}`, icon: '🛥️', fx: [['Heat +5', 'down']], act: 'abroad_do', args: ['send', v], locked: once || (v < 10000 ? 'They do not open the door for less than $10,000.' : null) }; })).concat(dirty > 0 ? [{ label: `Send dirty cash, ${fmtMoney(Math.min(dirty, 500000))}`, icon: '🧺', desc: 'A quarter stays with the harbour master.', fx: [['Heat +12', 'down']], act: 'abroad_do', args: ['dirty', Math.min(dirty, 500000)], locked: once }] : [], b.abroad > 0 ? [{ label: `Bring home ${fmtMoney(b.abroad)}`, icon: '🧳', desc: 'In a suitcase, past a man with a hat.', act: 'abroad_do', args: ['home', b.abroad], locked: once }] : []) };
 });
 registerAct('abroad_do', (s, what, v) => {
   const p = s.person;
@@ -169,9 +169,10 @@ function yearMarket(s) {
   for (const a of Object.values(ASSETS)) {
     const h = m.price[a.id];
     const luck = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5 * a.swing;
-    let r = pull * a.beta + (a.sector ? wind[a.sector] : 0) + luck - a.div * 0.5 - a.swing * a.swing * 0.12;
+    let r = pull * a.beta + (a.sector ? wind[a.sector] + sectorWind(s, a.sector) : 0) + luck - a.div * 0.5 - a.swing * a.swing * 0.12;
     if (a.kind === 'fund') r = pull * a.beta + luck - a.div * 0.6 + (a.id === 'calm' ? 0.012 : 0);
-    if (a.kind === 'coin') r = pull * a.beta + luck * 1.5 - 0.06;
+    if (a.kind === 'metal') r = 0.045 + pull * a.beta + luck + (s.news && s.news.log.length && NEWS_BY_ID[s.news.log[s.news.log.length - 1].id][4] <= -12 ? 0.12 : 0);
+    if (a.kind === 'coin') r = pull * a.beta + luck * 1.5 - 0.06 + sectorWind(s, 'coin');
     r = clamp(r, a.kind === 'coin' ? -0.93 : -0.75, a.kind === 'coin' ? 4 : 1.6);
     const v = Math.max(a.kind === 'coin' ? 0.01 : 0.5, h[h.length - 1] * (1 + r));
     h.push(Math.round(v * 100) / 100);
@@ -201,20 +202,13 @@ registerSystem({
     yearMarket(s);
     let paid = 0;
     for (const id of Object.keys(p.port)) paid += Math.round(heldValue(s, id) * ASSETS[id].div);
-    if (paid) p.money += Math.round(paid * 0.85);
+    if (paid && p.inv.roll) { for (const id of Object.keys(p.port)) { const v = Math.round(heldValue(s, id) * ASSETS[id].div * 0.85); if (v > 0) { p.port[id].units += v / priceOf(s, id); p.port[id].paid += v; } } }
+    else if (paid) p.money += Math.round(paid * 0.85);
     p.inv.paid = Math.round(paid * 0.85);
     p.inv.last = portWorth(s) - was;
     if (was > 0) { p.inv.xp += 4 + (s.market.mood === 'crash' ? 20 : 0); if (was > 1000 && s.market.mood === 'crash' && !s.eventQueue.includes('market_crash')) s.eventQueue.push('market_crash'); }
-    // The accountant gives part of your tax back. The other kind is found out, sometimes.
     const b = p.books;
-    const gross = p.job ? jobSalary(p.job) : 0;
-    b.yearTax = Math.max(0, gross - takeHome(gross));
-    const a = ACCOUNTANTS[b.accountant];
-    if (a[1] && p.age >= 18) {
-      p.money += Math.round(b.yearTax * a[2]);
-      if (payOrOwe(p, a[1])) b.accountant = 'none';
-      if (a[3] && b.yearTax > 5000 && chance(a[3])) { const fine = Math.round(b.yearTax * 1.8); payOrOwe(p, fine); addLawHeat(s, 15); b.accountant = 'none'; log(s, `The tax office went through your books. You owe them ${fmtMoney(fine)}, and Danny's friend has changed his number.`, 'money'); }
-    }
+    yearTax(s); // js/tax.js
     if (b.abroad > 0) {
       b.abroad = Math.round(b.abroad * 1.05);
       if (chance(0.015 + (p.law ? p.law.heat / 1200 : 0))) { const lost = Math.round(b.abroad * 0.6); b.abroad -= lost; addLawHeat(s, 18); log(s, `Somebody posted a list of names from a small island. Yours was on page two. ${fmtMoney(lost)} is gone.`, 'money'); if (chance(0.35)) openCase(s, 'tax evasion', 2); }
@@ -222,7 +216,7 @@ registerSystem({
     if (investorLevel(s) >= 2 && !p.prison && chance(0.12) && s.eventQueue.length < 2) s.eventQueue.push('new_listing');
   }
 });
-FLOW_HOOKS.push(s => { const p = s.person; const out = []; const d = Object.keys(p.port || {}).reduce((t, id) => t + heldValue(s, id) * ASSETS[id].div * 0.85, 0); if (d >= 1) out.push(['Dividends', Math.round(d)]); if (p.books && ACCOUNTANTS[p.books.accountant][1]) out.push(['Accountant, after what they save', Math.round(p.books.yearTax * ACCOUNTANTS[p.books.accountant][2]) - ACCOUNTANTS[p.books.accountant][1]]); return out; });
+FLOW_HOOKS.push(s => { const p = s.person; const out = []; const d = Object.keys(p.port || {}).reduce((t, id) => t + heldValue(s, id) * ASSETS[id].div * 0.85, 0); if (d >= 1) out.push(['Dividends', Math.round(d)]); if (p.books && ACCOUNTANTS[p.books.accountant] && ACCOUNTANTS[p.books.accountant][2]) out.push(['Accountant, after what they save', Math.round((p.books.yearTax || 0) * ACCOUNTANTS[p.books.accountant][3]) - ACCOUNTANTS[p.books.accountant][2]]); return out; });
 
 const INVEST_EVENTS = [
   { id: 'market_crash', milestone: true, minAge: 18, maxAge: 120, title: 'It has all fallen down', text: s => `Your shares are worth ${fmtMoney(portWorth(s))}. Last year it was ${fmtMoney(portWorth(s) - (s.person.inv.last || 0))}. A man on the radio is shouting. Your hand is on the telephone.`, choices: [
@@ -246,14 +240,14 @@ function renderInvest() {
   const lv = investorLevel(G);
   const v = portWorth(G);
   const cost = Object.values(p.port).reduce((t, h) => t + h.paid, 0);
-  const views = [['mine', 'Yours'], ['fund', 'Funds']].concat(Object.entries(SECTORS).map(([k, x]) => [k, x[0]]), [['coin', 'The coin']]);
+  const views = [['mine', 'Yours'], ['fund', 'Funds']].concat(Object.entries(SECTORS).map(([k, x]) => [k, x[0]]), [['metal', 'Gold and silver'], ['coin', 'Coins']]);
   const list = Object.values(ASSETS).filter(a => INVEST_VIEW === 'mine' ? p.port[a.id] : a.kind === INVEST_VIEW || a.sector === INVEST_VIEW);
-  const hint = lv >= 3 && m.hint ? `<p class="small warn">${lv >= 4 ? `Next year looks ${m.hint.up ? 'good' : 'bad'} for ${SECTORS[m.hint.sector][0].toLowerCase()}.` : `Something is about to happen in ${SECTORS[m.hint.sector][0].toLowerCase()}.`}</p>` : '';
+  const hint = (lv >= 3 || p.inv.broker === 'grand') && m.hint ? `<p class="small warn">${lv >= 4 ? `Next year looks ${m.hint.up ? 'good' : 'bad'} for ${SECTORS[m.hint.sector][0].toLowerCase()}.` : `Something is about to happen in ${SECTORS[m.hint.sector][0].toLowerCase()}.`}</p>` : '';
   return `<div class="card"><h2>Your investments</h2><div class="networth">${fmtMoney(v)}</div>
       <div class="trio"><div><small>Put in</small><b>${shortMoney(cost)}</b></div><div><small>Gain</small><b class="${v < cost ? 'debt' : 'gain'}">${v < cost ? '' : '+'}${shortMoney(v - cost)}</b></div><div><small>Paid out/yr</small><b class="gain">${shortMoney(p.inv.paid || 0)}</b></div></div>
       <div style="height:8px"></div>${kvRow('The markets', MARKET_MOODS[m.mood].label)}<p class="small muted" style="margin:6px 0 0">${MARKET_MOODS[m.mood].text}</p>${hint}${kvRow('You are', `${INVESTOR_LEVELS[lv][1]}`)}${lv < 4 ? `<div class="small muted">${INVESTOR_LEVELS[lv + 1][0] - p.inv.xp} more experience: ${INVESTOR_LEVELS[lv + 1][1]}. ${INVESTOR_LEVELS[lv + 1][2]}</div>` : ''}</div>
     <div class="card"><h2>The market</h2><div class="chips" style="margin:0 -6px 8px">${views.map(([k, l]) => `<button class="chip ${INVEST_VIEW === k ? 'on' : ''}" onclick="uiInvest('${k}')">${l}</button>`).join('')}</div>
       ${list.map(a => { const c = change(G, a.id); return `<button class="asset" ${actAttr('popup_open', 'asset', a.id)}>${px(a.icon, 'lg')}<span class="asset-name"><b>${a.name}</b><small>${p.port[a.id] ? `You own ${shortMoney(heldValue(G, a.id))}` : a.div ? `Pays ${Math.round(a.div * 1000) / 10}%` : 'Pays nothing'}</small></span>${chartSvg(m.price[a.id], 64, 26)}<span class="asset-price"><b>${priceText(priceOf(G, a.id))}</b><small class="${c < 0 ? 'debt' : 'gain'}">${signed(c)}</small></span></button>`; }).join('') || '<p class="small muted">You own nothing here yet. Funds are a quiet place to begin.</p>'}</div>
-    <div class="card"><h2>Tax and secrets</h2><div class="opts">${optionButton({ label: 'Your accountant', icon: '🧾', desc: ACCOUNTANTS[p.books.accountant][0] + '.', act: 'popup_open', args: ['accountant'] })}${optionButton({ label: 'An account abroad', icon: '🏝️', desc: p.books.abroad ? `${fmtMoney(p.books.abroad)} on a small island.` : 'Quiet, warm, and not entirely allowed.', act: 'popup_open', args: ['abroad'] })}</div></div>`;
+    ${renderInvestTools()}<div class="card"><h2>Tax and secrets</h2><div class="opts">${optionButton({ label: 'Your accountant', icon: '🧾', desc: ACCOUNTANTS[p.books.accountant][0] + '.', act: 'popup_open', args: ['accountant'] })}${optionButton({ label: 'An account abroad', icon: '🏝️', desc: p.books.abroad ? `${fmtMoney(p.books.abroad)} on a small island.` : 'Quiet, warm, and not entirely allowed.', act: 'popup_open', args: ['abroad'] })}</div></div>`;
 }
 registerTab({ id: 'invest', label: 'Invest', order: 50.7, show: s => s.person.age >= 18, render: () => renderInvest() });
