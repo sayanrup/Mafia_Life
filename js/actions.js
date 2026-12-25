@@ -7,41 +7,65 @@
 function usedThisYear(s, key) { return !!s.used[key]; }
 function markUsed(s, key) { s.used[key] = true; }
 
+/* ---------------- Action groups (tiles on the Actions tab) ----------------
+   cap = actions per year from that group (0 = no limit). */
+defineActionGroup('Baby', { order: 5, cap: 0, desc: 'Being little is hard work.' });
+defineActionGroup('Study', { order: 10, cap: 3, desc: 'Smarts, Creative and grades.' });
+defineActionGroup('Exercise', { order: 20, cap: 2, desc: 'Fitness, health and looks.' });
+defineActionGroup('Mind & Wellbeing', { order: 30, cap: 2, desc: 'Stress down, happiness up.' });
+defineActionGroup('Socialise', { order: 40, cap: 2, desc: 'Friends, parties and dates.' });
+defineActionGroup('Self-Care', { order: 50, cap: 2, desc: 'Doctors, rest and habits.' });
+defineActionGroup('Chores', { order: 55, cap: 2, desc: 'Earn pocket money.' });
+defineActionGroup('Leisure', { order: 60, cap: 2, desc: 'Fun, trips and odd jobs.' });
+defineActionGroup('Volunteer', { order: 65, cap: 1, desc: 'Karma and a warm feeling.' });
+defineActionGroup('Mischief', { order: 70, cap: 2, desc: 'Build Street Smarts. Risk getting caught.' });
+defineActionGroup('Life', { order: 90, cap: 0, desc: 'Big life moves.' });
+defineActionGroup('Prison Life', { order: 1, cap: 2, desc: 'Getting through your sentence.' });
+
+function groupUsedCount(s, group) {
+  return (s.groupUsed && s.groupUsed[group]) || 0;
+}
+
+function groupFull(s, group) {
+  const cap = groupCap(group);
+  return cap > 0 && groupUsedCount(s, group) >= cap;
+}
+
 /* ---------------- Activities ---------------- */
 
 const ACTIVITIES = [
   // Baby & toddler
-  { id: 'nap', group: 'Mind & Body', label: 'Nap', desc: 'Sleep like a baby.', minAge: 0, maxAge: 3,
+  { id: 'nap', group: 'Baby', label: 'Nap', desc: 'Sleep like a baby.', minAge: 0, maxAge: 3,
     run: s => { adjust(s, { health: 2, happiness: 2 }); return 'You took a long, glorious nap.'; } },
-  { id: 'cry', group: 'Social', label: 'Cry for attention', desc: 'Works every time.', minAge: 0, maxAge: 3,
+  { id: 'cry', group: 'Baby', label: 'Cry for attention', desc: 'Works every time.', minAge: 0, maxAge: 3,
     run: s => { parents(s).forEach(n => adjustCloseness(n, 2)); adjust(s, { happiness: 3 }); return 'You cried until someone picked you up. Success.'; } },
   { id: 'play', group: 'Leisure', label: 'Play', desc: 'Run around, make a mess.', minAge: 1, maxAge: 12,
     run: s => { adjust(s, { happiness: 5, fitness: 2 }); return 'You played until you were exhausted.'; } },
 
   // Mind & Body
-  { id: 'study', group: 'Mind & Body', label: 'Study', desc: 'Smarts up, grades up, a little stress.', minAge: 5,
+  { id: 'study', group: 'Study', label: 'Study', desc: 'Smarts up, grades up, a little stress.', minAge: 5,
     run: s => { const e = s.person.education; if (e.enrolled) e.grades = clamp(e.grades + 6, 0, 100); adjust(s, { smarts: rand(1, 3), stress: 2 }); return e.enrolled ? 'You hit the books. Your grades improved.' : 'You spent the year learning new things.'; } },
-  { id: 'read', group: 'Mind & Body', label: 'Read a book', desc: 'A quiet way to get smarter.', minAge: 4,
+  { id: 'read', group: 'Study', label: 'Read a book', desc: 'A quiet way to get smarter.', minAge: 4,
     run: s => { adjust(s, { smarts: rand(1, 2), happiness: 1, stress: -2 }); return `You read ${pick(['a mystery novel', 'a history book', 'a biography', 'a sci-fi epic', 'a self-help book'])}.`; } },
-  { id: 'workout', group: 'Mind & Body', label: 'Work out', desc: 'Fitness and health up, stress down.', minAge: 12,
+  { id: 'workout', group: 'Exercise', label: 'Work out', desc: 'Fitness and health up, stress down.', minAge: 12,
     run: s => { adjust(s, { fitness: rand(2, 5), health: 1, stress: -3 }); return 'You worked out regularly all year.'; } },
-  { id: 'meditate', group: 'Mind & Body', label: 'Meditate', desc: 'Big stress relief.', minAge: 12,
+  { id: 'meditate', group: 'Mind & Wellbeing', label: 'Meditate', desc: 'Big stress relief.', minAge: 12,
     run: s => { adjust(s, { stress: -rand(8, 12), happiness: 2 }); return 'You built a daily meditation habit.'; } },
-  { id: 'doctor', group: 'Mind & Body', label: 'See a doctor', desc: 'Health up. $200 for adults.', minAge: 0, cost: s => s.person.age >= 18 ? 200 : 0,
+  { id: 'doctor', group: 'Self-Care', label: 'See a doctor', desc: 'Health up. $200 for adults.', minAge: 0, cost: s => s.person.age >= 18 ? 200 : 0,
     run: s => { adjust(s, { health: rand(4, 10) }); return s.person.flags.smoker ? 'The doctor patched you up and begged you to quit smoking.' : 'The doctor gave you a clean bill of health.'; } },
-  { id: 'quit_smoking', group: 'Mind & Body', label: 'Try to quit smoking', desc: 'Hard, but worth it.', minAge: 13, cond: s => s.person.flags.smoker,
+  { id: 'quit_smoking', group: 'Self-Care', label: 'Try to quit smoking', desc: 'Hard, but worth it.', minAge: 13, cond: s => s.person.flags.smoker,
     run: s => { if (chance(0.4)) { s.person.flags.smoker = false; adjust(s, { health: 4, happiness: 3 }); return 'You quit smoking for good!'; } adjust(s, { stress: 4 }); return 'You lasted three weeks before lighting up again.'; } },
 
   // Social
-  { id: 'make_friend', group: 'Social', label: 'Make a friend', desc: 'Put yourself out there.', minAge: 4,
+  { id: 'make_friend', group: 'Socialise', label: 'Make a friend', desc: 'Put yourself out there.', minAge: 4,
     run: s => { if (statCheck((s.person.stats.happiness + s.person.stats.looks) / 2, 45)) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 4, 99), closeness: 55 }); adjust(s, { happiness: 4 }); return `You met ${f.first} and hit it off.`; } return "You tried to make a friend, but it didn't click."; } },
-  { id: 'date', group: 'Social', label: 'Go on a date', desc: 'Find a partner.', minAge: 16, cond: s => !partnerOf(s),
+  { id: 'date', group: 'Socialise', label: 'Go on a date', desc: 'Find a partner.', minAge: 16, cond: s => !partnerOf(s),
     run: s => { if (statCheck(s.person.stats.looks, 50)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-4, 4), 16, 99), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
-  { id: 'volunteer', group: 'Social', label: 'Volunteer', desc: 'Karma and happiness up.', minAge: 10,
+  { id: 'volunteer', group: 'Volunteer', label: 'Volunteer', desc: 'Karma and happiness up.', minAge: 10,
     run: s => { adjust(s, { karma: 4, happiness: 3 }); return `You volunteered at ${pick(['a food bank', 'an animal shelter', 'a senior center', 'a community garden'])}.`; } },
 
   // Leisure
-  { id: 'party', group: 'Leisure', label: 'Go out partying', desc: 'Fun now, regret later.', minAge: 16, maxAge: 45,
+  { id: 'party', group: 'Socialise', label: 'Go out partying', desc: 'Fun now, regret later.', minAge: 16, maxAge: 45,
     run: s => { adjust(s, { happiness: 6, stress: -5, health: -2 }); if (!partnerOf(s) && chance(0.15)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-3, 3), 16, 99), closeness: 50 }); return `You met ${n.first} on the dance floor. You're seeing each other now.`; } return 'You had a wild night out.'; } },
   { id: 'vacation', group: 'Leisure', label: 'Take a vacation', desc: 'Happiness up, stress way down. $2,500.', minAge: 18, cost: () => 2500,
     run: s => { adjust(s, { happiness: 12, stress: -20 }); return `You took a trip to ${pick(['the mountains', 'a tropical island', 'a big European city', 'a quiet lake cabin', 'a desert road trip'])}.`; } },
@@ -73,10 +97,13 @@ function doActivity(s, id) {
   if (!a) return { ok: false, text: "You can't do that right now." };
   const key = 'act_' + id;
   if (usedThisYear(s, key)) return { ok: false, text: "You've already done that this year." };
+  if (groupFull(s, a.group)) return { ok: false, text: `You've used all ${groupCap(a.group)} ${a.group} actions this year. Age up to do more.` };
   const cost = a.cost ? a.cost(s) : 0;
   if (cost > s.person.money) return { ok: false, text: `You need ${fmtMoney(cost)} for that.` };
   if (cost) s.person.money -= cost;
   markUsed(s, key);
+  s.groupUsed = s.groupUsed || {};
+  s.groupUsed[a.group] = groupUsedCount(s, a.group) + 1;
   const text = a.run(s);
   log(s, text, 'action');
   return { ok: true, text };

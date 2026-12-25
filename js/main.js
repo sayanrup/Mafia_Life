@@ -39,13 +39,17 @@ function uiStartCustom() {
   }));
 }
 
-function uiTab(id) { TAB = id; render(); window.scrollTo(0, 0); }
+function uiTab(id) { TAB = id; ACTION_GROUP = null; render(); window.scrollTo(0, 0); }
+function uiActionGroup(name) { ACTION_GROUP = name; render(); window.scrollTo(0, 0); }
+function uiLogFilter(id) { LOG_FILTER = id; LOG_EXPANDED = false; render(); }
 function uiDismissBanner() { G.banner = null; render(); }
 function uiToggleLog() { LOG_EXPANDED = !LOG_EXPANDED; render(); }
 
 function uiAgeUp() {
+  if (!G || !G.person.alive || G.pendingEvent) return;
   ageUp(G);
   LOG_EXPANDED = false;
+  ACTION_GROUP = null;
   saveGame();
   if (TAB !== 'life') TAB = 'life';
   render();
@@ -112,6 +116,16 @@ function uiMainMenu() {
   START_MODE = 'menu';
   render();
 }
+
+// Space or Enter ages up (desktop), unless you're typing or pressing a button.
+window.addEventListener('keydown', e => {
+  if (e.key !== ' ' && e.key !== 'Enter') return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A'].includes(tag)) return;
+  if (!G || !G.person.alive || G.pendingEvent || TAB === 'crime') return;
+  e.preventDefault();
+  uiAgeUp();
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   document.title = GAME_TITLE;

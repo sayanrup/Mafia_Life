@@ -9,6 +9,7 @@ function ageUp(s) {
   if (!p.alive || s.pendingEvent) return;
 
   s.used = {};
+  s.groupUsed = {};
   s.banner = null;
   p.age++;
   s.year++;
@@ -22,6 +23,7 @@ function ageUp(s) {
   yearMoney(s);
   yearBody(s);
   yearPeople(s);
+  runHook('year', s);
 
   if (checkDeath(s)) return;
 
@@ -368,6 +370,10 @@ function stageMilestones(s) {
   if (p.age === 18) {
     log(s, 'You turned 18. You are legally an adult.', 'milestone');
   }
+  if (p.age === 8 && !p.flags.iqKnown) {
+    p.flags.iqKnown = true;
+    log(s, `Your school tested your IQ: ${p.iq}.`, 'school');
+  }
 }
 
 /* ---------------- Continue as heir ---------------- */
@@ -412,6 +418,7 @@ function continueAsHeir(s, childId) {
     people: [],
     log: [],
     used: {},
+    groupUsed: {},
     pendingEvent: null,
     eventQueue: [],
     eventHistory: {},
@@ -422,9 +429,12 @@ function continueAsHeir(s, childId) {
   };
 
   // Children take after their parent a little.
-  for (const k of ['smarts', 'looks']) {
-    ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + old.stats[k]) / 2 + rand(-8, 8)), 5, 95);
+  ns.person.iq = clamp(Math.round((ns.person.iq + (old.iq || 100)) / 2 + rand(-8, 8)), 70, 145);
+  if (ns.person.age >= 8) ns.person.flags.iqKnown = true;
+  for (const k of ['smarts', 'looks', 'creative']) {
+    ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + (old.stats[k] || 30)) / 2 + rand(-8, 8)), 5, 95);
   }
+  ns.person.stats.smarts = Math.min(ns.person.stats.smarts, smartsCap(ns.person.iq));
   ns.person.money = share;
 
   // A criminal operation can be handed down to the next generation.
@@ -451,6 +461,7 @@ function continueAsHeir(s, childId) {
 
   log(ns, `You are ${child.first} ${child.last}, child of ${old.first}. Generation ${ns.generation} begins at age ${child.age}.`, 'milestone');
   if (share > 0) log(ns, `You inherited ${fmtMoney(share)} from ${old.first}'s estate.`, 'money');
+  runHook('heir', s, ns);
   refreshJobBoard(ns);
   return ns;
 }

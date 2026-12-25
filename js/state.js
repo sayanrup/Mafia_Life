@@ -62,6 +62,7 @@ function freshCrime() {
 function freshPlayer(opts) {
   const gender = opts.gender || pick(['male', 'female', 'nonbinary']);
   const bg = BACKGROUNDS[opts.background];
+  const iq = rollIQ();
   return {
     first: opts.first || firstNameFor(gender),
     last: opts.last,
@@ -74,13 +75,15 @@ function freshPlayer(opts) {
     stats: {
       health: rand(80, 100),
       happiness: clamp(rand(60, 85) + bg.happiness, 0, 100),
-      smarts: rand(20, 85),
+      smarts: Math.min(rand(20, 85), smartsCap(iq)),
       looks: rand(20, 85),
       fitness: rand(40, 70),
       stress: rand(5, 20),
       karma: 50,
-      crime: 0
+      crime: 0,
+      creative: rand(15, 60)
     },
+    iq,
     money: 0,
     debt: 0,
     education: { level: 'none', enrolled: null, grades: 0, major: null, collegeYears: 0 },
@@ -117,6 +120,7 @@ function newLife(opts) {
     people: [],
     log: [],
     used: {},            // actionKey -> true, reset every year
+    groupUsed: {},       // action group -> actions used this year
     pendingEvent: null,
     eventQueue: [],
     eventHistory: {},    // eventId -> age last seen
@@ -144,6 +148,7 @@ function newLife(opts) {
   const p = s.person;
   log(s, `You were born in ${p.city} to a ${bg.label.toLowerCase()}. Your name is ${p.first} ${p.last}.`, 'milestone');
   refreshJobBoard(s);
+  runHook('init', s);
   return s;
 }
 
@@ -170,6 +175,10 @@ function adjust(s, changes) {
   for (const [k, v] of Object.entries(changes)) {
     if (k === 'money') p.money += v;
     else if (k === 'debt') p.debt = Math.max(0, p.debt + v);
+    else if (k === 'smarts' && v > 0) {
+      // Gains stop at the IQ cap; a value already above it (old saves) is kept.
+      p.stats.smarts = Math.max(p.stats.smarts, Math.min(p.stats.smarts + v, smartsCap(p.iq)));
+    }
     else if (STAT_IDS.includes(k)) p.stats[k] = clamp(p.stats[k] + v, 0, 100);
   }
 }
@@ -213,6 +222,7 @@ function deleteSave() {
 function migrate(s) {
   if (!s || !s.person) return null;
   s.used = s.used || {};
+  s.groupUsed = s.groupUsed || {};
   s.eventQueue = s.eventQueue || [];
   s.eventHistory = s.eventHistory || {};
   s.jobBoard = s.jobBoard || [];
@@ -222,6 +232,9 @@ function migrate(s) {
   if (p.stats.karma === undefined) p.stats.karma = 50;
   p.crime = Object.assign(freshCrime(), p.crime || {});
   if (p.prison === undefined) p.prison = null;
+  if (p.stats.creative === undefined) p.stats.creative = rand(15, 60);
+  if (!p.iq) p.iq = rollIQ();
+  runHook('migrate', s);
   s.version = SAVE_VERSION;
   return s;
 }

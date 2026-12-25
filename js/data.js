@@ -24,11 +24,29 @@ const STAT_DEFS = [
   { id: 'smarts',    label: 'Smarts' },
   { id: 'looks',     label: 'Looks' },
   { id: 'fitness',   label: 'Fitness' },
+  { id: 'creative',  label: 'Creative' },
   { id: 'stress',    label: 'Stress', inverse: true },
   { id: 'karma',     label: 'Karma' },
   { id: 'crime',     label: 'Street Smarts' }
 ];
-const STAT_IDS = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'stress', 'karma', 'crime'];
+const STAT_IDS = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'stress', 'karma', 'crime', 'creative'];
+
+// IQ is fixed at birth and caps how high Smarts can go.
+function smartsCap(iq) {
+  if (!iq) return 100;
+  if (iq >= 130) return 95;
+  if (iq >= 120) return 88;
+  if (iq >= 110) return 80;
+  if (iq >= 90) return 72;
+  if (iq >= 80) return 62;
+  return 50;
+}
+
+// Bell-curve IQ between 70 and 145 (mean 100).
+function rollIQ() {
+  const z = (Math.random() + Math.random() + Math.random() - 1.5) / 0.5;
+  return clamp(Math.round(100 + 15 * z), 70, 145);
+}
 
 const MONTHS_PER_YEAR = 12; // mafia turns per year of life
 
