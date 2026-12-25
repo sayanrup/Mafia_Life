@@ -238,71 +238,12 @@ function doPersonAction(s, personId, actId) {
 
 /* ---------------- Career & education ---------------- */
 
-function applyForJob(s, boardIdx) {
-  const p = s.person;
-  const posting = s.jobBoard[boardIdx];
-  if (!posting) return { ok: false, text: 'That opening is gone.' };
-  if (p.education.enrolled === 'college' && !posting.partTime) return { ok: false, text: 'You can only work part-time while in college. Finish your degree first.' };
-  if (usedThisYear(s, 'apply_' + posting.careerId)) return { ok: false, text: "You've already applied there this year." };
-  const career = CAREERS_BY_ID[posting.careerId];
-  markUsed(s, 'apply_' + posting.careerId);
-  const blocker = meetsJobRequirements(s, career);
-  if (blocker) return { ok: false, text: `Application rejected: ${blocker}.` };
-  // Background checks: a criminal record makes employers nervous.
-  const heatPenalty = p.law && p.law.heat > 40 ? 10 : 0;
-  if (!statCheck((p.stats.smarts + p.stats.looks) / 2 + 15 - p.crime.record * 8 - heatPenalty, 50)) {
-    const text = `You interviewed for ${career.ladder[0]} but didn't get the job.`;
-    log(s, text, 'career');
-    return { ok: true, text };
-  }
-  const prev = p.job;
-  p.job = { careerId: career.id, level: 0, years: 0, levelYears: 0, performance: 55, raise: 1, partTime: !!posting.partTime };
-  s.jobBoard.splice(boardIdx, 1);
-  adjust(s, { happiness: 6 });
-  const text = `You got the job! You're now a ${jobTitle(p.job)} earning ${fmtMoney(jobSalary(p.job))}/yr.${prev ? ` You left your old job as ${jobTitle(prev)}.` : ''}`;
-  log(s, text, 'career');
-  return { ok: true, text };
-}
-
 function careerAction(s, act) {
   const p = s.person;
-  const job = p.job;
   const key = 'career_' + act;
   if (usedThisYear(s, key)) return { ok: false, text: "You've already done that this year." };
   let text;
   switch (act) {
-    case 'work_hard':
-      if (!job) return { ok: false, text: "You don't have a job." };
-      job.performance = clamp(job.performance + rand(8, 15), 0, 100);
-      adjust(s, { stress: 6 });
-      text = 'You put in long hours. Your boss noticed.';
-      break;
-    case 'raise':
-      if (!job) return { ok: false, text: "You don't have a job." };
-      if (job.performance >= 65 && chance(0.6)) {
-        job.raise = (job.raise || 1) * 1.08;
-        text = `Your boss approved an 8% raise. New salary: ${fmtMoney(jobSalary(job))}.`;
-        adjust(s, { happiness: 5 });
-      } else {
-        job.performance = clamp(job.performance - 5, 0, 100);
-        text = 'Your boss said "not right now." It was awkward.';
-      }
-      break;
-    case 'quit':
-      if (!job) return { ok: false, text: "You don't have a job." };
-      text = `You quit your job as ${jobTitle(job)}.`;
-      p.job = null;
-      adjust(s, { stress: -6 });
-      break;
-    case 'retire':
-      if (!job || p.age < 60) return { ok: false, text: 'You can retire from a job at 60+.' };
-      p.pension = Math.round(jobSalary(job) * 0.4);
-      p.retired = true;
-      text = `You retired as ${jobTitle(job)} with a pension of ${fmtMoney(p.pension)}/yr.`;
-      p.job = null;
-      adjust(s, { happiness: 10, stress: -15 });
-      s.jobBoard = [];
-      break;
     case 'ged':
       if (p.education.level !== 'none' || p.education.enrolled || p.age < 18) return { ok: false, text: 'Not available.' };
       if (p.money < 300) return { ok: false, text: 'The GED exam costs $300.' };
@@ -320,12 +261,13 @@ function careerAction(s, act) {
       if (p.education.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
       if (p.education.enrolled) return { ok: false, text: "You're already enrolled." };
       if (s.pendingEvent) return { ok: false, text: 'Deal with what is in front of you first.' };
-      setPendingEvent(s, 'pick_major');
+      s.nextPopup = { id: 'college_place', args: [] };
       return { ok: true, text: null };
     case 'drop_out':
       if (p.education.enrolled !== 'college') return { ok: false, text: 'Not enrolled in college.' };
       p.education.enrolled = null;
-      p.education.major = null;
+      if (!p.education.program) p.education.major = null;
+      p.education.program = null;
       adjust(s, { happiness: -4, stress: -8 });
       text = 'You dropped out of college.';
       break;

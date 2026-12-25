@@ -25,7 +25,7 @@ The repo started as **Underworld**, a mafia management game. It lives in `legacy
 Scripts load in this order from `index.html`, all as globals. This is the full list:
 
 - `js/util.js`: `clamp`, `rand`, `chance`, `pick`, `weightedPick`, `fmtMoney`, `esc` (escape player-typed text before it goes into innerHTML), `statCheck`
-- `js/data.js`: `STAGES`, `STAT_DEFS`, `CITIES`, `BACKGROUNDS`, names, `MAJORS`, `CAREERS` (3-level ladders), money constants
+- `js/data.js`: `STAGES`, `STAT_DEFS`, `CITIES`, `BACKGROUNDS`, names, `MAJORS`, `TAX_BANDS`/`takeHome`, `livingCost`
 - `js/state.js`: global `G`, `newLife`, `makePerson`/`addPerson`, `log`, `adjust` (stat/money deltas; IQ scales Smarts gains and never blocks them), `effectSnapshot`/`effectSummary` (the "(Smarts +3)" shown after actions), `adjustCloseness`, `parents`, `partnerOf`, save/load/`migrate` (key `secondchance_save_v1`; an old `lifelines_save_v1` save is adopted on load)
 - `js/sim.js`: `ageUp(s)` runs school, work, money, body, people, `checkDeath`, milestones, `rollYearEvent`, `refreshJobBoard`. Also job helpers, `roleLabel`, `divorce`, `continueAsHeir`
 - `js/events.js`: the `EVENTS` array (`{id, minAge, maxAge, once, cooldown, weight, cond, setup, title, text, choices[{label, effect(s, ctx) -> result text}]}`, where `milestone: true` means queued by the sim only), plus the engine (`setPendingEvent`, `rollYearEvent`, `resolvePendingEvent`) and `enrollCollege`
@@ -37,9 +37,11 @@ Scripts load in this order from `index.html`, all as globals. This is the full l
 - `js/school.js`: state `p.school`, the School tab, school choice at 5, 11 and 14 (`choose_school`), subjects, clubs, `SCHOOL_ACTIONS` (3 a year), report cards. Overall grades stay in `p.education.grades`
 - `js/lifestyle.js` (Phase 4): hobbies (`startHobby`, levels, hobby-locked careers via `meetsJobRequirements`), health conditions (`CONDITIONS_BY_ID`, `fullCheckup`, `treatCondition`, `treatmentCost`), insurance (`setInsurance`), Lifestyle tab
 - `js/love.js` (Phase 5): partner traits, date types, trust and passion, love decay by stage, grudges, favors, affairs, family time
-- `js/money.js` (Phase 6): bank, credit score (missed payments set `p.flags.shortfall`), loans, homes and mortgages (`buy`, `sell`, rent out, inherited home), Money tab
+- `js/money.js`: bank, credit score (missed payments set `p.flags.shortfall`), loans, the yearly budget
 - `js/legacy.js` (Phase 7): life goals (set at 16), will, legacy score, legacy actions, This Year panel, death-screen score breakdown
-- `js/ui.js`: `render()`; tabs are Life, School (5+), Actions, People, Work, Lifestyle, Law, Money, More (ids unchanged; labels changed in Phase 1); event modal; death screen
+- `js/ui.js`: `render()`; a persistent home screen plus a sheet; `HUBS` maps the icon bottom bar to screens (`registerTab` adds one); event popup; death screen. Theme variables in `css/theme.css`
+- `js/popups.js` (`registerPopup`, `registerAct`, `runAct`), `js/avatar.js`
+- `js/college.js`, `js/events_young.js`, `js/talk.js`, `js/careers_data.js`, `js/economy.js`, `js/work.js`, `js/specialisms.js`, `js/property.js`, `js/business_data.js`, `js/business.js`, `js/corporate.js`, `js/hustles_data.js`, `js/hustles.js` (see README for what each holds; `index.html` has the load order)
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
@@ -50,7 +52,7 @@ Conventions:
 
 ## Owner preferences and workflow
 
-- Mobile-first (test at a 390x844 viewport). Bottom nav is a fixed bar of scrollable text labels with no icons; the owner explicitly prefers this style.
+- Mobile-first (test at a 390x844 viewport). The bottom bar has icons with labels, following Verdant's layout (this replaced an earlier text-only preference).
 - Before committing, play the game in Playwright: walk through the real UI and simulate many random full lives, and require 0 console errors. Look at the screenshots.
 - Dev branch: `claude/underworld-gangster-rpg-hbbtrz`. Open a draft PR to `main`. The owner says "merge to main" to ship; merges are squash merges. After a merge, restart the branch from `main`.
 - No CI is configured on the repo.
@@ -65,6 +67,7 @@ Conventions:
 | #48 | `docs/DESIGN.md` and the 7 Haiku build prompts in `docs/haiku/` (docs only, no code changes) |
 | #49 | The 7 phases built: registries, 37 more actions, law, hobbies and health, love, money, legacy |
 | #50 | Smarts fix (IQ sets learning speed), the School tab, `docs/v2/` plan |
+| #51 | `docs/build/` prompts, generator and play tests; Verdant findings for ages 18 to 50 |
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
@@ -88,13 +91,12 @@ Conventions:
 - **The generator scripts and snapshots were scratch-only and are not in the repo.** If the code on `main` changes before a phase is run, its FIND blocks may stop matching. Regenerate the prompts from new snapshots then; don't hand-edit them. The method is in `docs/haiku/00_README.md` section 8.
 - **Checks.** `docs/haiku/smoke.js` takes a base URL, a fixture and an optional check file. It walks the real UI, opens every tab, runs 40 random lives and loads an old save; the phase checks are in `docs/haiku/checks/`. Its later-phase calls are guarded with `typeof`, so the same script works at every phase.
 
-## Next to build: docs/build/ (tested code, not applied yet)
+## docs/build/: applied
 
-`docs/build/` holds 8 copy-exact prompts that take the game to: new shell, birth to 18 with conversations and finals, college, 81 careers, property, 23 businesses, corporate world, 13 hustles, tax and balance. **None are applied to the game yet.** The owner plans to have Haiku run them, one phase per session. Start at `docs/build/00_START_HERE.md`.
+All 8 prompts are applied (one commit each) and each passes `verify.py`. They brought: new shell, birth to 18, college, 81 careers, property, 23 businesses, corporate world, 13 hustles, tax and balance.
 
-- `python3 docs/build/tools/verify.py N` checks files by checksum and plays the game. `apply.py N` applies a prompt in a second with the Edit tool's rules.
-- **Any change to the game code on `main` before these are run can break them.** Regenerate with `tools/make_prompts.py` (section 5 of the guide); don't hand-edit.
-- After they are applied: new screens use `registerPopup` / `registerAct` (`js/popups.js`), never inline handlers. Content is data: careers, businesses, hustles, young events and specialisms are one call each. Money you own is added through `NET_WORTH_HOOKS`, budget rows through `FLOW_HOOKS`. Update the code layout above.
+- `docs/build/checks/` and `smoke.js` are the play tests; run `python3 docs/build/tools/verify.py 8`. It also checks files by checksum, so **once game code is changed again its file check will fail by design**; the play tests in `checks/` still apply (`node docs/build/smoke.js <url> docs/build/fixture_old_save.json docs/build/checks/all.js`). `docs/haiku/` checks are superseded by `checks/old/`.
+- New screens use `registerPopup` / `registerAct` (`js/popups.js`), never inline handlers. Content is data: careers, businesses, hustles, young events and specialisms are one call each. Money you own is added through `NET_WORTH_HOOKS`, budget rows through `FLOW_HOOKS`.
 
 ## Current plan: docs/v2/ (match Verdant's depth and layout)
 
@@ -104,7 +106,6 @@ The owner played the 7-phase build and said it was nowhere near Verdant. `docs/v
 - `phases/01_shell.md` to `17_expansions.md` are specs, not copy-paste scripts. Phases 1, 2, 3, 6, 10, 12 and 13 are covered by `docs/build/`.
 - `04_VERDANT_18_TO_50.md` records what Verdant's jobs, businesses, hustles and property do.
 - Copy Verdant's systems and flow, never its text, art, code or names.
-- The v2 bottom bar has icons with labels. The owner asked for Verdant's layout, which replaces the older text-only preference once phase 1 ships.
 - **Test behaviour, not only errors.** v1 passed every check while Smarts was stuck at an IQ cap for many characters.
 - To open Verdant in Playwright, its login library (`cdn.jsdelivr.net`, blocked here) must be answered from a local copy of the `@supabase/supabase-js` npm package using `page.route`.
 

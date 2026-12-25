@@ -79,46 +79,62 @@ const FIRST_NAMES = {
 
 const LAST_NAMES = ['Rivera', 'Chen', 'Patel', 'Okafor', 'Novak', 'Silva', 'Kim', 'Haddad', 'Morgan', 'Ito', 'Brennan', 'Costa', 'Andersen', 'Mensah', 'Reyes', 'Kowalski', 'Sharma', 'Duarte', 'Walsh', 'Nakamura', 'Fischer', 'Adeyemi', 'Lindqvist', 'Moreau'];
 
+// field: see STUDY_FIELDS in college.js.
 const MAJORS = [
-  { id: 'business',  label: 'Business' },
-  { id: 'cs',        label: 'Computer Science', minSmarts: 45 },
-  { id: 'engineering', label: 'Engineering', minSmarts: 50 },
-  { id: 'nursing',   label: 'Nursing' },
-  { id: 'education', label: 'Education' },
-  { id: 'medicine',  label: 'Medicine', minSmarts: 70 },
-  { id: 'law',       label: 'Law', minSmarts: 60 },
-  { id: 'arts',      label: 'Fine Arts' }
+  { id: 'business',  label: 'Business', field: 'business' },
+  { id: 'cs',        label: 'Computer Science', field: 'computing', minSmarts: 45 },
+  { id: 'engineering', label: 'Mechanical Engineering', field: 'engineering', minSmarts: 50 },
+  { id: 'nursing',   label: 'Nursing', field: 'health' },
+  { id: 'education', label: 'Education', field: 'society' },
+  { id: 'medicine',  label: 'Medicine', field: 'health', minSmarts: 70 },
+  { id: 'law',       label: 'Law', field: 'society', minSmarts: 60 },
+  { id: 'arts',      label: 'Fine Art and Design', field: 'arts' },
+  { id: 'pharmacy',  label: 'Pharmacy', field: 'health', minSmarts: 55 },
+  { id: 'psychology', label: 'Psychology', field: 'health', minSmarts: 45 },
+  { id: 'biology',   label: 'Biology', field: 'science', minSmarts: 45 },
+  { id: 'physics',   label: 'Physics', field: 'science', minSmarts: 60 },
+  { id: 'environment', label: 'Environmental Science', field: 'science', minSmarts: 40 },
+  { id: 'civil',     label: 'Civil Engineering', field: 'engineering', minSmarts: 50 },
+  { id: 'aerospace', label: 'Aerospace Engineering', field: 'engineering', minSmarts: 65 },
+  { id: 'data',      label: 'Data Science', field: 'computing', minSmarts: 55 },
+  { id: 'accounting', label: 'Accounting', field: 'business', minSmarts: 40 },
+  { id: 'finance',   label: 'Finance', field: 'business', minSmarts: 50 },
+  { id: 'socialwork', label: 'Social Work', field: 'society' },
+  { id: 'politics',  label: 'Politics', field: 'society', minSmarts: 45 },
+  { id: 'journalism', label: 'Journalism', field: 'society', minSmarts: 40 },
+  { id: 'music_deg', label: 'Music', field: 'arts' },
+  { id: 'film',      label: 'Film', field: 'arts' },
+  { id: 'architecture', label: 'Architecture', field: 'engineering', minSmarts: 50 },
+  { id: 'electrics', label: 'Electrical and Plumbing', field: 'trades' },
+  { id: 'culinary',  label: 'Culinary Arts', field: 'trades' },
+  { id: 'building',  label: 'Building and Carpentry', field: 'trades' },
+  { id: 'motor',     label: 'Motor Vehicle', field: 'trades' }
 ];
 const COLLEGE_TUITION = 12000;
 const COLLEGE_YEARS = 4;
 
-// req: 'none' | 'highschool' | 'college'. major: required college major.
-// stress: yearly stress pressure from the job (2 = neutral).
-const CAREERS = [
-  { id: 'retail',    ladder: ['Retail Associate', 'Shift Lead', 'Store Manager'],          salary: [24000, 31000, 52000],   req: 'none', stress: 2 },
-  { id: 'barista',   ladder: ['Barista', 'Head Barista', 'Cafe Manager'],                   salary: [22000, 28000, 45000],   req: 'none', stress: 2 },
-  { id: 'warehouse', ladder: ['Warehouse Worker', 'Forklift Operator', 'Warehouse Supervisor'], salary: [30000, 38000, 55000], req: 'none', stress: 3, minFitness: 30 },
-  { id: 'cook',      ladder: ['Line Cook', 'Sous Chef', 'Head Chef'],                       salary: [28000, 42000, 70000],   req: 'none', stress: 4 },
-  { id: 'driver',    ladder: ['Delivery Driver', 'Route Lead', 'Fleet Manager'],            salary: [32000, 40000, 60000],   req: 'none', stress: 3 },
-  { id: 'artist',    ladder: ['Freelance Artist', 'Working Artist', 'Renowned Artist'],     salary: [18000, 45000, 120000],  req: 'none', stress: 2, minCreative: 35, hobby: 'painting' },
-  { id: 'musician',  ladder: ['Busker', 'Session Musician', 'Recording Artist'],             salary: [15000, 45000, 150000],  req: 'none', stress: 3, minCreative: 40, hobby: 'guitar' },
-  { id: 'writer',    ladder: ['Freelance Writer', 'Staff Writer', 'Bestselling Author'],     salary: [20000, 50000, 180000],  req: 'none', stress: 2, minCreative: 45, hobby: 'writing' },
-  { id: 'office',    ladder: ['Office Assistant', 'Office Coordinator', 'Office Manager'],  salary: [34000, 44000, 65000],   req: 'highschool', stress: 2 },
-  { id: 'police',    ladder: ['Police Officer', 'Detective', 'Police Captain'],             salary: [52000, 72000, 105000],  req: 'highschool', stress: 5, minFitness: 50, cleanRecord: true },
-  { id: 'electrician', ladder: ['Apprentice Electrician', 'Electrician', 'Master Electrician'], salary: [38000, 62000, 90000], req: 'highschool', stress: 3 },
-  { id: 'teacher',   ladder: ['Teacher', 'Senior Teacher', 'Principal'],                    salary: [46000, 60000, 98000],   req: 'college', major: 'education', stress: 4 },
-  { id: 'nurse',     ladder: ['Nurse', 'Charge Nurse', 'Nurse Practitioner'],               salary: [64000, 80000, 118000],  req: 'college', major: 'nursing', stress: 5 },
-  { id: 'accountant', ladder: ['Junior Accountant', 'Accountant', 'Finance Director'],      salary: [55000, 75000, 140000],  req: 'college', major: 'business', stress: 3 },
-  { id: 'programmer', ladder: ['Junior Developer', 'Software Engineer', 'Engineering Lead'], salary: [72000, 115000, 175000], req: 'college', major: 'cs', stress: 4 },
-  { id: 'engineer',  ladder: ['Junior Engineer', 'Engineer', 'Chief Engineer'],             salary: [68000, 98000, 150000],  req: 'college', major: 'engineering', stress: 4 },
-  { id: 'designer',  ladder: ['Junior Designer', 'Designer', 'Creative Director'],          salary: [45000, 68000, 125000],  req: 'college', major: 'arts', stress: 3, minCreative: 45 },
-  { id: 'lawyer',    ladder: ['Associate Lawyer', 'Senior Associate', 'Partner'],           salary: [85000, 140000, 260000], req: 'college', major: 'law', stress: 5, minSmarts: 60 },
-  { id: 'doctor',    ladder: ['Resident Doctor', 'Physician', 'Chief of Medicine'],         salary: [65000, 210000, 340000], req: 'college', major: 'medicine', stress: 5, minSmarts: 70 }
-];
-const CAREERS_BY_ID = Object.fromEntries(CAREERS.map(c => [c.id, c]));
-
 const RENT_PER_YEAR = 15000;
 const CHILD_COST_PER_YEAR = 6000;
-const TAKE_HOME_RATE = 0.75;
+// Income tax: nothing on the first $12,000, then more on each slice.
+const TAX_BANDS = [[12000, 0], [50000, 0.2], [150000, 0.32], [Infinity, 0.43]];
+function takeHome(gross) {
+  let tax = 0;
+  let from = 0;
+  for (const [to, rate] of TAX_BANDS) {
+    if (gross <= from) break;
+    tax += (Math.min(gross, to) - from) * rate;
+    from = to;
+  }
+  return Math.round(gross - tax);
+}
+// Food, bills, transport, clothes. People spend more when they earn more.
+function livingCost(s) {
+  const p = s.person;
+  if (p.age < 18 || p.prison) return 0;
+  const income = p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0;
+  const base = p.housing === 'parents' ? 3500 : 9500;
+  const shared = partnerOf(s) && p.housing !== 'parents' ? 0.85 : 1;
+  return Math.round((base + Math.max(0, income - 15000) * 0.42) * shared);
+}
 
 const EDUCATION_LABELS = { none: 'No diploma', highschool: 'High school diploma', college: 'College degree' };

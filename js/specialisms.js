@@ -1,0 +1,223 @@
+/* ============================================================
+   SECOND CHANCE - specialisms: the inside of a career
+   Some careers have their own card on the Career screen: a choice of
+   direction, meters that drift, and three moves a year.
+
+   spec(id, { careers, title, choose: { title, options }, meters, actions, year })
+     option : [id, label, desc, pay multiplier]
+     meter  : [id, label, start, yearly drift, inverse]
+     action : [id, label, desc, check, good, goodText, bad, badText]
+       check: null (always works), a stat, or a meter id
+       good/bad: { meters, stats, output, progress, boss, money, heat }
+   job.skill = { meterId: 0-100 }, job.spec = option id, job.wins, job.losses
+   ============================================================ */
+
+const SPECIALISMS = [];
+const SPEC_MOVES = 3;
+function spec(id, def) { SPECIALISMS.push(Object.assign({ id }, def)); }
+function specOf(job) { return job ? SPECIALISMS.find(x => x.careers.includes(job.careerId)) || null : null; }
+function specPay(job) {
+  const d = specOf(job);
+  const o = d && d.choose && d.choose.options.find(x => x[0] === job.spec);
+  return o ? o[3] : 1;
+}
+
+spec('law', { careers: ['lawyer', 'paralegal'], title: 'Your practice',
+  choose: { title: 'Choose your practice area', options: [
+    ['criminal', 'Criminal', 'Liberty, drama, vending machine dinners.', 0.8], ['family', 'Family', 'The worst week of other people\'s lives.', 0.85], ['civil', 'Civil disputes', 'Fences, contracts, grudges.', 1],
+    ['property', 'Property', 'Quiet, steady, stapled.', 1], ['ip', 'Ideas and patents', 'Who thought of it first.', 1.2], ['corporate', 'Corporate deals', 'You will see the sunrise from the office.', 1.45]] },
+  meters: [['advocacy', 'Advocacy', 20, -1], ['drafting', 'Drafting', 20, -1], ['clients', 'Clients', 15, -2], ['name', 'Reputation', 40, -1]],
+  actions: [
+    ['case', 'Take a case', 'Win it and people hear about it.', 'advocacy', { advocacy: 6, name: 8, output: 8, progress: 8, win: 1 }, 'The jury was out for eleven minutes. You counted.', { advocacy: 4, name: -4, stress: 5, win: -1 }, 'You lost. Your client thanked you, which was worse.'],
+    ['study', 'Study the law', 'Read until the words move.', null, { advocacy: 4, drafting: 6, smarts: 1 }, 'You found a ruling from 1954 that nobody else had opened since 1955.'],
+    ['network', 'Work the room', 'Clients come from people.', 'looks', { clients: 10, boss: 4 }, 'You left with four cards and one real conversation.', { clients: 2, stress: 3 }, 'You talked for an hour to a man who sold printers.'],
+    ['probono', 'Take one for free', 'Someone who cannot pay.', 'advocacy', { karma: 8, name: 7, advocacy: 4, win: 1 }, 'She kept her home. She sends you a cake every June.', { karma: 7, advocacy: 3, win: -1 }, 'You lost, and she held your hand on the steps.'],
+    ['publish', 'Write an article', 'Forty footnotes.', 'drafting', { name: 10, drafting: 4 }, 'A judge quoted it. You bought the newspaper twice.', { drafting: 3 }, 'It was read by both of its editors.']] });
+
+spec('police', { careers: ['police'], title: 'The job',
+  choose: { title: 'Choose your unit', options: [['patrol', 'Patrol', 'The city, one street at a time.', 1], ['detective', 'Detectives', 'Slow work and cold coffee.', 1.12], ['narcotics', 'Narcotics', 'Money, doors and long memories.', 1.15], ['traffic', 'Traffic', 'You have heard every excuse.', 0.98], ['fraud', 'Fraud', 'The crimes are in the spreadsheets.', 1.1]] },
+  meters: [['casework', 'Casework', 20, -1], ['trust', 'Street trust', 45, -1], ['squad', 'Squad', 50, -2], ['trauma', 'What stays with you', 5, 4, true]],
+  actions: [
+    ['shift', 'Work a hard shift', 'Anything can happen.', 'fitness', { casework: 5, squad: 6, output: 7, trauma: 4 }, 'You talked a man down from a bridge with a story about soup.', { health: -7, trauma: 9, squad: 4 }, 'It went wrong on a staircase. You were lucky, they said.'],
+    ['investigate', 'Work a case', 'Close it and it counts.', 'casework', { casework: 8, progress: 12, win: 1 }, 'It was the brother. It was in the receipts all along.', { casework: 4, stress: 4, win: -1 }, 'It went cold. You kept the photo in your desk.'],
+    ['community', 'Walk the neighbourhood', 'Without a reason.', null, { trust: 10, karma: 4 }, 'A shopkeeper told you something she had never told a uniform.'],
+    ['envelope', 'Accept an envelope', 'Someone would like you to be somewhere else.', 'crime', { money: 9000, crime: 5, karma: -8, heat: 8, trust: -6 }, 'You were somewhere else. It was that easy.', { crime: 2, karma: -8, heat: 25, boss: -20 }, 'The man with the envelope worked for Internal Affairs.'],
+    ['talk', 'Talk to someone', 'About what you have seen.', null, { trauma: -22, stress: -8, happiness: 3 }, 'You said it out loud. The room did not fall down.']],
+  year: (s, j) => { if (j.skill.trauma > 60) { adjust(s, { stress: 6, happiness: -5 }); return 'You wake at four most nights now.'; } } });
+
+spec('tech', { careers: ['programmer', 'webdev', 'datasci', 'security', 'gamedev', 'itsupport'], title: 'The codebase',
+  choose: { title: 'Choose a direction', options: [['product', 'Product', 'Things people can see.', 1], ['platform', 'Platform', 'Things nobody sees until they stop.', 1.08], ['ai', 'Machine learning', 'You teach it, and then it surprises you.', 1.22], ['startup', 'Small company', 'Less pay, more keys to the building.', 0.88]] },
+  meters: [['velocity', 'Speed', 45, -2], ['quality', 'Quality', 45, -2], ['debt', 'Technical debt', 20, 6, true], ['open', 'Open source name', 5, -1]],
+  actions: [
+    ['ship', 'Ship it', 'Fast, visible, a little untidy.', 'velocity', { velocity: 6, debt: 9, output: 10, progress: 8, win: 1 }, 'It went out on a Friday, and nothing happened, which is the best that can happen.', { debt: 8, stress: 7, win: -1 }, 'It went out on a Friday. You came in on Saturday.'],
+    ['refactor', 'Clean it up', 'Nobody will thank you.', null, { debt: -18, quality: 8, output: 2 }, 'You deleted nine thousand lines. It felt like opening a window.'],
+    ['sideproject', 'Build something in the open', 'Your evenings, your name on it.', 'smarts', { open: 14, smarts: 2, creative: 2 }, 'Strangers in four countries depend on it now. One of them is rude.', { open: 3, stress: 4 }, 'It has one star. It is yours.'],
+    ['mentor', 'Teach a junior', 'The slowest way to go faster.', null, { quality: 5, boss: 5, karma: 3, progress: 5 }, 'They fixed a bug you had been stepping around for a year.'],
+    ['equity', 'Sell your old shares', 'Whatever they are worth today.', 'open', { money: 15000 }, 'Somebody bought the company, and so, a little, you.', { money: 400 }, 'They were worth a nice dinner.']],
+  year: (s, j) => { if (j.skill.debt > 75) { j.performance = clamp(j.performance - 8, 0, 100); return 'Everything you touch at work breaks something else.'; } } });
+
+spec('medicine', { careers: ['doctor', 'nurse', 'paramedic', 'vet', 'dentist', 'therapist', 'pharmacist'], title: 'The ward',
+  choose: { title: 'Choose where you work', options: [['general', 'General practice', 'Everybody, with everything.', 1], ['emergency', 'Emergency', 'You will never sit down again.', 1.08], ['surgery', 'Surgery', 'Quiet hands, loud music.', 1.35], ['children', 'Children', 'Small patients, large parents.', 1], ['private', 'Private clinic', 'Thicker carpets.', 1.3]] },
+  meters: [['skill', 'Clinical skill', 25, -1], ['bedside', 'Bedside manner', 40, -1], ['research', 'Research', 5, -1], ['fatigue', 'Fatigue', 20, 8, true]],
+  actions: [
+    ['hard', 'Take the hard case', 'If you are good enough.', 'skill', { skill: 7, output: 8, progress: 10, happiness: 5, win: 1 }, 'They walked out on their own. They waved at the wrong window.', { skill: 5, happiness: -9, stress: 8, win: -1 }, 'You did everything right. You went and sat in the stairwell.'],
+    ['sit', 'Sit with a patient', 'You do not have time. Do it anyway.', null, { bedside: 10, karma: 5, fatigue: 2 }, 'He told you about his boat. In the morning the bed was made.'],
+    ['nights', 'Cover the nights', 'Extra pay, extra everything.', null, { money: 6000, fatigue: 16, skill: 4, boss: 6 }, 'At four in the morning the whole hospital breathes together.'],
+    ['trial', 'Join a study', 'Slow work that could matter.', 'smarts', { research: 14, progress: 6 }, 'Your name is ninth of eleven on a paper that changed a dose.', { research: 3 }, 'It proved that it did not work, which is also an answer.'],
+    ['rest', 'Take real time off', 'With the phone in a drawer.', null, { fatigue: -30, stress: -10, happiness: 4 }, 'You slept for eleven hours and woke up a person.']],
+  year: (s, j) => { if (j.skill.fatigue > 75) { adjust(s, { health: -4 }); if (chance(0.3)) { j.bond = clamp(j.bond - 12, 0, 100); return 'Tired, you wrote down the wrong dose. A nurse caught it.'; } } } });
+
+spec('finance', { careers: ['analyst', 'banker', 'trader', 'accountant', 'teller'], title: 'The desk',
+  choose: { title: 'Choose your desk', options: [['clients', 'Clients', 'Lunches and trust.', 1], ['deals', 'Deals', 'Other people\'s companies.', 1.2], ['markets', 'Markets', 'Every minute has a number.', 1.25], ['risk', 'Risk', 'You are paid to say no.', 0.95]] },
+  meters: [['book', 'Track record', 35, -2], ['clients', 'Client list', 20, -2], ['nerve', 'Nerve', 40, 0], ['limit', 'Risk you are carrying', 20, 5, true]],
+  actions: [
+    ['deal', 'Close a big deal', 'Bonus if it lands.', 'book', { book: 9, progress: 12, money: 12000, stress: 6, win: 1 }, 'It closed at ten past three in the morning. Somebody cried, professionally.', { book: -6, stress: 9, win: -1 }, 'It died in the last meeting over a comma.'],
+    ['bet', 'Take a big position', 'Your nerve against the world.', 'nerve', { money: 25000, limit: 18, nerve: 5, win: 1 }, 'You were right, early and alone. The bonus had a comma in it.', { limit: 24, boss: -14, stress: 12, win: -1 }, 'You were right eventually. They do not pay for eventually.'],
+    ['court', 'Look after a client', 'Remember the names of their children.', 'looks', { clients: 10, boss: 3 }, 'They moved the whole account because you remembered the dog.', { clients: 2 }, 'You called the husband by the first husband\'s name.'],
+    ['unwind', 'Cut your risk', 'Sleep better, earn less.', null, { limit: -25, stress: -5 }, 'You closed three positions and slept for the first time since March.'],
+    ['tip', 'Use something you should not know', 'You overheard it. That is not a defence.', 'crime', { money: 60000, crime: 5, karma: -8, heat: 12 }, 'It went up on Thursday, as you had heard it would.', { heat: 35, karma: -8, stress: 14, boss: -25 }, 'Somebody else was reading the same messages: a regulator.']],
+  year: (s, j) => { if (j.skill.limit > 70 && chance(0.4)) { j.performance = clamp(j.performance - 22, 0, 100); j.bond = clamp(j.bond - 10, 0, 100); return 'The market turned on what you were holding. It was a long, silent afternoon.'; } } });
+
+spec('teaching', { careers: ['teacher', 'assistant', 'lecturer'], title: 'Your class',
+  meters: [['control', 'The room', 40, -2], ['results', 'Results', 45, -2], ['inspire', 'Spark', 35, -2]],
+  actions: [
+    ['lesson', 'Try something new', 'It might be chaos.', 'creative', { inspire: 10, happiness: 4, output: 6, win: 1 }, 'They did not hear the bell.', { control: -6, stress: 5 }, 'There is still paint on the ceiling.'],
+    ['drill', 'Drill for the exam', 'Not beautiful. Effective.', null, { results: 10, inspire: -4, progress: 6 }, 'The results went up. So did the sighing.'],
+    ['difficult', 'Reach the difficult one', 'Third row, hood up.', 'control', { karma: 7, control: 7, inspire: 5, win: 1 }, 'Years later they told you it was the day you did not shout.', { stress: 5, control: -3 }, 'They walked out. You left the door open.'],
+    ['trip', 'Run a school trip', 'Forty children, one coach.', null, { inspire: 7, stress: 7, boss: 6 }, 'You came back with forty-one. It took an hour to work out why.']] });
+
+spec('trades', { careers: ['electrician', 'plumber', 'carpenter', 'mechanic', 'builder', 'welder', 'gardener', 'surveyor', 'engineer', 'civileng', 'aerospace', 'architect'], title: 'Your work',
+  choose: { title: 'Choose your kind of work', options: [['homes', 'Homes', 'Tea, dogs, opinions.', 1], ['sites', 'Big sites', 'Mud and overtime.', 1.12], ['repairs', 'Repairs', 'Nobody rings when it is working.', 1.05], ['craft', 'Fine work', 'Slow, and people stroke it.', 0.95]] },
+  meters: [['craft', 'Craft', 30, -1], ['wordmouth', 'Word of mouth', 25, -2], ['wear', 'Wear and tear', 10, 3, true]],
+  actions: [
+    ['bigjob', 'Take on a big job', 'Good money if it holds.', 'craft', { craft: 6, money: 5000, output: 8, progress: 9, win: 1 }, 'You drove past it on Sundays for years, slowly.', { craft: 4, money: -1500, wordmouth: -8, win: -1 }, 'You did it twice, and were paid for it once.'],
+    ['perfect', 'Do it properly', 'Longer than they are paying for.', null, { craft: 8, wordmouth: 7 }, 'Nobody will ever see the back of it. You know.'],
+    ['cashjob', 'Weekend cash job', 'No paperwork.', null, { money: 3500, wear: 8, heat: 2 }, 'You were paid in an envelope and a jar of chutney.'],
+    ['apprentice', 'Train an apprentice', 'You were useless once, too.', null, { karma: 4, boss: 6, wear: -6, progress: 5 }, 'They hold the torch exactly where you want it now.']],
+  year: (s, j) => { if (j.skill.wear > 65) { adjust(s, { health: -3, fitness: -2 }); return 'Your knees have started forecasting the weather.'; } } });
+
+spec('kitchen', { careers: ['cook', 'baker', 'waiter', 'barista', 'hotel'], title: 'The kitchen',
+  meters: [['palate', 'Palate', 30, -1], ['pace', 'Pace', 40, -2], ['heatk', 'Pressure', 30, 5, true]],
+  actions: [
+    ['special', 'Put your own dish on', 'Your name, in chalk.', 'palate', { palate: 7, creative: 3, output: 9, progress: 10, win: 1 }, 'It sold out by eight. Someone asked who made it.', { palate: 4, happiness: -4, win: -1 }, 'It came back, mostly.'],
+    ['rush', 'Run the rush', 'Two hundred covers, one of you.', 'pace', { pace: 8, output: 8, boss: 6, heatk: 8 }, 'It was a dance, and nobody fell over.', { heatk: 14, stress: 7, health: -2 }, 'Table nine is still waiting.'],
+    ['eat', 'Eat somewhere better', 'Research, with wine.', null, { palate: 8, money: -180, happiness: 4 }, 'You wrote "burnt butter??" on your arm.'],
+    ['calm', 'Bring the temperature down', 'No shouting for a month.', null, { heatk: -25, stress: -5, boss: 2 }, 'People began to sing. It was awful. It was lovely.']] });
+
+spec('service', { careers: ['soldier', 'firefighter', 'prison', 'guard'], title: 'Your unit',
+  meters: [['drill', 'Training', 35, -2], ['unit', 'The people beside you', 45, -2], ['medals', 'Commendations', 0, 0], ['scars', 'What it cost', 5, 3, true]],
+  actions: [
+    ['callout', 'Go in first', 'Somebody has to.', 'drill', { unit: 9, medals: 10, output: 9, progress: 10, scars: 5, win: 1 }, 'You came out carrying more than you went in with. They made you stand still for a photograph.', { health: -12, scars: 14, unit: 7, win: -1 }, 'You do not remember the ambulance. You remember the ceiling.'],
+    ['train', 'Train hard', 'Again. And again.', null, { drill: 10, fitness: 3 }, 'You can do it blindfolded. You have done it blindfolded.'],
+    ['bond', 'Look after your own', 'Letters, lifts, listening.', null, { unit: 10, karma: 3, happiness: 3 }, 'You drove six hours to stand at the back of a wedding.'],
+    ['tour', 'Volunteer for a posting', 'Away, for a year.', 'fitness', { money: 14000, medals: 6, progress: 14, scars: 9, stress: 7 }, 'You came home brown and quiet, and slept on the floor for a week.', { health: -10, scars: 16, money: 14000 }, 'You came home early, by air, lying down.']],
+  year: (s, j) => { if (j.skill.scars > 60) { adjust(s, { stress: 5, happiness: -4 }); return 'Fireworks are not for you any more.'; } } });
+
+spec('studio', { careers: ['artist', 'musician', 'writer', 'photographer', 'designer', 'filmcrew', 'journalist', 'presenter', 'marketer', 'events'], title: 'Your work',
+  choose: { title: 'Choose who you work for', options: [['self', 'Yourself', 'Free, and frightening.', 0.9], ['agency', 'An agency', 'Deadlines, and biscuits.', 1.1], ['press', 'The press', 'By five o\'clock, or not at all.', 1], ['stars', 'Famous people', 'They have people. You are now people.', 1.25]] },
+  meters: [['craft', 'Craft', 30, -1], ['buzz', 'Buzz', 15, -4], ['block', 'The blank page', 15, 5, true]],
+  actions: [
+    ['piece', 'Make something good', 'It decides how long it takes.', 'craft', { craft: 6, buzz: 9, creative: 2, output: 9, progress: 8, win: 1 }, 'Someone put it on a wall in a city you have never visited.', { block: 10, happiness: -4, win: -1 }, 'You put it in the cupboard with its face to the wall.'],
+    ['commission', 'Take the boring commission', 'It pays.', null, { money: 4000, block: 5, output: 5 }, 'It was for a bathroom company. You gave the taps a certain sadness.'],
+    ['party', 'Go to the opening', 'Warm wine, cold people.', 'looks', { buzz: 11, stress: 2 }, 'You said one funny thing to the right person.', { happiness: -2 }, 'You talked to the coat rack attendant, who was the best person there.'],
+    ['walk', 'Do nothing on purpose', 'It is part of the work.', null, { block: -22, stress: -6, creative: 1 }, 'On day four, by the canal, it arrived.']],
+  year: (s, j) => { if (j.skill.block > 70) { j.performance = clamp(j.performance - 9, 0, 100); return 'Nothing has come for months. You have cleaned everything.'; } } });
+
+/* ---------------- Engine ---------------- */
+
+function ensureSpec(job) {
+  const d = specOf(job);
+  if (!d) return null;
+  job.skill = job.skill || {};
+  for (const [id, , start] of d.meters) if (job.skill[id] === undefined) job.skill[id] = start;
+  job.wins = job.wins || 0;
+  job.losses = job.losses || 0;
+  return d;
+}
+function applySpecFx(s, j, d, fx) {
+  const stats = {};
+  for (const [k, v] of Object.entries(fx || {})) {
+    if (d.meters.some(m => m[0] === k)) j.skill[k] = clamp(j.skill[k] + v, 0, 100);
+    else if (k === 'output') j.performance = clamp(j.performance + v, 0, 100);
+    else if (k === 'progress') j.progress = clamp(j.progress + v, 0, 100);
+    else if (k === 'boss') j.bond = clamp(j.bond + v, 0, 100);
+    else if (k === 'heat') addLawHeat(s, v);
+    else if (k === 'win') { if (v > 0) j.wins++; else j.losses++; }
+    else if (k === 'money') s.person.money = Math.max(0, s.person.money + Math.round(v * (1 + j.level * 0.4)));
+    else stats[k] = v;
+  }
+  adjust(s, stats);
+}
+function specCheck(s, j, d, key) {
+  if (!key) return true;
+  const isMeter = d.meters.some(m => m[0] === key);
+  return isMeter ? chance(clamp(0.35 + j.skill[key] / 160, 0.2, 0.95)) : statCheck(s.person.stats[key], 42);
+}
+function specMovesLeft(s) { return SPEC_MOVES - ((s.groupUsed && s.groupUsed.spec) || 0); }
+
+registerAct('spec', (s, id) => {
+  const j = s.person.job;
+  const d = ensureSpec(j);
+  const a = d && d.actions.find(x => x[0] === id);
+  if (!a || j.partTime || specMovesLeft(s) <= 0 || usedThisYear(s, 'spec_' + id)) return null;
+  markUsed(s, 'spec_' + id);
+  s.groupUsed.spec = ((s.groupUsed && s.groupUsed.spec) || 0) + 1;
+  const before = Object.assign({}, j.skill, { output: j.performance, progress: j.progress });
+  const ok = specCheck(s, j, d, a[3]);
+  applySpecFx(s, j, d, ok ? a[4] : a[6]);
+  const names = Object.fromEntries(d.meters.map(m => [m[0], m[1]]).concat([['output', 'Output'], ['progress', 'Promotion progress']]));
+  const now = Object.assign({}, j.skill, { output: j.performance, progress: j.progress });
+  const moved = Object.keys(names).filter(k => Math.round(now[k] - before[k])).map(k => `${names[k]} ${now[k] > before[k] ? '+' : ''}${Math.round(now[k] - before[k])}`);
+  const text = ok ? a[5] : a[7];
+  log(s, text, 'career');
+  return { ok: true, title: a[1], text: `${text}${moved.length ? ` ${moved.join('. ')}.` : ''}` };
+});
+registerPopup('spec_choose', s => {
+  const j = s.person.job;
+  const d = specOf(j);
+  if (!d || !d.choose || j.partTime) return null;
+  return { title: d.choose.title, text: j.spec ? 'Changing direction costs you some of what you have built.' : '', close: 'Not now',
+    options: d.choose.options.map(o => ({ label: o[1], desc: o[2], fx: [[`Pay ${o[3] >= 1 ? '+' : ''}${Math.round((o[3] - 1) * 100)}%`, o[3] < 1 ? 'down' : '']], act: 'spec_pick', args: [o[0]], locked: j.spec === o[0] ? 'Where you are now.' : usedThisYear(s, 'spec_pick') ? 'Once a year.' : null })) };
+});
+registerAct('spec_pick', (s, id) => {
+  const j = s.person.job;
+  const d = ensureSpec(j);
+  if (!d || usedThisYear(s, 'spec_pick')) return null;
+  markUsed(s, 'spec_pick');
+  if (j.spec) for (const m of d.meters) if (!m[4]) j.skill[m[0]] = Math.round(j.skill[m[0]] * 0.7);
+  j.spec = id;
+  const o = d.choose.options.find(x => x[0] === id);
+  log(s, `At work you moved into ${o[1].toLowerCase()}.`, 'career');
+  return { ok: true, text: `${o[1]} it is. You now earn ${fmtMoney(jobSalary(j))} a year.` };
+});
+
+registerSystem({
+  id: 'specialisms', order: 9,
+  year(s) {
+    const j = s.person.job;
+    if (!j || j.partTime || s.person.prison) return;
+    const d = ensureSpec(j);
+    if (!d) return;
+    for (const [id, , , drift] of d.meters) j.skill[id] = clamp(j.skill[id] + (drift || 0), 0, 100);
+    // A strong record moves you up faster.
+    const good = d.meters.filter(m => !m[4]);
+    const avg = good.reduce((t, m) => t + j.skill[m[0]], 0) / good.length;
+    j.progress = clamp(Math.round(j.progress + (avg - 35) / 8), 0, 100);
+    const line = d.year && d.year(s, j);
+    if (line) log(s, line, 'career');
+  }
+});
+
+function renderSpecialism(s) {
+  const j = s.person.job;
+  const d = ensureSpec(j);
+  if (!d) return '';
+  const left = specMovesLeft(s);
+  const now = d.choose && d.choose.options.find(o => o[0] === j.spec);
+  return `<div class="card"><h2>${d.title}</h2>
+    ${d.choose ? `<div class="kv"><span class="muted">Direction</span>${actBtn(now ? now[1] : 'Choose one', 'popup_open', ['spec_choose'])}</div>` : ''}
+    ${d.meters.map(m => statBar(m[1], j.skill[m[0]], m[4])).join('')}
+    ${j.wins + j.losses ? `<div class="kv"><span class="muted">Record</span><span>${j.wins} good, ${j.losses} bad</span></div>` : ''}
+    <p class="eyebrow" style="margin-top:12px">${left > 0 ? `${left} of ${SPEC_MOVES} moves left this year` : 'No moves left this year'}</p>
+    <div class="opts">${d.actions.map(a => optionButton({ label: a[1], desc: a[2], act: 'spec', args: [a[0]], locked: usedThisYear(s, 'spec_' + a[0]) ? 'Done this year.' : left <= 0 ? 'No moves left this year.' : null })).join('')}</div></div>`;
+}

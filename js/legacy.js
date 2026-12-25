@@ -21,6 +21,9 @@ const LIFE_GOALS = [
   { id: 'boss', label: 'Reach the top', desc: 'Reach the highest level of any career.', check: s => { const j = s.person.job; return !!j && j.level >= CAREERS_BY_ID[j.careerId].ladder.length - 1; } },
   { id: 'beloved', label: 'Be loved', desc: 'Reach 85 Karma with 4 people close to you (80+).', check: s => s.person.stats.karma >= 85 && s.people.filter(n => n.alive && n.closeness >= 80).length >= 4 },
   { id: 'homeowner', label: 'Property owner', desc: 'Own 2 homes at once.', check: s => (s.person.homes || []).length >= 2 },
+  { id: 'founder', label: 'Build something', desc: 'Grow a business to level 5.', check: s => (s.person.biz || []).some(b => b.level >= 5) },
+  { id: 'hit', label: 'Make a hit', desc: 'Have a hit in any hustle.', check: s => s.person.hustles.list.some(h => h.works.some(w => w.result === 'hit' || w.result === 'smash')) },
+  { id: 'office', label: 'Hold office', desc: 'Win an election.', check: s => s.person.hustles.list.some(h => h.office >= 0) },
   { id: 'kingpin', label: 'Run the city', desc: 'Take over every district in your criminal career.', check: s => !!s.person.crime.victoryLogged }
 ];
 const LIFE_GOALS_BY_ID = Object.fromEntries(LIFE_GOALS.map(g => [g.id, g]));
@@ -34,7 +37,12 @@ function legacyBreakdown(s) {
   add('College degree', p.education.level === 'college' ? 60 : 0);
   add('Married', s.people.some(n => n.role === 'spouse') ? 40 : 0);
   add('Owned a home', (p.homes || []).length ? 30 : 0);
-  add('Homes owned (50 each)', (p.homes || []).length * 50);
+  add('Property (50 each, up to 6)', Math.min(6, (p.homes || []).length) * 50);
+  add('Postgraduate degree', (p.education.postgrad || []).length ? 40 : 0);
+  add('Top of a career', p.topJob ? 80 : 0);
+  add('Businesses (level x 15)', Math.min(200, (p.biz || []).reduce((t, b) => t + b.level * 15, 0)));
+  add('Companies controlled', Math.min(200, controlled(s).length * 40));
+  add('Hits (15) and sensations (60)', Math.min(300, p.hustles.list.reduce((t, h) => t + h.works.reduce((u, w) => u + (w.result === 'smash' ? 60 : w.result === 'hit' ? 15 : 0), 0) + Math.max(0, h.office + 1) * 30, 0)));
   add('Children (30 each)', s.people.filter(n => n.role === 'child').length * 30);
   add('Clean record', p.crime.record === 0 ? 50 : 0);
   add('Years lived', Math.min(p.age, 80));
@@ -174,18 +182,26 @@ function renderThisYear() {
   const groups = {};
   for (const a of availableActivities(G)) groups[a.group] = true;
   const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
-  if (open.length) tips.push(`Actions left: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
-  if (p.age >= 18 && !p.job && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Check the Work tab.');
+  if (open.length) tips.push(`Still open: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
+  if (p.age >= 18 && !p.job && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
   if (p.debt > 20000) tips.push(`Your debt is ${fmtMoney(p.debt)}. Paying it down saves interest.`);
   const lover = partnerOf(G);
   if (lover && lover.closeness < 40) tips.push(`Things with ${esc(lover.first)} are rocky. Try a date or a talk.`);
   if (p.law && p.law.heat > 60) tips.push('Your heat is high. Lie low before the police come for you.');
-  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have a free hobby slot (Lifestyle tab).');
-  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Lifestyle tab).');
+  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have a free hobby slot (Hobbies and health).');
+  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Hobbies and health).');
   if (p.goal && !p.goal.done) tips.push(`Life goal: ${LIFE_GOALS_BY_ID[p.goal.id].desc}`);
-  if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (More tab).');
+  if (p.age >= 13 && p.education.enrolled === 'high' && p.education.grades < 45) tips.push('Your grades are low. School has ways to fix that.');
+  if (p.job && !p.job.partTime && p.job.progress >= 70) tips.push('You could ask for a promotion.');
+  if (p.job && p.job.burnout > 65) tips.push('Work is burning you out. Take it easy for a year.');
+  if (p.job && typeof specOf === 'function' && specOf(p.job) && !p.job.partTime && specMovesLeft(G) === SPEC_MOVES) tips.push('You have three moves to make in your career.');
+  for (const h of p.hustles.list) if (!h.paused && h.work && h.work.progress >= 100) tips.push(`"${esc(h.work.name)}" is ready. Polish it, or let it go.`);
+  for (const b of p.biz) if (b.cash < bizCosts(b) * 0.05) tips.push(`The till at ${esc(b.name)} is nearly empty.`);
+  for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
+  for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
+  if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (Settings).');
   if (!tips.length) return '';
-  return `<div class="card this-year"><h2>This year</h2>${tips.map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
+  return `<div class="card this-year"><h2>This year</h2>${tips.slice(0, 7).map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
 }
 
 // More tab: goal, will, dynasty.

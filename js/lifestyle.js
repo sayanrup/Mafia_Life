@@ -306,7 +306,7 @@ function renderLifestyleTab() {
   `;
 }
 
-registerTab({ id: 'lifestyle', label: 'Lifestyle', order: 55, show: s => s.person.age >= 8, render: () => renderLifestyleTab() });
+registerTab({ id: 'lifestyle', label: 'Hobbies and health', order: 55, show: s => s.person.age >= 8, render: () => renderLifestyleTab() });
 
 registerStatus(s => {
   const p = s.person;

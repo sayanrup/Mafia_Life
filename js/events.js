@@ -17,9 +17,9 @@ const EVENTS = [
   {
     id: 'hs_graduation', milestone: true,
     title: 'What comes next?',
-    text: "You've got your diploma. Everyone keeps asking what you're doing next.",
+    text: "You've got your diploma. Everyone keeps asking what you are doing next.",
     choices: [
-      { label: `Go to college (${fmtMoney(COLLEGE_TUITION)}/yr tuition)`, effect: s => { s.eventQueue.unshift('pick_major'); return 'You decided to apply to college.'; } },
+      { label: 'College or trade school', effect: s => { s.nextPopup = { id: 'college_place', args: [] }; return ''; } },
       { label: 'Start working', effect: s => 'You decided to skip college and get a job. Check the Work tab for openings.' },
       { label: 'Take a gap year', effect: s => { adjust(s, { happiness: 8, stress: -10 }); return 'You took a year to figure things out. It felt good to breathe.'; } }
     ]
@@ -28,7 +28,7 @@ const EVENTS = [
     id: 'pick_major', milestone: true,
     title: 'Choose your major',
     text: s => `Your grades: ${gradeLetter(P(s).education.grades)}. Some programs only accept stronger students.`,
-    choices: MAJORS.map(m => ({
+    choices: MAJORS.slice(0, 8).map(m => ({
       label: m.minSmarts ? `${m.label} (Smarts ${m.minSmarts}+)` : m.label,
       effect: s => enrollCollege(s, m.id)
     })).concat([{ label: 'Never mind', effect: () => 'You decided college could wait.' }])
