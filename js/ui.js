@@ -209,7 +209,7 @@ const STAT_ICONS = { health: '❤️', happiness: '😊', smarts: '🧠', looks:
 const STAT_SHORT = { health: 'HP', happiness: 'Joy', fitness: 'Fit' };
 function shortMoney(v) {
   const a = Math.abs(v);
-  const n = a >= 1e9 ? [a / 1e9, 'B'] : a >= 1e6 ? [a / 1e6, 'M'] : a >= 1e4 ? [a / 1e3, 'k'] : null;
+  const n = a >= 1e12 ? [a / 1e12, 'T'] : a >= 1e9 ? [a / 1e9, 'B'] : a >= 1e6 ? [a / 1e6, 'M'] : a >= 1e4 ? [a / 1e3, 'k'] : null;
   return n ? `${v < 0 ? '-' : ''}$${n[0] >= 100 ? Math.round(n[0]) : Math.round(n[0] * 10) / 10}${n[1]}` : fmtMoney(v);
 }
 function statBox(id, label, value, bar, mark) {

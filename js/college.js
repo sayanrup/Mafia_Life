@@ -12,10 +12,10 @@
 const COLLEGE_PLACES = [
   { id: 'community', label: 'Community college', years: 2, cost: 4000, entry: 0, bonus: 0, tier: 1, desc: 'Close to home, open to all.' },
   { id: 'trade', label: 'Trade school', years: 2, cost: 6000, entry: 0, bonus: 4, tier: 1, fields: ['trades'], desc: 'Tools in your hands from week one.' },
-  { id: 'online', label: 'Online college', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, evening: true, desc: 'Study in slippers, after work. You can keep your job.' },
-  { id: 'state', label: 'State university', years: 4, cost: 14000, entry: 50, bonus: 5, tier: 2, desc: 'Big, solid and respected.' },
-  { id: 'city', label: 'City university', years: 4, cost: 24000, entry: 68, bonus: 10, tier: 3, desc: 'Strong departments, busy streets.' },
-  { id: 'oldquad', label: 'Old Quad University', years: 4, cost: 46000, entry: 85, bonus: 20, tier: 4, desc: 'Ivy on the walls and doors that open.' }
+  { id: 'online', label: 'The Open University', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, evening: true, desc: 'Study in slippers, after work. You can keep your job.' },
+  { id: 'state', label: 'University of Michigan', years: 4, cost: 14000, entry: 50, bonus: 5, tier: 2, desc: 'Big, solid and respected.' },
+  { id: 'city', label: 'New York University', years: 4, cost: 24000, entry: 68, bonus: 10, tier: 3, desc: 'Strong departments, busy streets.' },
+  { id: 'oldquad', label: 'Harvard University', years: 4, cost: 46000, entry: 85, bonus: 20, tier: 4, desc: 'Ivy on the walls and doors that open.' }
 ];
 const PLACES_BY_ID = Object.fromEntries(COLLEGE_PLACES.map(x => [x.id, x]));
 

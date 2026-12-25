@@ -20,26 +20,42 @@ const MARKET_MOODS = {
 const SECTORS = { tech: ['Technology', '💻', 1.35], health: ['Health', '💊', 0.8], energy: ['Energy', '⚡', 1], food: ['Food', '🍞', 0.55], shops: ['Shops', '🛍️', 0.95], money: ['Banks', '🏦', 1.15], travel: ['Travel', '✈️', 1.25], media: ['Entertainment', '🎬', 1.1] };
 // [id, name, sector, start price, dividend, swing, line]
 const SHARES = [
-  ['pebl', 'Pebble', 'tech', 84, 0, 0.26, 'Telephones with round corners. The corners are patented.'], ['nimb', 'Nimbus & Son', 'tech', 41, 0.004, 0.22, 'Keeps everybody\'s photographs. Has seen everything.'], ['quarx', 'Quarx', 'tech', 17, 0, 0.42, 'Nobody can explain what it does. That has not hurt it.'],
-  ['mendi', 'Mendic', 'health', 62, 0.022, 0.14, 'Plasters, pills, and a very quiet building.'], ['halek', 'Halek Labs', 'health', 23, 0, 0.36, 'One medicine. It either works or it does not.'], ['opal', 'Opal Care', 'health', 38, 0.028, 0.12, 'Homes for the old, with fish tanks.'],
-  ['bright', 'Brightwater', 'energy', 55, 0.03, 0.17, 'Dams. They just stand there, making money.'], ['petra', 'Petra Oil', 'energy', 71, 0.052, 0.21, 'Everybody says it is finished. Everybody drives there to say it.'], ['gust', 'Gust', 'energy', 19, 0, 0.34, 'Windmills. It depends.'],
-  ['crumb', 'Crumb', 'food', 33, 0.031, 0.09, 'Bread. People keep wanting it.'], ['oldb', 'Old Barrel', 'food', 47, 0.036, 0.1, 'Beer in good times, more beer in bad ones.'], ['zest', 'Zest', 'food', 21, 0.008, 0.2, 'Juice for people who talk about juice.'],
-  ['larder', 'Larder', 'shops', 58, 0.024, 0.13, 'The big shop with the squeaky trolleys.'], ['velve', 'Velvet Lane', 'shops', 36, 0.012, 0.24, 'Coats. Last winter it was all one coat.'], ['parce', 'Parcelo', 'shops', 92, 0, 0.27, 'It is already at your door.'],
-  ['pells', 'Pell Bank', 'money', 49, 0.041, 0.2, 'Marble outside, carpet inside, and nobody knows what further in.'], ['cinde', 'Cinder Capital', 'money', 77, 0.02, 0.28, 'They do not make things. They were very clear about that.'], ['brolly', 'Brolly Insurance', 'money', 44, 0.034, 0.13, 'It rains less often than you would think.'],
-  ['aloft', 'Aloft', 'travel', 27, 0.01, 0.3, 'Planes. Every few years, something happens to planes.'], ['tides', 'Tideline Cruises', 'travel', 31, 0.018, 0.27, 'Eleven restaurants and one deck of cards.'], ['nook', 'Nook', 'travel', 65, 0, 0.29, 'Other people\'s bedrooms, for the weekend.'],
-  ['lanter', 'Lantern Pictures', 'media', 52, 0.013, 0.24, 'The one with the talking lamp. And the other ones with the talking lamp.'], ['blip', 'Blip', 'media', 14, 0, 0.45, 'Nine-second films. Your niece has not looked up since March.'], ['gazet', 'The Gazette Group', 'media', 29, 0.045, 0.15, 'Newspapers. Somebody still likes the crossword.']
+  ['pebl', 'Apple', 'tech', 84, 0.005, 0.26, 'Telephones with round corners.'],
+  ['nimb', 'Microsoft', 'tech', 41, 0.008, 0.22, 'It is on the computer at work. It is on all of the computers at work.'],
+  ['quarx', 'Nvidia', 'tech', 17, 0, 0.42, 'Chips. Everybody would like more of them.'],
+  ['mendi', 'Johnson & Johnson', 'health', 62, 0.028, 0.14, 'Plasters, pills, and a very quiet building.'],
+  ['halek', 'Moderna', 'health', 23, 0, 0.36, 'New medicines. The news moves it.'],
+  ['opal', 'UnitedHealth', 'health', 38, 0.016, 0.12, 'Health insurance, on an enormous scale.'],
+  ['bright', 'NextEra Energy', 'energy', 55, 0.03, 0.17, 'Wind, sun, and a great deal of wire.'],
+  ['petra', 'ExxonMobil', 'energy', 71, 0.045, 0.21, 'Oil, gas, and a cheque every quarter.'],
+  ['gust', 'Vestas', 'energy', 19, 0, 0.34, 'Windmills. Very tall ones.'],
+  ['crumb', 'Nestlé', 'food', 33, 0.031, 0.09, 'Breakfast, and most of the snacks.'],
+  ['oldb', 'Coca-Cola', 'food', 47, 0.031, 0.1, 'Good times, bad times, something cold.'],
+  ['zest', 'Starbucks', 'food', 21, 0.022, 0.2, 'They have written your name on it. Nearly.'],
+  ['larder', 'Walmart', 'shops', 58, 0.014, 0.13, 'The very big shop, with the very big car park.'],
+  ['velve', 'Nike', 'shops', 36, 0.014, 0.24, 'Shoes, and a tick.'],
+  ['parce', 'Amazon', 'shops', 92, 0, 0.27, 'It is already at your door.'],
+  ['pells', 'JPMorgan Chase', 'money', 49, 0.027, 0.2, 'Marble outside, carpet inside.'],
+  ['cinde', 'Goldman Sachs', 'money', 77, 0.022, 0.28, 'They do not make things. They make deals.'],
+  ['brolly', 'Allianz', 'money', 44, 0.045, 0.13, 'It rains less often than you would think.'],
+  ['aloft', 'Delta Air Lines', 'travel', 27, 0.01, 0.3, 'Planes, and small bags of biscuits.'],
+  ['tides', 'Royal Caribbean', 'travel', 31, 0.012, 0.27, 'Eleven restaurants, and one deck of cards.'],
+  ['nook', 'Airbnb', 'travel', 65, 0, 0.29, 'Other people\'s bedrooms, for the weekend.'],
+  ['lanter', 'Disney', 'media', 52, 0.01, 0.24, 'The one with the castle.'],
+  ['blip', 'Netflix', 'media', 14, 0, 0.45, 'Are you still watching?'],
+  ['gazet', 'The New York Times', 'media', 29, 0.012, 0.15, 'The news, and the crossword.']
 ];
 const FUNDS = [
-  ['wide', 'The Whole Market', 100, 0.018, 1, 0.025, 'A little of everything. Boring. That is the idea.'], ['calm', 'The Quiet Fund', 100, 0.034, 0.32, 0.015, 'Mostly bonds. It falls asleep in a crash.'],
-  ['keen', 'Tomorrow Fund', 100, 0, 1.4, 0.07, 'Small, clever companies, some of which will exist.'], ['kind', 'The Good Fund', 100, 0.016, 0.92, 0.035, 'No guns, no smoke, a photograph of a field.']
+  ['wide', 'S&P 500 Index', 100, 0.018, 1, 0.025, 'A little of everything. Boring. That is the idea.'], ['calm', 'Total Bond Market Index', 100, 0.034, 0.32, 0.015, 'Mostly bonds. It falls asleep in a crash.'],
+  ['keen', 'Small Cap Growth Fund', 100, 0, 1.4, 0.07, 'Small, clever companies, some of which will exist.'], ['kind', 'World ESG Index', 100, 0.016, 0.92, 0.035, 'No guns, no smoke, a photograph of a field.']
 ];
 // More funds, two metals and more coins: [id, name, kind, icon, start, pays, beta, swing, line]
 const EXTRAS = [
-  ['chips', 'Technology Index', 'fund', '💻', 100, 0.004, 1.3, 0.05, 'All of the clever ones, including the ones that are not.'], ['bricks', 'Property Index', 'fund', '🏘️', 100, 0.038, 0.8, 0.05, 'A little bit of nine hundred car parks.'], ['kings', 'The Payers', 'fund', '👑', 100, 0.045, 0.7, 0.03, 'Companies that have paid out every year since the war.'], ['crown', 'Government Bonds', 'fund', '📜', 100, 0.032, 0.05, 0.02, 'You have lent money to the country. It has said thank you.'], ['far', 'Far Away Fund', 'fund', '🗺️', 100, 0.02, 1.25, 0.12, 'Places that are about to be rich. They have been about to for some time.'],
+  ['chips', 'Nasdaq 100 Index', 'fund', '💻', 100, 0.004, 1.3, 0.05, 'All of the clever ones, including the ones that are not.'], ['bricks', 'US Real Estate Index', 'fund', '🏘️', 100, 0.038, 0.8, 0.05, 'A little bit of nine hundred car parks.'], ['kings', 'Dividend Aristocrats', 'fund', '👑', 100, 0.045, 0.7, 0.03, 'Companies that have paid out every year since the war.'], ['crown', 'US Treasury Bonds', 'fund', '📜', 100, 0.032, 0.05, 0.02, 'You have lent money to the country. It has said thank you.'], ['far', 'Emerging Markets Index', 'fund', '🗺️', 100, 0.02, 1.25, 0.12, 'Places that are about to be rich. They have been about to for some time.'],
   ['gold', 'Gold', 'metal', '🥇', 180, 0, -0.35, 0.13, 'It does nothing. It has always done nothing. People go to war for it.'], ['silver', 'Silver', 'metal', '🥈', 24, 0, -0.1, 0.24, 'Gold\'s cousin, who drinks.'],
-  ['bitm', 'Bitmark', 'coin', '🪙', 900, 0, 1.6, 0.5, 'The first one. Nobody knows who made it. He is probably very rich, or dead, or Norwegian.'], ['ethra', 'Ethra', 'coin', '💠', 140, 0, 1.8, 0.58, 'It is a computer, and a coin, and an argument.'], ['moonp', 'Moonpup', 'coin', '🐶', 0.4, 0, 2.4, 0.95, 'Wagcoin\'s puppy. Please do not.']
+  ['bitm', 'Bitcoin', 'coin', '🪙', 60000, 0, 1.6, 0.5, 'The first one. Nobody knows who made it. He is probably very rich, or dead, or Norwegian.'], ['ethra', 'Ethereum', 'coin', '💠', 3000, 0, 1.8, 0.58, 'It is a computer, and a coin, and an argument.'], ['moonp', 'Shiba Inu', 'coin', '🐶', 0.02, 0, 2.4, 0.95, 'Dogecoin\'s puppy. Please do not.']
 ];
-const COIN = ['wag', 'Wagcoin', 2, 0, 'It began as a joke about a dog. The joke is worth four billion.'];
+const COIN = ['wag', 'Dogecoin', 0.15, 0, 'It began as a joke about a dog. The joke is worth billions.'];
 const ASSETS = Object.fromEntries(
   SHARES.map(x => [x[0], { id: x[0], name: x[1], kind: 'share', sector: x[2], start: x[3], div: x[4], beta: SECTORS[x[2]][2], swing: x[5], line: x[6], icon: SECTORS[x[2]][1] }])
     .concat(FUNDS.map(x => [x[0], { id: x[0], name: x[1], kind: 'fund', start: x[2], div: x[3], beta: x[4], swing: x[5], line: x[6], icon: '🧺' }]), [[COIN[0], { id: COIN[0], name: COIN[1], kind: 'coin', start: COIN[2], div: 0, beta: 2.2, swing: 0.75, line: COIN[4], icon: '🐕' }]]).concat(EXTRAS.map(x => [x[0], { id: x[0], name: x[1], kind: x[2], icon: x[3], start: x[4], div: x[5], beta: x[6], swing: x[7], line: x[8] }])));
@@ -52,7 +68,7 @@ function marketOf(s) {
     s.market = { mood: 'steady', left: 2, price: {}, news: {}, hint: null };
   }
   const m = s.market;
-  for (const a of Object.values(ASSETS)) if (!m.price[a.id]) { let v = a.start * rand(80, 120) / 100; const h = []; for (let i = 0; i < 8; i++) { h.push(Math.round(v * 100) / 100); v *= 1 + 0.06 * a.beta + (Math.random() - 0.5) * a.swing; v = Math.max(0.5, v); } m.price[a.id] = h; }
+  for (const a of Object.values(ASSETS)) if (!m.price[a.id]) { let v = a.start * rand(80, 120) / 100; const h = []; for (let i = 0; i < 8; i++) { h.push(v < 1 ? Math.round(v * 10000) / 10000 : Math.round(v * 100) / 100); v *= 1 + 0.06 * a.beta + (Math.random() - 0.5) * a.swing; v = Math.max(a.kind === 'coin' ? 0.001 : 0.5, v); } m.price[a.id] = h; }
   return m;
 }
 function priceOf(s, id) { const h = marketOf(s).price[id]; return h[h.length - 1]; }
@@ -74,7 +90,7 @@ function chartSvg(h, w, ht) {
   const up = pts[pts.length - 1] >= pts[Math.max(0, pts.length - 2)];
   return `<svg class="chart" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--${up ? 'good' : 'bad'})" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
-const priceText = v => v >= 100 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+const priceText = v => v < 1 ? `$${v.toFixed(4)}` : v >= 100 ? `$${Math.round(v).toLocaleString('en-US')}` : `$${v.toFixed(2)}`;
 function change(s, id) { const h = marketOf(s).price[id]; return h.length > 1 ? h[h.length - 1] / h[h.length - 2] - 1 : 0; }
 const signed = v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 
@@ -149,7 +165,7 @@ registerAct('abroad_do', (s, what, v) => {
 
 /* ---------------- Every year ---------------- */
 
-const SHARE_NEWS = { up: ['has had the best year anybody can remember', 'found something under the sea', 'was on the cover of everything', 'bought its rival, for lunch money'], down: ['has lost a very large box', 'said sorry, on television, in a jumper', 'has a new chief. Again.', 'was sued by a village'] };
+const SHARE_NEWS = { up: ['has had its best year in a decade', 'sold far more than anybody had expected', 'was on the cover of everything', 'cannot make them fast enough'], down: ['had a hard year', 'sold less than people had hoped', 'has a new chief executive', 'said that next year would be better'] };
 function yearMarket(s) {
   const m = marketOf(s);
   m.left--;
@@ -174,8 +190,8 @@ function yearMarket(s) {
     if (a.kind === 'metal') r = 0.045 + pull * a.beta + luck + (s.news && s.news.log.length && NEWS_BY_ID[s.news.log[s.news.log.length - 1].id][4] <= -12 ? 0.12 : 0);
     if (a.kind === 'coin') r = pull * a.beta + luck * 1.5 - 0.06 + sectorWind(s, 'coin');
     r = clamp(r, a.kind === 'coin' ? -0.93 : -0.75, a.kind === 'coin' ? 4 : 1.6);
-    const v = Math.max(a.kind === 'coin' ? 0.01 : 0.5, h[h.length - 1] * (1 + r));
-    h.push(Math.round(v * 100) / 100);
+    const v = Math.max(a.kind === 'coin' ? 0.001 : 0.5, h[h.length - 1] * (1 + r));
+    h.push(v < 1 ? Math.round(v * 10000) / 10000 : Math.round(v * 100) / 100);
     if (h.length > 24) h.shift();
     if (a.kind === 'share' && Math.abs(r) > 0.3) m.news[a.id] = `${a.name} ${pick(SHARE_NEWS[r > 0 ? 'up' : 'down'])}`.replace(/\.?$/, '.');
   }
@@ -248,6 +264,6 @@ function renderInvest() {
       <div style="height:8px"></div>${kvRow('The markets', MARKET_MOODS[m.mood].label)}<p class="small muted" style="margin:6px 0 0">${MARKET_MOODS[m.mood].text}</p>${hint}${kvRow('You are', `${INVESTOR_LEVELS[lv][1]}`)}${lv < 4 ? `<div class="small muted">${INVESTOR_LEVELS[lv + 1][0] - p.inv.xp} more experience: ${INVESTOR_LEVELS[lv + 1][1]}. ${INVESTOR_LEVELS[lv + 1][2]}</div>` : ''}</div>
     <div class="card"><h2>The market</h2><div class="chips" style="margin:0 -6px 8px">${views.map(([k, l]) => `<button class="chip ${INVEST_VIEW === k ? 'on' : ''}" onclick="uiInvest('${k}')">${l}</button>`).join('')}</div>
       ${list.map(a => { const c = change(G, a.id); return `<button class="asset" ${actAttr('popup_open', 'asset', a.id)}>${px(a.icon, 'lg')}<span class="asset-name"><b>${a.name}</b><small>${p.port[a.id] ? `You own ${shortMoney(heldValue(G, a.id))}` : a.div ? `Pays ${Math.round(a.div * 1000) / 10}%` : 'Pays nothing'}</small></span>${chartSvg(m.price[a.id], 64, 26)}<span class="asset-price"><b>${priceText(priceOf(G, a.id))}</b><small class="${c < 0 ? 'debt' : 'gain'}">${signed(c)}</small></span></button>`; }).join('') || '<p class="small muted">You own nothing here yet. Funds are a quiet place to begin.</p>'}</div>
-    ${renderInvestTools()}<div class="card"><h2>Tax and secrets</h2><div class="opts">${optionButton({ label: 'Your accountant', icon: '🧾', desc: ACCOUNTANTS[p.books.accountant][0] + '.', act: 'popup_open', args: ['accountant'] })}${optionButton({ label: 'An account abroad', icon: '🏝️', desc: p.books.abroad ? `${fmtMoney(p.books.abroad)} on a small island.` : 'Quiet, warm, and not entirely allowed.', act: 'popup_open', args: ['abroad'] })}</div></div>`;
+    ${renderStakes()}${renderInvestTools()}<div class="card"><h2>Tax and secrets</h2><div class="opts">${optionButton({ label: 'Your accountant', icon: '🧾', desc: ACCOUNTANTS[p.books.accountant][0] + '.', act: 'popup_open', args: ['accountant'] })}${optionButton({ label: 'An account abroad', icon: '🏝️', desc: p.books.abroad ? `${fmtMoney(p.books.abroad)} on a small island.` : 'Quiet, warm, and not entirely allowed.', act: 'popup_open', args: ['abroad'] })}</div></div>`;
 }
 registerTab({ id: 'invest', label: 'Invest', order: 50.7, show: s => s.person.age >= 18, render: () => renderInvest() });

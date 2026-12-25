@@ -62,7 +62,7 @@ function rollIQ() {
 
 const MONTHS_PER_YEAR = 12; // mafia turns per year of life
 
-const CITIES = ['Harbor City', 'Brookfield', 'Ashford', 'Pine Valley', 'Port Mira', 'Silverton', 'Redwater', 'Lakeshore'];
+const CITIES = ['New York', 'Los Angeles', 'Chicago', 'London', 'Manchester', 'Mumbai', 'Delhi', 'Kolkata', 'Bengaluru', 'Toronto', 'Sydney', 'Dublin', 'Singapore', 'Dubai', 'Cape Town', 'Lagos'];
 
 const BACKGROUNDS = {
   poor:    { label: 'Struggling family', weight: 25, familyWealth: 3000,    happiness: -5, parentJobs: ['Cashier', 'Janitor', 'Day Laborer', 'Unemployed', 'Dishwasher'] },
@@ -134,7 +134,7 @@ function livingCost(s) {
   const income = (p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0) + sportPay(s) + royalPay(s);
   const base = p.housing === 'parents' ? 3500 : 9500;
   const shared = partnerOf(s) && p.housing !== 'parents' ? 0.85 : 1;
-  return Math.round(abroadCost(s) * levelCost(s) * (base + Math.max(0, income - 15000) * 0.745) * shared);
+  return Math.round(livingRate(s) * abroadCost(s) * levelCost(s) * (base + Math.max(0, income - 15000) * 0.745) * shared);
 }
 
 const EDUCATION_LABELS = { none: 'No diploma', highschool: 'High school diploma', college: 'College degree' };

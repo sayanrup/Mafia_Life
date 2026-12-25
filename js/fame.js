@@ -11,12 +11,12 @@
 
 // [name, icon, line, main stat, second stat, pays from, pay per 1,000 a year]
 const PLATFORMS = {
-  pixly: ['Instagram', '📸', 'Photographs of lunch, and of people looking away.', 'looks', 'creative', 10000, 1.6],
-  loopz: ['TikTok', '🎞️', 'Eleven seconds. Then eleven more. Then it is dark outside.', 'creative', 'happiness', 25000, 1.1],
-  chirrup: ['X', '🐦', 'Everybody shouting, briefly.', 'smarts', 'happiness', 10000, 0.8],
-  vidora: ['YouTube', '📺', 'Forty minutes about a bridge. You watch all of it.', 'smarts', 'creative', 5000, 4.5],
-  hearth: ['Spotify podcast', '🎙️', 'Just a voice, and a chair creaking.', 'smarts', 'karma', 3000, 5.5],
-  twitch: ['Twitch', '🎮', 'You play. They watch. Somebody types "hello" in Portuguese.', 'happiness', 'smarts', 4000, 4],
+  pixly: ['Instagram', '📸', 'Photographs of lunch, and of people looking away.', 'looks', 'creative', 10000, 22],
+  loopz: ['TikTok', '🎞️', 'Eleven seconds. Then eleven more. Then it is dark outside.', 'creative', 'happiness', 25000, 12],
+  chirrup: ['X', '🐦', 'Everybody shouting, briefly.', 'smarts', 'happiness', 10000, 8],
+  vidora: ['YouTube', '📺', 'Forty minutes about a bridge. You watch all of it.', 'smarts', 'creative', 5000, 55],
+  hearth: ['Spotify podcast', '🎙️', 'Just a voice, and a chair creaking.', 'smarts', 'karma', 3000, 65],
+  twitch: ['Twitch', '🎮', 'You play. They watch. Somebody types "hello" in Portuguese.', 'happiness', 'smarts', 4000, 45],
   fans: ['OnlyFans', '🔞', 'People pay, every month. Adults only, on both sides.', 'looks', 'happiness', 50, 5200]
 };
 // How fast each one grows, against the others. Subscribers who pay are few.
@@ -51,7 +51,7 @@ registerPopup('account', (s, id) => {
   const x = PLATFORMS[id];
   if (!a) return null;
   const who = id === 'fans' ? 'subscribers' : 'followers';
-  return { title: x[0], icon: x[1], text: `${count(a.followers)} ${who}. ${POST_STYLES[a.style][0]}. ${a.followers >= x[5] ? `It pays about ${fmtMoney(a.followers / 1000 * x[6])} a year.` : `It pays from ${count(x[5])}.`}`, options: [{ label: 'Send people here from another account', icon: '🔗', desc: 'Your people meet your other people.', act: 'popup_open', args: ['cross', id], locked: Object.keys(socialOf(s).accounts).length < 2 ? 'You need two accounts.' : null }, { label: 'Close the account', icon: '🚪', desc: 'All of it. For good.', act: 'account_end', args: [id] }] };
+  return { title: x[0], icon: x[1], text: `${count(a.followers)} ${who}. ${POST_STYLES[a.style][0]}. ${accountPay(s, id) ? `It pays about ${fmtMoney(accountPay(s, id))} a year.` : id === 'fans' ? '' : a.followers >= x[5] ? 'You could be paid for this now.' : `It can pay from ${count(x[5])}.`}`, options: [{ label: 'Make money from it', icon: '💰', desc: id === 'fans' ? 'Subscribers pay already. You could sell more.' : 'Adverts, members, a shop, a course.', act: 'popup_open', args: ['monetise', id] }, { label: 'Send people here from another account', icon: '🔗', desc: 'Your people meet your other people.', act: 'popup_open', args: ['cross', id], locked: Object.keys(socialOf(s).accounts).length < 2 ? 'You need two accounts.' : null }, { label: 'Close the account', icon: '🚪', desc: 'All of it. For good.', act: 'account_end', args: [id] }] };
 });
 function postQuality(s, id) {
   const a = socialOf(s).accounts[id];
@@ -71,7 +71,9 @@ function growAccount(s, id, power) {
   const a = soc.accounts[id];
   const q = postQuality(s, id) * (soc.blue > 70 ? 0.5 : 1);
   const pace = PLATFORM_PACE[id] || 1;
-  const got = Math.round((9 * q * pace + a.followers * (0.006 + q * 0.0022) * (id === 'fans' ? 0.7 : 1)) * power * (0.7 + Math.random() * 0.6));
+  // Quick while you are small. The bigger you are, the more of them already know you.
+  const room = 1 / (1 + Math.pow(a.followers / 1500000, 0.9));
+  const got = Math.round((45 * q * pace + a.followers * (0.04 + q * 0.018) * room * (id === 'fans' ? 0.75 : 1)) * power * (0.7 + Math.random() * 0.6));
   a.followers += got; a.posts++; a.last = s.person.age;
   return got;
 }
@@ -135,13 +137,42 @@ registerAct('social_ad', s => {
   return { ok: true, title: 'A mattress', text: `You said that it had changed your life. It is a mattress. ${fmtMoney(pay)}.`, stay: true };
 });
 registerAct('social_rest', s => { if (usedThisYear(s, 'so_rest') || !Object.keys(socialOf(s).accounts).length) return null; markUsed(s, 'so_rest'); s.person.social.blue = clamp(s.person.social.blue - 35, 0, 100); adjust(s, { stress: -10, happiness: 3 }); for (const a of Object.values(socialOf(s).accounts)) a.followers = Math.round(a.followers * 0.98); return { ok: true, title: 'A month off', text: 'You read a whole book. You looked up at the end, and it was evening, and nobody knew.', stay: true }; });
+/* ---------------- Being paid for it ----------------
+   Each account can earn in up to four ways, turned on one by one. */
+const EARN = {
+  ads: ['Adverts', '📺', 'They play before you, and in the middle of you.', 1, 1, 0], fans: ['Paid members', '⭐', 'A small badge, and your real opinion of soup.', 2.5, 0.8, 0.005], shop: ['A shop', '👕', 'Your face, on a mug. People drink out of you.', 5, 0.7, 0.004], club: ['A course', '🎓', '"How I did it", in nine parts. Part one is about mornings.', 12, 1.1, 0.012]
+};
+const EARN_NOT = { fans: ['ads', 'fans', 'club'], hearth: [], chirrup: ['club'] };
+const earnNeed = (id, k) => Math.round(PLATFORMS[id][5] * EARN[k][3]);
+function accountPay(s, id) {
+  const a = s.person.social.accounts[id];
+  if (!a) return 0;
+  const on = a.earn || [];
+  const base = a.followers / 1000 * PLATFORMS[id][6];
+  // The subscription site pays from the first subscriber; the others have to be turned on.
+  return Math.round((id === 'fans' ? base : 0) + on.reduce((t, k) => t + base * EARN[k][4], 0));
+}
+registerPopup('monetise', (s, id) => {
+  const a = socialOf(s).accounts[id];
+  if (!a) return null;
+  return { title: `Make money from ${x0(id)}`, icon: '💰', text: `${count(a.followers)} people. ${fmtMoney(accountPay(s, id))} a year at the moment.`, options: Object.entries(EARN).filter(([k]) => !(EARN_NOT[id] || []).includes(k)).map(([k, x]) => { const on = (a.earn || []).includes(k); return { label: `${on ? 'Turn off: ' : ''}${x[0]}`, icon: x[1], desc: x[2], fx: [[`About ${fmtMoney(a.followers / 1000 * PLATFORMS[id][6] * x[4])} a year`], ...(x[5] ? [['A few people leave', 'down']] : [])], act: 'earn_set', args: [id, k], locked: on ? null : s.person.age < 18 && k !== 'ads' ? 'From age 18.' : a.followers < earnNeed(id, k) ? `From ${count(earnNeed(id, k))} people. You have ${count(a.followers)}.` : null }; }) };
+});
+registerAct('earn_set', (s, id, k) => {
+  const a = socialOf(s).accounts[id];
+  if (!a || !EARN[k] || s.person.prison || (EARN_NOT[id] || []).includes(k)) return null;
+  a.earn = a.earn || [];
+  if (a.earn.includes(k)) { a.earn = a.earn.filter(x => x !== k); return { ok: true, title: EARN[k][0], text: 'You turned it off. Somebody wrote to thank you.', stay: true }; }
+  if (a.followers < earnNeed(id, k) || (s.person.age < 18 && k !== 'ads')) return null;
+  a.earn.push(k);
+  return { ok: true, title: EARN[k][0], text: { ads: 'The first one was for shoes. The second one was for the same shoes.', fans: 'Eleven people joined in the first hour. One of them is your aunt.', shop: 'There are four hundred mugs in the hall. You have learned to walk sideways.', club: 'You had to work out how you did it. It took all summer.' }[k], stay: true };
+});
 const x0 = id => PLATFORMS[id][0];
 registerAct('account_end', (s, id) => { const a = socialOf(s); if (!a.accounts[id]) return null; delete a.accounts[id]; adjust(s, { stress: -4 }); return { ok: true, text: 'It asked if you were sure. It asked again, with a sad face. You were sure.' }; });
 
 registerSystem({
   id: 'fame', order: 57,
   init(s) { s.person.social = { accounts: {}, fame: 0, earned: 0, scandals: 0, blue: 0 }; },
-  migrate(s) { s.person.social = Object.assign({ accounts: {}, fame: 0, earned: 0, scandals: 0, blue: 0 }, s.person.social || {}); },
+  migrate(s) { s.person.social = Object.assign({ accounts: {}, fame: 0, earned: 0, scandals: 0, blue: 0 }, s.person.social || {}); for (const [id, a] of Object.entries(s.person.social.accounts)) if (!a.earn) a.earn = id !== 'fans' && a.followers >= PLATFORMS[id][5] ? ['ads'] : []; },
   heir(oldS, ns) { ns.person.social = { accounts: {}, fame: Math.round(fameNow(oldS) * 0.25), earned: 0, scandals: 0, blue: 0 }; if (ns.person.social.fame >= 15) log(ns, `People look at you twice. Then they say: "Are you not ${oldS.person.first}'s...?"`, 'social'); },
   year(s) {
     const p = s.person;
@@ -149,7 +180,7 @@ registerSystem({
     let pay = 0;
     for (const [id, x] of Object.entries(a.accounts)) {
       if (x.last < p.age - 1) x.followers = Math.round(x.followers * 0.87);
-      if (x.followers >= PLATFORMS[id][5] && !p.prison) pay += Math.round(x.followers / 1000 * PLATFORMS[id][6]);
+      if (!p.prison) pay += accountPay(s, id);
     }
     if (pay) { p.money += Math.round(pay * 0.8); a.earned += pay; }
     a.pay = pay;
@@ -194,6 +225,7 @@ function renderFame() {
   const any = Object.keys(a.accounts).length;
   return `<div class="card"><h2>Being known</h2><div class="person-top"><b>${fameWord(f)}</b><span>${f} / 100</span></div><span class="meter" style="display:block;margin:6px 0 10px"><i style="width:${f}%;--c:var(--gold)"></i></span><div class="trio"><div><small>Followers</small><b>${count(followersOf(G))}</b></div><div><small>Last year</small><b class="gain">${shortMoney(a.pay || 0)}</b></div><div><small>Tired of it</small><b class="${a.blue > 60 ? 'debt' : ''}">${Math.round(a.blue)}%</b></div></div></div>
     <div class="card"><h2>Accounts</h2>${Object.entries(PLATFORMS).filter(([id]) => age >= (PLATFORM_AGE[id] || 13)).map(([id, x]) => { const c = a.accounts[id]; return `<button class="asset" ${c ? actAttr('popup_open', 'account', id) : actAttr('popup_open', 'account_new', id)}>${px(x[1], 'lg')}<span class="asset-name"><b>${x[0]}</b><small>${c ? `${POST_STYLES[c.style][0]}. ${c.posts} posts.` : x[2]}</small></span><span class="asset-price"><b>${c ? count(c.followers) : 'Join'}</b>${c ? `<small>${id === 'fans' ? 'subscribers' : 'followers'}</small>` : ''}</span></button>`; }).join('')}</div>
+    ${any ? `<div class="card"><h2>Being paid for it</h2>${kvRow('At the moment', `${fmtMoney(Object.keys(a.accounts).reduce((t, id) => t + accountPay(G, id), 0))} a year`)}<div class="opts" style="margin-top:10px">${Object.entries(a.accounts).map(([id, c]) => optionButton({ label: `Make money from ${PLATFORMS[id][0]}`, icon: PLATFORMS[id][1], desc: (c.earn || []).length ? (c.earn || []).map(k => EARN[k][0]).join(', ') + '.' : id === 'fans' ? 'Subscribers pay every month.' : `Nothing yet. Adverts from ${count(earnNeed(id, 'ads'))}.`, fx: [[`${fmtMoney(accountPay(G, id))} a year`]], act: 'popup_open', args: ['monetise', id] })).join('')}</div></div>` : ''}
     <div class="card"><h2>This year, each once</h2><div class="opts">${Object.entries(SOCIAL_ACTS).filter(([, x]) => age >= (x[6] || 13)).map(([k, x]) => optionButton({ label: x[0], icon: x[1], desc: x[2], fx: mineOf(G, k).map(id => [PLATFORMS[id][0]]), act: 'social', args: [k], locked: socialBlock(G, k) })).join('')}
       ${optionButton({ label: 'Make something with somebody', icon: '🤝', desc: 'Their people meet your people.', act: 'popup_open', args: ['collab'], locked: !any ? 'Join something first.' : usedThisYear(G, 'so_collab') ? 'Done this year.' : null })}${optionButton({ label: 'Say something nice about a mattress', icon: '💰', desc: 'It is a perfectly good mattress.', act: 'social_ad', locked: usedThisYear(G, 'so_ad') ? 'Done this year.' : !Object.entries(a.accounts).some(([id, x]) => id !== 'fans' && x.followers >= 5000) ? 'They would like 5,000 followers in one place.' : null })}${optionButton({ label: 'A month off', icon: '🌿', desc: 'They will wait. Probably.', act: 'social_rest', locked: !any ? 'Join something first.' : usedThisYear(G, 'so_rest') ? 'Done this year.' : null })}</div><p class="small muted" style="margin:8px 0 0">To send people from one account to another, open the account. Stop for a year, and people drift away.</p></div>`;
 }

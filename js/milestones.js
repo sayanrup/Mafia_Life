@@ -54,7 +54,7 @@ const MILESTONES = {
     ['grade97', 'The teacher checked twice', 'Get your grades to 97.', 15, s => of(s.person.education.grades, 97)],
     ['deg', 'A silly hat', 'Finish college.', 15, s => yes(s.person.education.level === 'college')],
     ['degA', 'With honours', 'Finish college with 85 or better.', 25, s => (s.person.education.level === 'college' ? of(s.person.education.degreeGrade || 0, 85) : 0)],
-    ['quad', 'Ivy', 'Finish at Old Quad University.', 40, s => yes(s.person.education.level === 'college' && s.person.education.place === 'oldquad')],
+    ['quad', 'Ivy', 'Finish at Harvard University.', 40, s => yes(s.person.education.level === 'college' && s.person.education.place === 'oldquad')],
     ['post', 'And then some more', 'Finish a postgraduate course.', 25, s => of((s.person.education.postgrad || []).length, 1)],
     ['doc', 'Not that kind of doctor', 'Earn a doctorate.', 40, s => yes((s.person.education.postgrad || []).includes('doctorate'))],
     ['cert3', 'A drawer of certificates', 'Hold three certificates.', 15, s => of((s.person.education.certs || []).length, 3)],

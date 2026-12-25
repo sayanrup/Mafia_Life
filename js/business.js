@@ -8,7 +8,7 @@
    Its people, its yearly question and what it pays out: js/bizteam.js
    ============================================================ */
 
-const BIZ_MOVES = 4; // type actions per business per year
+const BIZ_MOVES = 6; // type actions per business per year
 const PRICE_LEVELS = { cheap: { label: 'Cheap', sales: 1.16, margin: 0.86 }, fair: { label: 'Fair', sales: 1, margin: 1 }, premium: { label: 'Premium', sales: 0.88, margin: 1.16 } };
 const AD_LEVELS = { none: ['None', 0, 0], small: ['Posters', 0.02, 5], big: ['Radio and online', 0.05, 11], huge: ['Everywhere', 0.1, 19] };
 
@@ -45,7 +45,7 @@ function bizValue(b) {
   const profit = b.last ? Math.max(0, b.last.profit) : 0;
   return Math.max(0, Math.round((assets + profit * 3.2) * (0.75 + b.fame / 200) + b.cash));
 }
-function bizWorth(s) { return (s.person.biz || []).reduce((t, b) => t + Math.round(bizValue(b) * b.own / 100), 0); }
+function bizWorth(s) { return (s.person.biz || []).reduce((t, b) => t + Math.round(bizCap(b) * b.own / 100), 0); }
 
 function bizBlocker(s, t) {
   const p = s.person;
@@ -152,7 +152,7 @@ registerAct('biz_money', (s, id, dir, amount) => {
 });
 registerAct('biz_level', (s, id) => {
   const b = bizById(s, id);
-  if (!b || b.level >= 10) return null;
+  if (!b) return null;
   const cost = bizLevelCost(b);
   if (b.cash < cost) return { ok: false, text: `The till holds ${fmtMoney(b.cash)}. Growing costs ${fmtMoney(cost)}.` };
   b.cash -= cost;
@@ -204,14 +204,16 @@ registerAct('biz_stock_buy', (s, id, i) => {
 function sellBusiness(s, id, pct) {
   const b = bizById(s, id);
   if (!b) return { ok: false, text: 'You do not own that.' };
-  const got = Math.round(bizValue(b) * b.own / 100 * (pct || 1));
+  const got = Math.round(bizCap(b) * b.own / 100 * (pct || 1));
   const tax = Math.round(Math.max(0, got - b.invested) * 0.18);
   s.person.money += got - tax;
   s.person.biz = s.person.biz.filter(x => x.id !== id);
   log(s, `You sold ${b.name} for ${fmtMoney(got)}.`, 'milestone');
   return { ok: true, title: 'Sold', text: `${fmtMoney(got)}, less ${fmtMoney(tax)} in tax. You gave them the keys, and told them about the back door.` };
 }
-registerAct('biz_sell', (s, id) => sellBusiness(s, id, 0.95));
+// Bought it this year? Everybody knows what you paid.
+const sellRate = b => (b.isNew ? 0.72 : 0.95);
+registerAct('biz_sell', (s, id) => { const b = bizById(s, id); return sellBusiness(s, id, b ? sellRate(b) : 0.95); });
 registerAct('biz_close', (s, id) => {
   const b = bizById(s, id);
   if (!b) return null;
@@ -277,7 +279,7 @@ registerPopup('biz_money', (s, id) => {
 registerPopup('biz_exit', (s, id) => {
   const b = bizById(s, id);
   if (!b) return null;
-  return { title: `Leave ${b.name}?`, options: [{ label: `Sell for about ${fmtMoney(bizValue(b) * b.own / 100 * 0.95)}`, desc: `You have put in ${fmtMoney(b.invested)}.`, act: 'biz_sell', args: [id] },
+  return { title: `Leave ${b.name}?`, options: [{ label: `Sell for about ${fmtMoney(bizCap(b) * b.own / 100 * sellRate(b))}`, desc: `${b.isNew ? 'You have only just bought it, and they know what you paid. ' : ''}You have put in ${fmtMoney(b.invested)}.`, act: 'biz_sell', args: [id] },
     { label: 'Close it down', desc: 'You get a quarter of what the shop cost, and the till.', act: 'biz_close', args: [id] }], close: 'Keep it' };
 });
 
@@ -353,30 +355,31 @@ function uiBizFilter(v) { BIZ_FILTER = v; render(); }
 function renderBizCard(b) {
   const t = BIZ_BY_ID[b.type];
   const left = bizMoves(G, b);
-  const value = Math.round(bizValue(b) * b.own / 100);
+  const value = Math.round(bizCap(b) * b.own / 100);
   const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2><div class="muted">${t.name}, level ${b.level}${b.manager ? ', run by a manager' : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
-    ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}`;
+    ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}${sizeLike(bizValue(b)) ? kvRow('About as big as', sizeLike(bizValue(b))) : ''}`;
   if (BIZ_OPEN !== b.id && G.person.biz.length > 1) return `${head}<div class="row"><button onclick="uiBiz('${b.id}')">Open</button></div></div>`;
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));
-  if (BIZ_TAB !== 'run') return `${head}${bizTabs(b)}${BIZ_TAB === 'team' ? renderBizTeam(b) : BIZ_TAB === 'ask' ? renderBizAsk(b) : renderBizMoney(b)}</div>`;
+  if (BIZ_TAB !== 'run') return `${head}${bizTabs(b)}${BIZ_TAB === 'team' ? renderBizTeam(b) : BIZ_TAB === 'ask' ? renderBizAsk(b) : BIZ_TAB === 'own' ? renderBizOwners(b) : renderBizMoney(b)}</div>`;
   return `${head}${bizTabs(b)}${b.last ? `<div class="small muted">Sales ${fmtMoney(b.last.sales)}, costs ${fmtMoney(b.last.costs)}. ${b.last.why}</div>` : '<div class="small muted">Your first year. It usually loses a little money.</div>'}
     ${statBar('Quality', b.quality)}${statBar('Fame', b.fame)}${statBar('Staff morale', b.morale)}
     <div class="row wrap">${actBtn('Run it', 'popup_open', ['biz_run', b.id])}${BIZ_GOODS[b.type] ? actBtn(`Stock up (${stockedLines(G, b)}/${BIZ_GOODS[b.type].length})`, 'popup_open', ['biz_stock', b.id]) : ''}${actBtn('Money', 'popup_open', ['biz_money', b.id])}${actBtn('Leave', 'popup_open', ['biz_exit', b.id])}</div>
     <p class="eyebrow" style="margin-top:14px">${left > 0 ? `${left} of ${BIZ_MOVES} moves left this year` : 'No moves left this year'}</p>
     <div class="opts">${t.actions.map(a => optionButton({ label: a[1], desc: `${a[2]} ${oddsWord(a[4])}.`, fx: (a[3] ? [[fmtMoney(cost(a[3])), 'cost']] : []).concat(bizFxTags(a[5])), act: 'biz_do', args: [b.id, a[0]], locked: usedThisYear(G, `biz_${b.id}_${a[0]}`) ? 'Done this year.' : left <= 0 ? 'No moves left this year.' : b.cash < cost(a[3]) ? `Needs ${fmtMoney(cost(a[3]))} in the till.` : null })).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Build it up</p>
-    <div class="opts">${optionButton({ label: b.level >= 10 ? 'As big as it gets' : `Grow to level ${b.level + 1}`, desc: 'About a third more of everything.', fx: b.level >= 10 ? [] : [[fmtMoney(bizLevelCost(b)), 'cost']], act: 'biz_level', args: [b.id], locked: b.level >= 10 ? 'Level 10.' : b.cash < bizLevelCost(b) ? `Needs ${fmtMoney(bizLevelCost(b))} in the till.` : null })}
+    <div class="opts">${optionButton({ label: `Grow to level ${b.level + 1}`, desc: 'About a third more of everything.', fx: [[fmtMoney(bizLevelCost(b)), 'cost']], act: 'biz_level', args: [b.id], locked: b.cash < bizLevelCost(b) ? `Needs ${fmtMoney(bizLevelCost(b))} in the till.` : null })}
       ${t.upgrades.map(u => { const c = Math.round(t.price * u[3] / 100); return optionButton({ label: u[1], desc: u[2], fx: [[fmtMoney(c), 'cost']].concat(bizFxTags(u[4])), act: 'biz_upgrade', args: [b.id, u[0]], locked: b.done.includes(u[0]) ? 'Done.' : b.cash < c ? `Needs ${fmtMoney(c)} in the till.` : null }); }).join('')}</div></div>`;
 }
 function renderBusiness() {
   const p = G.person;
   if (p.biz.length && !bizById(G, BIZ_OPEN)) BIZ_OPEN = p.biz[0].id;
   const rows = BIZ_TYPES.map(t => ({ t, b: bizBlocker(G, t) }));
-  const list = rows.filter(r => BIZ_FILTER === 'all' || !r.b || p.money >= r.t.price * 0.25);
+  const kinds = [...new Set(BIZ_TYPES.map(t => t.industry))];
+  const list = rows.filter(r => BIZ_FILTER === 'all' || (BIZ_FILTER === 'open' ? !r.b || p.money >= r.t.price * 0.25 : r.t.industry === BIZ_FILTER));
   return `${renderProd()}${p.biz.map(renderBizCard).join('')}
-    <div class="card"><h2>Start a business</h2>${kvRow('Your standing', `${standing(G)} of 100`)}${kvRow('Running', `${p.biz.length} of ${bizSlots(G)}`)}
+    ${renderSales(G)}<div class="card"><h2>Start a business</h2>${kvRow('Your standing', `${standing(G)} of 100`)}${kvRow('Running', `${p.biz.length} of ${bizSlots(G)}`)}
       <div class="small muted">Standing comes from karma, wealth, your job and a clean record.</div>
-      <div class="chips" style="margin:8px 0"><button class="chip ${BIZ_FILTER === 'open' ? 'on' : ''}" onclick="uiBizFilter('open')">Within reach</button><button class="chip ${BIZ_FILTER === 'all' ? 'on' : ''}" onclick="uiBizFilter('all')">All ${BIZ_TYPES.length}</button></div>
+      <div class="chips" style="margin:8px 0"><button class="chip ${BIZ_FILTER === 'open' ? 'on' : ''}" onclick="uiBizFilter('open')">Within reach</button><button class="chip ${BIZ_FILTER === 'all' ? 'on' : ''}" onclick="uiBizFilter('all')">All ${BIZ_TYPES.length}</button>${kinds.map(k => `<button class="chip ${BIZ_FILTER === k ? 'on' : ''}" onclick="uiBizFilter('${k}')">${k}</button>`).join('')}</div>
       <div class="opts">${list.map(({ t, b }) => optionButton({ icon: t.icon, label: t.name, desc: t.desc, fx: [[fmtMoney(t.price), 'cost'], [`${fmtMoney(t.costs)} a year to run`, 'cost']], act: 'popup_open', args: ['biz_new', t.id], locked: b })).join('') || '<div class="muted">Nothing within reach yet. Try "All" to see what is out there.</div>'}</div></div>`;
 }
 registerTab({ id: 'business', label: 'Business', order: 43, show: s => s.person.age >= 18, render: () => renderBusiness() });

@@ -127,9 +127,9 @@ function coverShort(s, need) {
 
 /* ---------------- Investing: brokers, bets against, rolling over ---------------- */
 
-const BROKERS = { post: ['The post office', '📮', 0, 0.004, 'You fill in a slip. A stamp comes down.'], app: ['An app called Trayd', '📱', 120, 0.0015, 'There is confetti. There should not be confetti.'], grand: ['Cinder Private', '🏛️', 2500, 0.0004, 'He rings you. He says "we". He tells you one thing a year that he should not.'] };
+const BROKERS = { post: ['Fidelity', '🏦', 0, 0.004, 'Solid. There is a man in a cardigan.'], app: ['Robinhood', '📱', 120, 0.0015, 'It is on your telephone. You look at it in lifts.'], grand: ['A private bank in Geneva', '🏛️', 2500, 0.0004, 'He rings you. He says "we". He tells you one thing a year that he should not.'] };
 registerPopup('broker', s => ({ title: 'Who do you buy through?', icon: '🏛️', text: 'They take a slice of everything, coming and going.', options: Object.entries(BROKERS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[4], fx: [[x[2] ? `${fmtMoney(x[2])} a year` : 'Free', x[2] ? 'cost' : ''], [`Takes ${Math.round(x[3] * 10000) / 100}%`]], act: 'broker_set', args: [id], locked: s.person.inv.broker === id ? 'You use them.' : null })) }));
-registerAct('broker_set', (s, id) => { if (!BROKERS[id]) return null; s.person.inv.broker = id; return { ok: true, title: BROKERS[id][0], text: id === 'grand' ? 'He sent a car. It was for your papers.' : id === 'app' ? 'It has asked to send you notifications. It has already sent you nine.' : 'The person behind the counter has never been so interested in anybody.', stay: true }; });
+registerAct('broker_set', (s, id) => { if (!BROKERS[id]) return null; s.person.inv.broker = id; return { ok: true, title: BROKERS[id][0], text: id === 'grand' ? 'He sent a car. It was for your papers.' : id === 'app' ? 'It has asked to send you notifications. It has already sent you nine.' : 'They sent a letter, a card, and a small calculator.', stay: true }; });
 registerAct('div_roll', s => { s.person.inv.roll = !s.person.inv.roll; return { ok: true, text: s.person.inv.roll ? 'What they pay you will buy more of the same.' : 'What they pay you comes to you.', stay: true }; });
 registerAct('asset_typed', (s, id, w) => {
   const p = s.person;

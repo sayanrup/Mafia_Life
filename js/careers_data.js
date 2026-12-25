@@ -172,10 +172,10 @@ const CAREERS_BY_ID = Object.fromEntries(CAREERS.map(c => [c.id, c]));
 
 // Invented employers, by field.
 const EMPLOYERS = {
-  service: ['Bright & Daughters', 'Corner Lane Stores', 'The Copper Kettle', 'Swiftlock', 'Marigold Group'], kitchen: ['The Long Table', 'Salt Cellar', 'Oak & Ember'],
-  trades: ['Hollis & Sons', 'Plumb Line', 'Ironbridge Works', 'Fairweather Building'], office: ['Northway Partners', 'Pell Associates', 'Harrow House', 'Lattice Group'],
-  tech: ['Papercrane', 'Bluepoint Systems', 'Oddly Useful', 'Foxglove Labs'], health: ['St Brigid Hospital', 'Riverbank Clinic', 'Lakeshore Health'],
-  public: ['the city', 'the county', 'the state'], law: ['Vance & Okoro', 'Marsh Whitlock', 'Tilly Crane LLP'], education: ['Elm Road School', 'Harbor Academy', 'the university'],
-  science: ['the Greyfield Institute', 'Tern Research', 'Hollow Hill Lab'], creative: ['yourself', 'Paper Moon Studio', 'the Third Floor'], media: ['The Harbor Post', 'Radio Nine', 'The Lantern'],
-  finance: ['Greywater Capital', 'First Harbor Bank', 'Corbel & Finch'], engineering: ['Span & Arch', 'Keystone Engineering', 'Aldgate Dynamics'], property: ['Key & Lintel', 'Threshold Homes'], aviation: ['Heron Air', 'Skylark Airways'], gaming: ['Nine Lives Esports', 'Team Marmot', 'Papercrane Games', 'The Long Queue']
+  service: ['Walmart', 'Starbucks', 'McDonald\'s', 'Target', 'Marriott', 'FedEx'], kitchen: ['Nobu', 'Hilton', 'The Cheesecake Factory', 'Shake Shack'],
+  trades: ['Home Depot', 'Otis', 'Bechtel', 'Hollis & Sons'], office: ['Deloitte', 'Accenture', 'Unilever', 'IBM', 'Procter & Gamble'],
+  tech: ['Google', 'Microsoft', 'Apple', 'Amazon', 'Infosys', 'Tata Consultancy Services', 'SAP'], health: ['Mayo Clinic', 'Cleveland Clinic', 'Apollo Hospitals', 'the city hospital'],
+  public: ['the city', 'the county', 'the state'], law: ['Baker McKenzie', 'Clifford Chance', 'Latham & Watkins'], education: ['Elm Road School', 'the city academy', 'the university'],
+  science: ['NASA', 'CERN', 'Pfizer', 'the Max Planck Institute'], creative: ['yourself', 'Pixar', 'Vogue', 'Universal Music'], media: ['The New York Times', 'the BBC', 'CNN', 'Reuters'],
+  finance: ['Goldman Sachs', 'JPMorgan Chase', 'HSBC', 'Citi', 'ICICI Bank'], engineering: ['Siemens', 'Boeing', 'Toyota', 'Larsen & Toubro'], property: ['CBRE', 'RE/MAX', 'Savills'], aviation: ['Emirates', 'Delta Air Lines', 'British Airways', 'IndiGo'], gaming: ['Electronic Arts', 'Nintendo', 'Team Liquid', 'T1', 'Ubisoft']
 };

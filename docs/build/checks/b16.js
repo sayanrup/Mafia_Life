@@ -28,5 +28,5 @@ module.exports = async (page, fail) => {
   if (r.count.join() !== '24,4') fail('assets ' + r.count);
   if (r.wide[0] < 50 || r.wide[0] > 110) fail('the wide fund ends at ' + r.wide); if (r.calm[0] < 22 || r.calm[1] < 15) fail('quiet fund ' + r.calm); if (r.quarx[2] < r.quarx[0] * 4) fail('wild shares should be wild ' + r.quarx); if (r.wag[0] > 60) fail('the coin is a bad plan on average ' + r.wag);
   if (r.acc.firm[0] < 0 || r.acc.shark[1] < 2) fail('accountants ' + JSON.stringify(r.acc));
-  await page.click('.asset:has-text("Pebble")'); await page.click('#popup-root .opt:has-text("10% of your cash")'); await page.click('#popup-root .close'); if (!(await page.textContent('#popup-root')).includes('You own')) fail('buying through clicks');
+  await page.click('.asset:has-text("Apple")'); await page.click('#popup-root .opt:has-text("10% of your cash")'); await page.click('#popup-root .close'); if (!(await page.textContent('#popup-root')).includes('You own')) fail('buying through clicks');
 };
