@@ -1,19 +1,42 @@
 /* ============================================================
-   SECOND CHANCE - rendering
+   SECOND CHANCE - screens
+   The home column (identity, stats, story, Age Up) never goes away.
+   The sheet below it (beside it on desktop) shows one screen of the
+   current hub. Each hub is a button in the bottom bar.
    ============================================================ */
 
 let TAB = 'life';
 let START_MODE = 'menu'; // menu | custom
 let LOG_EXPANDED = false;
-let ACTION_GROUP = null; // the open category on the Actions tab, or null for the tile grid
 let LOG_FILTER = 'all';
+let LAST_STATS = null; // stats before the last Age Up, for the +/- marks
 
 const TABS = [
   { id: 'life', label: 'Life', order: 10 },
-  { id: 'activities', label: 'Actions', order: 20 },
   { id: 'people', label: 'People', order: 30 },
-  { id: 'career', label: 'Work', order: 40 },
-  { id: 'settings', label: 'More', order: 90 }
+  { id: 'career', label: 'Career', order: 40 },
+  { id: 'more', label: 'Everything', order: 90 },
+  { id: 'settings', label: 'Settings', order: 95 }
+];
+
+// Bottom bar. `tabs` lists the screens of a hub in order; a hub shows
+// while at least one of its screens does.
+const HUBS = [
+  { id: 'life', label: 'Life', icon: '⚡', tabs: ['life', 'lifestyle'] },
+  { id: 'people', label: 'People', icon: '👪', tabs: ['people'] },
+  { id: 'school', label: 'School', icon: '🎓', tabs: ['school'], show: s => s.person.age < 16 },
+  { id: 'work', label: 'Work', icon: '💼', tabs: ['school', 'career', 'hustles', 'business', 'corporate'], show: s => s.person.age >= 16 },
+  { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'property'] },
+  { id: 'law', label: 'Law', icon: '⚖️', tabs: ['law', 'crime'] },
+  { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
+];
+const TAB_ICONS = { life: '⚡', lifestyle: '🎨', people: '👪', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '🏦', property: '🏠', law: '⚖️', crime: '🕶️', settings: '⚙️' };
+const EVERYTHING_GROUPS = [
+  ['Life and people', ['life', 'lifestyle', 'people']],
+  ['Work and school', ['school', 'career', 'hustles', 'business', 'corporate']],
+  ['Money', ['money', 'property']],
+  ['Law and streets', ['law', 'crime']],
+  ['Game', ['settings']]
 ];
 
 // Which log tags each filter chip shows.
@@ -28,11 +51,14 @@ const LOG_FILTERS = {
 
 function render() {
   const app = document.getElementById('app');
-  const oldModal = document.getElementById('modal-root');
-  if (oldModal) oldModal.remove();
-
-  if (!G) { app.innerHTML = renderStart(); return; }
-  if (!G.person.alive) { app.innerHTML = renderDeath(); window.scrollTo(0, 0); return; }
+  const wasOpen = !!document.getElementById('popup-root');
+  for (const id of ['modal-root', 'popup-root', 'banner-root']) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+  applySettings();
+  if (!G) { POPUP = null; app.innerHTML = renderStart(); return; }
+  if (!G.person.alive) { POPUP = null; app.innerHTML = renderDeath(); window.scrollTo(0, 0); return; }
 
   if (TAB === 'crime') {
     if (!crimeTabAvailable()) TAB = 'life';
@@ -45,13 +71,42 @@ function render() {
   }
 
   const y = window.scrollY;
-  app.innerHTML = `
-    <div class="sticky-header">${renderTopBar()}</div>
-    <div class="content">${renderBanner()}${renderTab()}</div>
+  const oldStory = document.querySelector('.story');
+  const storyY = oldStory ? oldStory.scrollTop : 0;
+  const body = renderTab(); // may correct TAB, so it runs before the nav
+  app.innerHTML = `<div class="app">
     ${renderNav()}
-  `;
+    <main class="col-main">${renderTopBar()}${renderStory()}${renderAgeUp()}</main>
+    <section class="panel sheet" aria-label="${sheetTitle()}"><div class="sheet-head"><h2>${sheetTitle()}</h2></div>${renderSubtabs()}<div class="content">${body}</div></section>
+  </div>`;
   window.scrollTo(0, y);
+  const story = document.querySelector('.story');
+  if (story) story.scrollTop = storyY;
   if (G.pendingEvent) document.body.insertAdjacentHTML('beforeend', renderEventModal());
+  else if (G.banner) document.body.insertAdjacentHTML('beforeend', renderBanner());
+  else {
+    if (G.nextPopup) { POPUP = G.nextPopup; G.nextPopup = null; }
+    if (POPUP) document.body.insertAdjacentHTML('beforeend', renderPopup());
+  }
+  managePopupFocus(wasOpen);
+}
+
+/* ---------------- Settings kept outside the save ---------------- */
+
+const SETTINGS_KEY = 'secondchance_settings';
+function loadSettings() {
+  try { return Object.assign({ theme: 'auto', text: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return { theme: 'auto', text: 'normal' }; }
+}
+let SETTINGS = loadSettings();
+function applySettings() {
+  const dark = SETTINGS.theme === 'dark' || (SETTINGS.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.text = SETTINGS.text;
+}
+function uiSetting(key, value) {
+  SETTINGS[key] = value;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) { /* storage unavailable */ }
+  render();
 }
 
 /* ---------------- Start screen ---------------- */
@@ -97,70 +152,151 @@ function renderCustomLife() {
   `;
 }
 
-/* ---------------- Top bar ---------------- */
+/* ---------------- Home column ---------------- */
 
+const STAT_META = {
+  health: ['Health', 'At zero you die.', 'Doctor visits, fitness, sleep', 'Age, stress, smoking, untreated conditions'],
+  happiness: ['Happy', 'Your mood. It drifts back toward how good your life is.', 'People, fun, a job, a home', 'Debt, stress, being alone or out of work'],
+  smarts: ['Smarts', 'Opens schools, careers and better odds.', 'Study, school, reading', 'Fades slowly once it is above your comfort level'],
+  looks: ['Looks', 'First impressions: dates, interviews, stage work.', 'Self-care, exercise', 'Age'],
+  fitness: ['Fitness', 'Physical jobs, sport and fights.', 'Exercise, sports clubs', 'Age, and doing nothing'],
+  creative: ['Creative', 'Art, music, writing and design.', 'Workshops, hobbies, clubs', 'Nothing. It only waits'],
+  stress: ['Stress', 'High stress wrecks health, work and grades.', 'Hard jobs, overwork, debt, crime', 'Rest, holidays, therapy (these lower it)'],
+  karma: ['Karma', 'What you have put into the world.', 'Kindness, volunteering', 'Crime, cruelty'],
+  crime: ['Street', 'Street Smarts: how you handle yourself in trouble.', 'Mischief, crime', 'Nothing. You do not forget']
+};
+
+// A labelled meter used inside screens.
 function statBar(label, value, inverse) {
   const v = Math.round(value);
   const cls = inverse ? (v >= 70 ? 'bad' : v >= 40 ? 'mid' : 'good') : (v >= 60 ? 'good' : v >= 30 ? 'mid' : 'bad');
-  return `<div class="stat">
-    <div class="stat-label"><span>${label}</span><span>${v}</span></div>
-    <div class="bar"><div class="fill ${cls}" style="width:${clamp(v, 0, 100)}%"></div></div>
-  </div>`;
+  return `<div class="statline"><div class="statline-label"><span>${label}</span><span>${v}</span></div>
+    <span class="meter fill-${cls}" style="display:block"><i style="width:${clamp(v, 0, 100)}%"></i></span></div>`;
+}
+
+function statTile(id) {
+  const v = Math.round(G.person.stats[id]);
+  const before = LAST_STATS && LAST_STATS[id] !== undefined ? v - Math.round(LAST_STATS[id]) : 0;
+  const good = id === 'stress' ? before < 0 : before > 0;
+  const mark = before ? `<span class="d ${good ? 'up' : 'dn'}">${before > 0 ? '+' : ''}${before}</span>` : '';
+  return `<button class="stat" ${actAttr('popup_open', 'stats')}><span class="k">${STAT_META[id][0]}</span><span class="v">${v}${mark}</span>
+    <span class="meter" style="display:block"><i style="width:${clamp(v, 0, 100)}%;--c:var(--s-${id})"></i></span></button>`;
 }
 
 function renderTopBar() {
   const p = G.person;
-  const stage = stageFor(p.age);
-  return `
-    <div class="topbar">
-      <div class="topbar-row">
-        <div>
-          <div class="name">${esc(p.first)} ${esc(p.last)}</div>
-          <div class="muted small">Age ${p.age} &middot; ${stage.label} &middot; ${G.year}${G.generation > 1 ? ` &middot; Gen ${G.generation}` : ''}</div>
-          ${p.prison ? `<div class="prison-tag small">In prison &middot; ${p.prison.yearsLeft} yr${p.prison.yearsLeft > 1 ? 's' : ''} left</div>` : ''}
-        </div>
-        <div class="money">
-          <div>${fmtMoney(p.money)}</div>
-          ${p.debt > 0 ? `<div class="debt small">Debt ${fmtMoney(p.debt)}</div>` : ''}
-          ${p.crime.state && p.crime.state.player.cash.dirty > 0 ? `<div class="dirty small">Dirty ${fmtMoney(p.crime.state.player.cash.dirty)}</div>` : ''}
-        </div>
-      </div>
-      <div class="stats">${STAT_DEFS.map(d => statBar(d.label, p.stats[d.id], d.inverse)).join('')}</div>
-    </div>
-  `;
+  const stats = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'creative', 'stress', 'karma'];
+  if (p.stats.crime > 0) stats.push('crime');
+  const pills = [];
+  if (p.prison) pills.push(['bad', `In prison, ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left`]);
+  if (p.education.enrolled) pills.push(['', `Grade ${gradeLetter(p.education.grades)}`]);
+  if (p.job) pills.push(['', jobTitle(p.job)]);
+  if (p.debt > 0) pills.push(['bad', `Debt ${fmtMoney(p.debt)}`]);
+  if (p.crime.state && p.crime.state.player.cash.dirty > 0) pills.push(['warn', `Dirty ${fmtMoney(p.crime.state.player.cash.dirty)}`]);
+  const ill = p.medical ? p.medical.conditions.filter(c => c.known && !c.treated).length : 0;
+  if (ill) pills.push(['warn', `${ill} health condition${ill > 1 ? 's' : ''}`]);
+  return `<section class="panel"><div class="who"><div class="avatar">${renderAvatar(p.look, p.age)}</div>
+      <div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${stageFor(p.age).label}, ${G.year}${G.generation > 1 ? `, generation ${G.generation}` : ''}</div>
+      <div class="sub money">${fmtMoney(p.money)} in cash</div></div>
+      <div class="age-badge">${p.age}<small>years old</small></div></div>
+    <div class="stats ${stats.length > 8 ? 'nine' : ''}">${stats.map(statTile).join('')}</div>
+    <div class="pillrow"><div class="pills">${pills.map(x => `<span class="pill ${x[0]}">${esc(x[1])}</span>`).join('')}</div>
+      <button class="stats-btn" ${actAttr('popup_open', 'stats')}>Details</button></div></section>`;
 }
+
+registerPopup('stats', s => {
+  const p = s.person;
+  const lines = statusLines().map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join('');
+  const rows = STAT_IDS.map(id => {
+    const [name, what, up, down] = STAT_META[id];
+    return `<div class="statline">${statBar(name === 'Happy' ? 'Happiness' : name === 'Street' ? 'Street Smarts' : name, p.stats[id], id === 'stress')}
+      <div class="small muted">${what} <b>Up:</b> ${up}. <b>Down:</b> ${down}.</div></div>`;
+  }).join('');
+  return { title: 'About you', html: `${lines}<h3 style="margin-top:14px">Stats</h3>${rows}` };
+});
+
+function renderStory() {
+  return `<div class="chips log-filters">${Object.entries(LOG_FILTERS).map(([id, f]) =>
+    `<button class="chip ${LOG_FILTER === id ? 'on' : ''}" onclick="uiLogFilter('${id}')">${f.label}</button>`).join('')}</div>
+    <section class="panel story" aria-label="Your story" tabindex="0">${renderLog()}</section>`;
+}
+
+function renderLog() {
+  const byAge = new Map();
+  const tags = (LOG_FILTERS[LOG_FILTER] || LOG_FILTERS.all).tags;
+  for (const entry of G.log) {
+    if (tags && !tags.includes(entry.tag)) continue;
+    if (!byAge.has(entry.age)) byAge.set(entry.age, []);
+    byAge.get(entry.age).push(entry);
+  }
+  const ages = [...byAge.keys()].sort((a, b) => b - a);
+  const shown = LOG_EXPANDED ? ages : ages.slice(0, 8);
+  const cls = e => e.tag === 'death' ? 'bad' : e.tag === 'milestone' ? 'big' : '';
+  const html = shown.map(age => `<h3>Age ${age}</h3>${byAge.get(age).map(e => `<p class="${cls(e)}">${esc(e.text)}</p>`).join('')}`).join('');
+  const more = ages.length > 8 ? `<button class="link-btn" onclick="uiToggleLog()">${LOG_EXPANDED ? 'Show less' : `Show all ${ages.length} years`}</button>` : '';
+  return (html || '<p class="muted">Nothing here yet.</p>') + more;
+}
+
+function renderAgeUp() {
+  const p = G.person;
+  const open = p.age >= 5 ? Object.keys(ACTION_GROUPS).filter(g => groupCap(g) && availableActivities(G).some(a => a.group === g)) : [];
+  const unused = open.filter(g => !groupUsedCount(G, g)).length;
+  const hint = open.length && unused > open.length / 2 ? '<p class="small muted age-hint">You still have things to do this year.</p>' : '';
+  return `<div><button class="age-up age-btn" onclick="uiAgeUp()">Age Up to ${p.age + 1}</button>${hint}</div>`;
+}
+
+/* ---------------- Hubs and navigation ---------------- */
 
 function crimeTabAvailable() {
   return G && G.person.alive && G.person.crime.career && !G.person.prison;
 }
 
+// Every screen that can be opened right now.
 function navTabs() {
   const tabs = TABS.slice();
   for (const t of EXTRA_TABS) {
     if (!t.show || t.show(G)) tabs.push(t);
   }
-  if (crimeTabAvailable()) tabs.push({ id: 'crime', label: 'Crime', order: 70 });
+  if (crimeTabAvailable()) tabs.push({ id: 'crime', label: 'Empire', order: 70 });
   return tabs.sort((a, b) => a.order - b.order);
+}
+function visibleHubs() {
+  const open = navTabs().map(t => t.id);
+  return HUBS.filter(h => (!h.show || h.show(G)) && h.tabs.some(t => open.includes(t)));
+}
+function currentHub() {
+  const hubs = visibleHubs();
+  return hubs.find(h => h.tabs.includes(TAB)) || hubs[0];
+}
+function sheetTitle() {
+  const t = navTabs().find(x => x.id === TAB);
+  return t ? t.label : 'Life';
 }
 
 function renderNav() {
-  return `<nav class="bottom-nav">${navTabs().map(t => `<button class="nav-btn ${TAB === t.id ? 'active' : ''}" onclick="uiTab('${t.id}')">${t.label}</button>`).join('')}</nav>`;
+  const hub = currentHub();
+  return `<nav class="nav bottom-nav" aria-label="Main">${visibleHubs().map(h =>
+    `<button class="nav-btn ${hub.id === h.id ? 'on active' : ''}" onclick="uiHub('${h.id}')"><span class="ic" aria-hidden="true">${h.icon}</span><span class="nav-label">${h.label}</span></button>`).join('')}</nav>`;
+}
+
+function renderSubtabs() {
+  const open = navTabs();
+  const list = currentHub().tabs.map(id => open.find(t => t.id === id)).filter(Boolean);
+  if (list.length < 2) return '';
+  return `<div class="chips subtabs">${list.map(t => `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${t.label}</button>`).join('')}</div>`;
 }
 
 function renderBanner() {
-  if (!G.banner) return '';
-  return `<div class="card banner">
-    <button class="close-x" onclick="uiDismissBanner()" aria-label="Close">&times;</button>
-    ${G.banner.title ? `<h3>${esc(G.banner.title)}</h3>` : ''}
-    <div>${esc(G.banner.text)}</div>
-  </div>`;
+  return `<div class="scrim" id="banner-root"><div class="popup banner" tabindex="-1" role="dialog" aria-modal="true" aria-label="What happened">
+    ${G.banner.title ? `<h2>${esc(G.banner.title)}</h2>` : ''}<p class="result-text">${esc(G.banner.text)}</p>
+    <button class="close" onclick="uiDismissBanner()">Continue</button></div></div>`;
 }
 
 function renderTab() {
   switch (TAB) {
-    case 'activities': return renderActivities();
     case 'people': return renderPeople();
     case 'career': return renderCareer();
+    case 'more': return renderEverything();
     case 'settings': return renderSettings();
     case 'life': return renderLife();
     default: {
@@ -172,7 +308,17 @@ function renderTab() {
   }
 }
 
-/* ---------------- Life tab ---------------- */
+function renderEverything() {
+  const open = navTabs();
+  return EVERYTHING_GROUPS.map(([title, ids]) => {
+    const list = ids.map(id => open.find(t => t.id === id)).filter(Boolean);
+    if (!list.length) return '';
+    return `<p class="eyebrow" style="margin-top:14px">${title}</p><div class="tiles four">${list.map(t =>
+      `<button class="tile" onclick="uiTab('${t.id}')"><span class="ic" aria-hidden="true">${TAB_ICONS[t.id] || '•'}</span>${t.label}</button>`).join('')}</div>`;
+  }).join('');
+}
+
+/* ---------------- Life screen ---------------- */
 
 function statusLines() {
   const p = G.person;
@@ -202,99 +348,54 @@ function statusLines() {
   return lines;
 }
 
-function renderLife() {
-  const p = G.person;
-  const lines = statusLines().map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join('');
-  return `
-    <div class="card age-card">
-      <button class="btn-primary age-btn" onclick="uiAgeUp()">Age Up <span class="small">(${p.age} &rarr; ${p.age + 1})</span></button>
-      <div class="muted small center">Do your activities first, then age up to see what the next year brings.</div>
-    </div>
-    ${typeof renderThisYear === 'function' ? renderThisYear() : ''}
-    <div class="card">${lines}</div>
-    <div class="card">
-      <h2>Your Story</h2>
-      <div class="chip-row log-filters">${Object.entries(LOG_FILTERS).map(([id, f]) =>
-        `<button class="chip ${LOG_FILTER === id ? 'chip-on' : ''}" onclick="uiLogFilter('${id}')">${f.label}</button>`).join('')}</div>
-      ${renderLog()}
-    </div>
-  `;
-}
-
-function renderLog() {
-  const byAge = new Map();
-  const tags = (LOG_FILTERS[LOG_FILTER] || LOG_FILTERS.all).tags;
-  for (const entry of G.log) {
-    if (tags && !tags.includes(entry.tag)) continue;
-    if (!byAge.has(entry.age)) byAge.set(entry.age, []);
-    byAge.get(entry.age).push(entry);
-  }
-  const ages = [...byAge.keys()].sort((a, b) => b - a);
-  const shown = LOG_EXPANDED ? ages : ages.slice(0, 8);
-  const html = shown.map(age => `
-    <div class="log-year">
-      <div class="log-age">Age ${age} <span class="muted small">&middot; ${byAge.get(age)[0].year}</span></div>
-      ${byAge.get(age).map(e => `<div class="log-line tag-${e.tag}">${esc(e.text)}</div>`).join('')}
-    </div>
-  `).join('');
-  const more = ages.length > 8 ? `<button class="link-btn" onclick="uiToggleLog()">${LOG_EXPANDED ? 'Show less' : `Show all ${ages.length} years`}</button>` : '';
-  return (html || '<div class="muted small">Nothing here yet.</div>') + more;
-}
-
-/* ---------------- Activities tab ---------------- */
-
 function groupLimitLabel(group) {
   const cap = groupCap(group);
   return cap ? `${groupUsedCount(G, group)}/${cap} this year` : 'No limit';
 }
 
-function renderActivities() {
-  const acts = availableActivities(G);
+const GROUP_ICONS = { Baby: '🍼', Study: '📚', Exercise: '💪', 'Mind & Wellbeing': '🧘', Socialise: '🧑‍🤝‍🧑', 'Self-Care': '🩺', Chores: '🧹', Leisure: '🌆', Volunteer: '🤝', Mischief: '😈', Crime: '🕶️', Life: '🧭', Legacy: '🏆', 'Prison Life': '⛓️' };
+
+// Tiles other files add to the Life screen: { icon, label, sub(s), show(s), act, args }
+const LIFE_TILES = [];
+
+function renderLife() {
   const groups = {};
-  for (const a of acts) (groups[a.group] = groups[a.group] || []).push(a);
-  if (ACTION_GROUP && !groups[ACTION_GROUP]) ACTION_GROUP = null;
-
-  if (!ACTION_GROUP) {
-    const names = Object.keys(groups).sort((a, b) => groupOrder(a) - groupOrder(b));
-    const tiles = names.map(g => {
-      const full = groupFull(G, g);
-      const info = ACTION_GROUPS[g] || {};
-      return `<button class="tile ${full ? 'tile-full' : ''}" onclick="uiActionGroup('${g}')">
-        <span class="tile-title">${g}</span>
-        <span class="tile-desc muted small">${info.desc || ''}</span>
-        <span class="tile-count small ${full ? 'warn' : ''}">${groupLimitLabel(g)} &middot; ${groups[g].length} option${groups[g].length > 1 ? 's' : ''}</span>
-      </button>`;
-    }).join('');
-    return `<p class="muted small pad">Pick a category. Each option can be done once per year, and most categories have a yearly limit.</p>
-      <div class="tile-grid">${tiles}</div>`;
-  }
-
-  const list = groups[ACTION_GROUP];
-  const full = groupFull(G, ACTION_GROUP);
-  const rows = list.map(a => {
-    const used = usedThisYear(G, 'act_' + a.id);
-    const cost = a.cost ? a.cost(G) : 0;
-    let action;
-    if (used) action = '<span class="muted small done">Done this year</span>';
-    else if (full) action = '<span class="muted small done">Limit reached</span>';
-    else action = `<button onclick="uiActivity('${a.id}')">${cost ? fmtMoney(cost) : 'Do it'}</button>`;
-    return `<div class="item">
-      <div class="item-info"><div class="item-title">${a.label}</div><div class="muted small">${a.desc}</div></div>
-      ${action}
-    </div>`;
-  }).join('');
-  return `
-    <div class="card">
-      <div class="row group-head">
-        <button onclick="uiActionGroup(null)">&larr; All</button>
-        <span class="small ${full ? 'warn' : 'muted'}">${groupLimitLabel(ACTION_GROUP)}</span>
-      </div>
-      <h2>${ACTION_GROUP}</h2>
-      ${rows}
-    </div>`;
+  for (const a of availableActivities(G)) (groups[a.group] = groups[a.group] || []).push(a);
+  const names = Object.keys(groups).sort((a, b) => groupOrder(a) - groupOrder(b));
+  const tile = (icon, label, sub, act, args) => `<button class="tile" ${actAttr(act, ...args)}><span class="ic" aria-hidden="true">${icon}</span>${label}<small>${sub}</small></button>`;
+  const tiles = names.map(g => {
+    const cap = groupCap(g);
+    const left = cap - groupUsedCount(G, g);
+    return tile(GROUP_ICONS[g] || '•', g, cap ? (left > 0 ? `${left} of ${cap} left` : 'Done this year') : `${groups[g].length} option${groups[g].length > 1 ? 's' : ''}`, 'popup_open', ['group', g]);
+  }).concat(LIFE_TILES.filter(t => !t.show || t.show(G)).map(t => tile(t.icon, t.label, t.sub ? t.sub(G) : '', t.act, t.args || [])));
+  return `<div class="tiles">${tiles.join('')}</div><div style="height:12px"></div>${typeof renderThisYear === 'function' ? renderThisYear() : ''}`;
 }
 
-/* ---------------- People tab ---------------- */
+registerPopup('group', (s, group) => {
+  const list = availableActivities(s).filter(a => a.group === group);
+  if (!list.length) return null;
+  const cap = groupCap(group);
+  const left = cap - groupUsedCount(s, group);
+  const info = ACTION_GROUPS[group] || {};
+  return {
+    title: group,
+    text: `${info.desc || ''} ${cap ? (left > 0 ? `${left} of ${cap} left this year.` : 'Nothing left this year. Age up to do more.') : ''}`,
+    options: list.map(a => {
+      const cost = a.cost ? a.cost(s) : 0;
+      const locked = usedThisYear(s, 'act_' + a.id) ? 'Done this year.' : groupFull(s, group) ? 'No actions left this year.'
+        : cost > s.person.money ? `Needs ${fmtMoney(cost)}. You have ${fmtMoney(s.person.money)}.` : null;
+      return { label: a.label, desc: a.desc, fx: cost ? [[fmtMoney(cost), 'cost']] : [], locked, act: 'activity', args: [a.id] };
+    })
+  };
+});
+registerAct('activity', (s, id) => {
+  const a = ACTIVITIES.find(x => x.id === id);
+  const res = doActivity(s, id);
+  if (s.pendingEvent) return null; // a caught crime opens a court case
+  return { ok: res.ok, title: a ? a.label : null, text: res.text, stay: true };
+});
+
+/* ---------------- People ---------------- */
 
 const PEOPLE_GROUPS = [
   { label: 'Family', roles: ['mother', 'father', 'sibling'] },
@@ -305,32 +406,44 @@ const PEOPLE_GROUPS = [
 ];
 
 function renderPersonCard(n) {
-  const acts = personActions(G, n);
-  return `
-    <div class="person ${n.alive ? '' : 'deceased'}">
-      <div class="person-head">
-        <div><div class="item-title">${esc(n.first)} ${esc(n.last)}</div>
-          <div class="muted small">${roleLabel(n)} &middot; ${n.alive ? `Age ${n.age}` : 'Deceased'}${n.job ? ` &middot; ${n.job}` : ''}</div></div>
-      </div>
-      ${n.alive ? statBar('Relationship', n.closeness) : ''}
-      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}
-      ${acts.length ? `<div class="chip-row">${acts.map(a => {
-        const used = usedThisYear(G, `p_${n.id}_${a.id}`);
-        return `<button class="chip" ${used ? 'disabled' : ''} onclick="uiPerson('${n.id}','${a.id}')">${a.label}</button>`;
-      }).join('')}</div>` : ''}
-    </div>
-  `;
+  const bond = Math.round(n.closeness);
+  return `<button class="person ${n.alive ? '' : 'deceased'}" ${n.alive ? actAttr('popup_open', 'person', n.id) : 'disabled'}>
+    <span class="avatar">${renderAvatar(lookFor(n), n.age, hashId(n.id) % 6)}</span>
+    <span class="person-info"><span class="item-title">${esc(n.first)} ${esc(n.last)}</span>
+      <span class="muted small" style="display:block">${roleLabel(n)}, ${n.alive ? n.age : 'passed away'}${n.job ? `, ${esc(n.job)}` : ''}</span>
+      ${n.alive ? `<span class="meter" style="display:block;margin-top:5px"><i style="width:${bond}%;--c:var(--${bond >= 60 ? 'good' : bond >= 30 ? 's-happiness' : 'bad'})"></i></span>` : ''}
+      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}</span></button>`;
 }
 
 function renderPeople() {
   const groups = PEOPLE_GROUPS.map(g => {
-    const list = G.people.filter(n => g.roles.includes(n.role)).sort((a, b) => (b.alive - a.alive));
+    const list = G.people.filter(n => g.roles.includes(n.role)).sort((a, b) => (b.alive - a.alive) || b.closeness - a.closeness);
     if (!list.length) return '';
-    return `<div class="card"><h2>${g.label}</h2>${list.map(renderPersonCard).join('')}</div>`;
+    return `<p class="eyebrow" style="margin-top:14px">${g.label}</p>${list.map(renderPersonCard).join('')}`;
   }).join('');
   const tools = typeof renderPeopleTools === 'function' ? renderPeopleTools() : '';
-  return tools + (groups || '<div class="card muted">Nobody in your life yet. Try making a friend in Actions.</div>');
+  return tools + (groups || '<p class="muted">Nobody in your life yet. Try making a friend.</p>');
 }
+
+const PERSON_ACT_DESC = { chat: 'A few words.', time: 'Do something together.', gift: 'Something small and thoughtful.', ask_money: 'They can always say no.', argue: 'Say what you really think.', propose: 'Ask them to marry you.', break_up: 'End it.', baby: 'Start or grow a family.', divorce: 'End the marriage. You lose half your cash.', reconcile: 'Give it another try.' };
+registerPopup('person', (s, id) => {
+  const n = s.people.find(x => x.id === id);
+  if (!n || !n.alive) return null;
+  return {
+    title: esc(fullName(n)),
+    text: `${roleLabel(n)}, ${n.age}${n.job ? `, ${esc(n.job)}` : ''}. Bond ${Math.round(n.closeness)}.`,
+    meter: Math.max(1, n.closeness),
+    html: typeof personPopupExtra === 'function' ? personPopupExtra(s, n) : '',
+    options: personActions(s, n).map(a => ({
+      label: a.label, desc: a.desc || PERSON_ACT_DESC[a.id] || '', act: a.act || 'person', args: a.act ? [n.id] : [n.id, a.id],
+      locked: usedThisYear(s, `p_${n.id}_${a.id}`) ? 'Done this year.' : null
+    }))
+  };
+});
+registerAct('person', (s, id, act) => {
+  const res = doPersonAction(s, id, act);
+  return res && res.text ? { ok: res.ok, text: res.text, stay: true } : null;
+});
 
 /* ---------------- Career tab ---------------- */
 
@@ -393,36 +506,30 @@ function renderCareer() {
   `;
 }
 
-/* ---------------- Settings tab ---------------- */
+/* ---------------- Settings ---------------- */
 
 function renderSettings() {
   const lineage = G.lineage.length ? G.lineage.map(l => `
     <div class="item"><div class="item-info"><div class="item-title">${esc(l.name)}</div>
-    <div class="muted small">${l.born}&ndash;${l.died} &middot; died at ${l.age} (${l.cause}) &middot; ${l.job} &middot; net worth ${fmtMoney(l.netWorth)}</div></div></div>
+    <div class="muted small">${l.born}&ndash;${l.died}, died at ${l.age} (${l.cause}). ${l.job}. Net worth ${fmtMoney(l.netWorth)}</div></div></div>
   `).join('') : '<div class="muted">You are the first of your line.</div>';
+  const pickRow = (key, opts) => `<div class="chip-row">${opts.map(([v, l]) => `<button class="chip ${SETTINGS[key] === v ? 'chip-on' : ''}" onclick="uiSetting('${key}','${v}')">${l}</button>`).join('')}</div>`;
   return `
     ${typeof renderLegacyCard === 'function' ? renderLegacyCard() : ''}
-    <div class="card"><h2>Family Line</h2>${lineage}</div>
-    <div class="card">
-      <h2>Game</h2>
-      <div class="muted small">Your life saves automatically after every action.</div>
-      <div class="row wrap">
-        <button onclick="uiMainMenu()">Main menu</button>
-        <button class="danger" onclick="uiNewLife()">Start a new life</button>
-      </div>
-    </div>
-  `;
+    <div class="card"><h2>Family line</h2>${lineage}</div>
+    <div class="card"><h2>Look</h2>${pickRow('theme', [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']])}
+      <h2 style="margin-top:14px">Text size</h2>${pickRow('text', [['normal', 'Normal'], ['large', 'Large']])}</div>
+    <div class="card"><h2>Game</h2><div class="muted small">Your life saves automatically after every action.</div>
+      <div class="row wrap"><button onclick="uiMainMenu()">Main menu</button><button class="danger" onclick="uiNewLife()">Start a new life</button></div></div>`;
 }
 
-/* ---------------- Event modal ---------------- */
+/* ---------------- Event popup ---------------- */
 
 function renderEventModal() {
   const ev = G.pendingEvent;
-  return `<div class="modal-overlay" id="modal-root"><div class="modal">
-    <div class="muted small">Age ${G.person.age}</div>
-    <h2>${esc(ev.title)}</h2>
-    <p>${esc(ev.text)}</p>
-    <div class="choices">${ev.choices.map(c => `<button onclick="uiChoose(${c.idx})">${esc(c.label)}</button>`).join('')}</div>
+  return `<div class="scrim modal-overlay" id="modal-root"><div class="popup modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(ev.title)}">
+    <h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>
+    <div class="opts choices">${ev.choices.map(c => `<button class="opt" onclick="uiChoose(${c.idx})"><b>${esc(c.label)}</b></button>`).join('')}</div>
   </div></div>`;
 }
 

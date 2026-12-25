@@ -319,7 +319,7 @@ function renderMoneyTab() {
   `;
 }
 
-registerTab({ id: 'money', label: 'Money', order: 50, show: s => s.person.age >= 16, render: () => renderMoneyTab() });
+registerTab({ id: 'money', label: 'Bank', order: 50, show: s => s.person.age >= 16, render: () => renderMoneyTab() });
 
 registerStatus(s => {
   const p = s.person;

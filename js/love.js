@@ -164,7 +164,7 @@ function personCardExtra(n) {
     ensureLove(n);
     const t = PARTNER_TRAITS_BY_ID[n.trait];
     html += `<div class="muted small">${t ? t.label : ''} &middot; ${loveTier(n.closeness)} &middot; ${loveStage(n).label}</div>`;
-    html += statBar('Trust', n.trust) + statBar('Passion', n.passion);
+    html += `<div class="muted small">Trust ${Math.round(n.trust)} &middot; Passion ${Math.round(n.passion)}</div>`;
   }
   if ((n.grudge || 0) > 0) html += `<div class="warn small">Holding a grudge</div>`;
   return html;

@@ -11,6 +11,8 @@ function commit(result, title) {
 function startLife(s) {
   G = s;
   TAB = 'life';
+  POPUP = null;
+  LAST_STATS = null;
   LOG_EXPANDED = false;
   saveGame();
   render();
@@ -39,20 +41,33 @@ function uiStartCustom() {
   }));
 }
 
-function uiTab(id) { TAB = id; ACTION_GROUP = null; render(); window.scrollTo(0, 0); }
-function uiActionGroup(name) { ACTION_GROUP = name; render(); window.scrollTo(0, 0); }
+// Bring the sheet into view on a phone, where it sits below Age Up.
+function showSheet() {
+  const sheet = document.querySelector('.sheet');
+  if (sheet && window.innerWidth < 1000) sheet.scrollIntoView({ block: 'start' });
+}
+function uiTab(id) { TAB = id; POPUP = null; render(); showSheet(); }
+function uiHub(id) {
+  const hub = HUBS.find(h => h.id === id);
+  const open = navTabs().map(t => t.id);
+  const first = hub.tabs.find(t => open.includes(t));
+  if (id === 'work' && G.person.age >= 18 && open.includes('career')) uiTab('career');
+  else uiTab(hub.tabs.includes(TAB) && TAB !== 'crime' ? TAB : first);
+}
 function uiLogFilter(id) { LOG_FILTER = id; LOG_EXPANDED = false; render(); }
 function uiDismissBanner() { G.banner = null; render(); }
 function uiToggleLog() { LOG_EXPANDED = !LOG_EXPANDED; render(); }
 
 function uiAgeUp() {
   if (!G || !G.person.alive || G.pendingEvent) return;
+  LAST_STATS = Object.assign({}, G.person.stats);
+  POPUP = null;
   ageUp(G);
   LOG_EXPANDED = false;
-  ACTION_GROUP = null;
   saveGame();
-  if (TAB !== 'life') TAB = 'life';
   render();
+  const story = document.querySelector('.story');
+  if (story) story.scrollTop = 0;
   window.scrollTo(0, 0);
 }
 
@@ -141,7 +156,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== ' ' && e.key !== 'Enter') return;
   const tag = (e.target && e.target.tagName) || '';
   if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A'].includes(tag)) return;
-  if (!G || !G.person.alive || G.pendingEvent || TAB === 'crime') return;
+  if (!G || !G.person.alive || G.pendingEvent || POPUP || G.banner || TAB === 'crime') return;
   e.preventDefault();
   uiAgeUp();
 });

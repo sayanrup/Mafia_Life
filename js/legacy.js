@@ -174,16 +174,16 @@ function renderThisYear() {
   const groups = {};
   for (const a of availableActivities(G)) groups[a.group] = true;
   const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
-  if (open.length) tips.push(`Actions left: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
-  if (p.age >= 18 && !p.job && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Check the Work tab.');
+  if (open.length) tips.push(`Still open: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
+  if (p.age >= 18 && !p.job && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
   if (p.debt > 20000) tips.push(`Your debt is ${fmtMoney(p.debt)}. Paying it down saves interest.`);
   const lover = partnerOf(G);
   if (lover && lover.closeness < 40) tips.push(`Things with ${esc(lover.first)} are rocky. Try a date or a talk.`);
   if (p.law && p.law.heat > 60) tips.push('Your heat is high. Lie low before the police come for you.');
-  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have a free hobby slot (Lifestyle tab).');
-  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Lifestyle tab).');
+  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have a free hobby slot (Hobbies and health).');
+  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Hobbies and health).');
   if (p.goal && !p.goal.done) tips.push(`Life goal: ${LIFE_GOALS_BY_ID[p.goal.id].desc}`);
-  if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (More tab).');
+  if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (Settings).');
   if (!tips.length) return '';
   return `<div class="card this-year"><h2>This year</h2>${tips.map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
 }
