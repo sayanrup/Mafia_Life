@@ -194,7 +194,7 @@ function statusLines() {
   const lines = [['Education', edu], ['Work', work], ['Home', p.prison ? 'Prison cell' : home], ['Love', love]];
   if (p.crime.career && p.crime.state) lines.push(['Crime', `${p.crime.state.player.rank} &middot; ${p.crime.monthsLeft}/${MONTHS_PER_YEAR} months left`]);
   if (p.crime.record > 0) lines.push(['Record', `${p.crime.record} offense${p.crime.record > 1 ? 's' : ''}`]);
-  if (p.flags.iqKnown) lines.push(['IQ', `${p.iq} (Smarts can reach ${smartsCap(p.iq)})`]);
+  if (p.flags.iqKnown) lines.push(['IQ', `${p.iq} (${learningLabel(p.iq)}; above ${smartsComfort(p.iq)} Smarts fades slowly)`]);
   for (const fn of STATUS_LINES) {
     const line = fn(G);
     if (line) lines.push(line);
@@ -386,7 +386,7 @@ function renderCareer() {
 
   return `
     ${p.prison ? `<div class="card prison-card"><h2>Prison</h2><div>You're serving time for ${p.prison.reason}. ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left. Check Activities for what you can do inside.</div></div>` : ''}
-    <div class="card"><h2>Education</h2>${eduHtml}</div>
+    <div class="card"><h2>Education</h2>${eduHtml}${p.age >= 5 ? '<div class="row"><button onclick="uiTab(\'school\')">Open School</button></div>' : ''}</div>
     <div class="card"><h2>Job</h2>${jobHtml}</div>
     ${renderStreetsCard()}
     ${p.age >= 16 && !p.retired ? `<div class="card"><h2>Job Openings</h2><div class="muted small">New openings every year.</div>${board}</div>` : ''}

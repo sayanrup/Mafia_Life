@@ -19,6 +19,9 @@ function ageUp(s) {
     yearSchool(s);
     yearWork(s);
   }
+  // Smarts above your comfort level fade a little every year, so staying sharp takes practice.
+  const over = p.stats.smarts - smartsComfort(p.iq);
+  if (over > 0) p.stats.smarts -= Math.min(over, 2);
   yearCrime(s);
   yearMoney(s);
   yearBody(s);
@@ -230,7 +233,8 @@ function yearBody(s) {
   if (age >= 60) adjust(s, { health: -rand(1, 3) });
   if (age >= 30) adjust(s, { fitness: -rand(0, 2) });
   if (age >= 35) adjust(s, { looks: -rand(0, 1) });
-  if (age <= 18) adjust(s, { fitness: rand(0, 2), smarts: rand(0, 2) });
+  if (age <= 18) adjust(s, { fitness: rand(0, 2) });
+  if (age <= 18 && st.smarts < smartsComfort(p.iq) && chance(0.6)) adjust(s, { smarts: 1 });
 
   // Habits
   if (st.fitness >= 60) adjust(s, { health: 1 });
@@ -378,7 +382,7 @@ function stageMilestones(s) {
   }
   if (p.age === 8 && !p.flags.iqKnown) {
     p.flags.iqKnown = true;
-    log(s, `Your school tested your IQ: ${p.iq}.`, 'school');
+    log(s, `Your school tested your IQ: ${p.iq}. That sets how fast you learn, not how far you can go.`, 'school');
   }
 }
 
@@ -440,7 +444,6 @@ function continueAsHeir(s, childId) {
   for (const k of ['smarts', 'looks', 'creative']) {
     ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + (old.stats[k] || 30)) / 2 + rand(-8, 8)), 5, 95);
   }
-  ns.person.stats.smarts = Math.min(ns.person.stats.smarts, smartsCap(ns.person.iq));
   ns.person.money = share;
 
   // A criminal operation can be handed down to the next generation.

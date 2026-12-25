@@ -64,6 +64,11 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
         if (typeof sellHome === 'function' && G.person.homes && G.person.homes.length && r() < 0.03) sellHome(G, G.person.homes[0].id);
         if (typeof toggleRent === 'function' && G.person.homes && G.person.homes.length > 1 && r() < 0.1) toggleRent(G, G.person.homes[1].id);
         if (typeof setWill === 'function' && r() < 0.05) { const kids = heirsOf(G); if (kids.length) setWill(G, kids[0].id); }
+        if (typeof doSchoolAction === 'function') {
+          for (const a of availableSchoolActions(G)) if (r() < 0.4 && doSchoolAction(G, a.id).ok) out.actions++;
+          if (r() < 0.3) toggleClub(G, SCHOOL_CLUBS[Math.floor(r() * SCHOOL_CLUBS.length)].id);
+          if (r() < 0.3) setFocus(G, SCHOOL_SUBJECTS[Math.floor(r() * SCHOOL_SUBJECTS.length)].id);
+        }
         if (typeof window.PHASE_RANDOM_ACTIONS === 'function') window.PHASE_RANDOM_ACTIONS(G);
         let g2 = 0;
         while (G.pendingEvent && g2++ < 10) {

@@ -100,9 +100,10 @@ function doActivity(s, id) {
   markUsed(s, key);
   s.groupUsed = s.groupUsed || {};
   s.groupUsed[a.group] = groupUsedCount(s, a.group) + 1;
+  const before = effectSnapshot(s);
   const text = a.run(s);
   log(s, text, 'action');
-  return { ok: true, text };
+  return { ok: true, text: text + effectSummary(s, before) };
 }
 
 /* ---------------- People ---------------- */

@@ -1,6 +1,8 @@
 # Second Chance: Final Game Design and Build Plan
 
-As of 2026-12-25. This document is the single source of truth for what Second Chance becomes, how the code is restructured to get there, and the order the work is done in. The step-by-step build prompts for Claude Haiku live in `docs/haiku/`.
+> The roadmap and UI in this document are replaced by [`docs/v2/`](v2/00_START_HERE.md). The crime path and the description of the systems already built still apply.
+
+As of 2026-12-25. This document describes what Second Chance becomes, how the code is restructured to get there, and the order the work is done in. The step-by-step build prompts for Claude Haiku live in `docs/haiku/`.
 
 ---
 
@@ -109,18 +111,18 @@ Status key: **Have** = in the game today. **P1-P7** = built by the Haiku phase o
 | --- | --- | --- | --- | --- |
 | Health | 0-100 | V T S | Have | Death check uses it |
 | Happiness | 0-100 | V T S | Have | Drifts toward a mood target |
-| Smarts | 0-100 | V T S | Have; capped by IQ in P1 | |
+| Smarts | 0-100 | V T S | Have; IQ sets learning speed | |
 | Looks | 0-100 | V T S | Have | Dating, some jobs |
 | Fitness | 0-100 | V T S | Have | Physical jobs, fights |
 | Stress | 0-100 | V T S | Have | High stress hurts health, grades, performance |
 | Karma | 0-100 | V T S | Have; shown in top bar | Crime lowers it; volunteering raises it |
 | Street Smarts | 0-100 | S | Have | Built by mischief; boosts the crime career |
 | Creative | 0-100 | V T | P1 | Art, music, writing hobbies and jobs |
-| IQ | 70-145 | V T | P1 | Hidden until age 8, caps Smarts |
+| IQ | 70-145 | V T | P1 | Hidden until age 8, sets learning speed |
 | Reputation | 0-100 | V T | Later | Gates elite jobs and businesses |
 | Heat | 0-100 | V T | P3 | Lives in the Law system, not the stat bars |
 
-IQ caps Smarts with this table (V): IQ 130+ caps at 95, 120-129 at 88, 110-119 at 80, 90-109 at 72, 80-89 at 62, below 80 at 50.
+IQ never blocks Smarts. Above these levels learning is slow and Smarts fades a little each year (V): IQ 130+ caps at 95, 120-129 at 88, 110-119 at 80, 90-109 at 72, 80-89 at 62, below 80 at 50.
 
 ### 4.2 Actions (category menus)
 
