@@ -131,7 +131,7 @@ function takeHome(gross) {
 function livingCost(s) {
   const p = s.person;
   if (p.age < 18 || p.prison) return 0;
-  const income = (p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0) + sportPay(s);
+  const income = (p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0) + sportPay(s) + royalPay(s);
   const base = p.housing === 'parents' ? 3500 : 9500;
   const shared = partnerOf(s) && p.housing !== 'parents' ? 0.85 : 1;
   return Math.round(abroadCost(s) * levelCost(s) * (base + Math.max(0, income - 15000) * 0.71) * shared);

@@ -177,7 +177,7 @@ function renderThisYear() {
   for (const a of availableActivities(G)) groups[a.group] = true;
   const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
   if (open.length) tips.push(`Still open: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
-  if (p.age >= 18 && !p.job && !isPro(G) && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
+  if (p.age >= 18 && !p.job && !isPro(G) && !isRoyal(G) && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
   if (p.debt > 20000) tips.push(`Your debt is ${fmtMoney(p.debt)}. Paying it down saves interest.`);
   const lover = partnerOf(G);
   if (lover && lover.closeness < 40) tips.push(`Things with ${esc(lover.first)} are rocky. Try a date or a talk.`);

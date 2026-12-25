@@ -98,7 +98,7 @@ function yearMoney(s) {
 
   if (p.job) income += takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100));
   if (p.retired) income += p.pension;
-  income += stateSupport(s) + (p.servicePension || 0) + sportPay(s);
+  income += stateSupport(s) + (p.servicePension || 0) + sportPay(s) + royalPay(s);
 
   if (p.age >= 18) {
     if (p.housing === 'parents' && parents(s).length === 0) {
@@ -114,7 +114,7 @@ function yearMoney(s) {
 
   // Students and people with nothing live on very little.
   const living = livingCost(s);
-  costs += p.education.enrolled || (!p.job && !p.retired && !isPro(s)) ? Math.min(living, Math.max(2000, p.money * 0.5)) : living;
+  costs += p.education.enrolled || (!p.job && !p.retired && !isPro(s) && !royalPay(s)) ? Math.min(living, Math.max(2000, p.money * 0.5)) : living;
 
   p.money = Math.round(p.money + income - costs);
 
