@@ -90,6 +90,7 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
           if (typeof RAISING === 'object' && G.person.age >= 18) { for (const n of G.people.filter(x => x.alive && x.role === 'child')) { ensureKid(G, n); starts.push(n.age < 18 ? ['kid_year', n.id] : ['kid_grown', n.id]); } for (const n of parents(G)) if (n.age >= 72) starts.push(['old_parent', n.id]); if (r() < 0.15) starts.push(['kid_paths']); G.nextPopup = null; }
           if (typeof renderInvest === 'function' && G.person.age >= 18) starts.push(['asset', pick(Object.keys(ASSETS))], ['asset', pick(Object.keys(ASSETS))], ['accountant'], ['abroad']);
           if (typeof CHIEFS === 'object' && G.person.job) starts.push(['chief'], ['leave']); if (typeof AFTER_WORK === 'object' && G.person.retired) starts.push(['after_work']);
+          if (typeof renderMall === 'function' && G.person.age >= 5) { starts.push(['shop', pick(Object.keys(SHOPS))], ['pet_shop'], ['licences']); if (G.person.age >= 16) starts.push(['dealer', pick(Object.values(CARS)).kind]); for (const g of G.person.garage) starts.push(['car', g.uid]); for (const x of G.person.pets) starts.push(['pet', x.uid]); for (const b of G.person.bag.slice(0, 2)) starts.push(['thing', b.uid]); }
           for (const st of starts) {
             if (r() > 0.18 || !POPUPS[st[0]]) continue; // skips popups from later phases
             let v = st;

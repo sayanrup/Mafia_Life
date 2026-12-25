@@ -78,7 +78,7 @@ Seven builds, in this order. Each ends in a playable game, its own checks, and a
 | 3 | **Built.** Fortune: the House | 1, 4, 5 |
 | 4 | **Built.** Raising children and family life | 11 |
 | 5 | **Built.** Careers, third pass | 9, 10, 11 |
-| 6 | Investing, tax advice, things you own | none |
+| 6 | **Built.** Investing, tax advice, things you own | none |
 | 7 | Fame, travel, 150 more events, deeper crime path | 12 |
 
 ### Build 1: Property company and housing development

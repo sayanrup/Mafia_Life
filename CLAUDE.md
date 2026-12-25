@@ -42,7 +42,7 @@ Scripts load in this order from `index.html`, all as globals. This is the full l
 - `js/shell.js`: `px(emoji)` pixel icons, `iconFor(text)` (picks an icon by words, add to `ICON_WORDS`), pinned bar slots, autoplay, toasts, celebrations (any `milestone` log line), save slots, journal
 - `js/ui.js`: `render()`; a persistent home screen plus a sheet with its own scroll (`.sheet-scroll`); `HUBS` maps the bottom bar to screens (`registerTab` adds one); creation screen (`MAKE`); event popup; death screen. Theme variables in `css/theme.css`, fonts in `fonts/` (open licence). Light is the default theme
 - `js/popups.js` (`registerPopup`, `registerAct`, `runAct`), `js/avatar.js` (24 x 24 pixel portraits)
-- `js/college.js`, `js/events_young.js`, `js/talk.js`, `js/careers_data.js`, `js/economy.js`, `js/work.js`, `js/specialisms.js`, `js/property.js`, `js/business_data.js`, `js/business.js`, `js/corporate.js`, `js/hustles_data.js`, `js/hustles.js`, `js/estate.js` (property company and housing development, rent roll, own landlord), `js/milestones.js`, `js/dynasty.js` (`continueAsHeir`, `inheritance`, `heirCut` for systems that hand things down, will, trust, funeral), `js/fortune.js` (`s.house`, which belongs to the family and passes on; `deed`, `dread`, `scandal` change standing; `houseTier`, `fearTier`), `js/children.js` (`n.kid`, `ensureKid`, `RAISING`, `PERSON_EXTRA_HOOKS`, `PEOPLE_TOOL_HOOKS`, `YEAR_END_HOOKS`), `js/workplace.js` + `js/workplace_data.js` (`job.chief`, `W(field, ...)` situations, leave, service pensions), `js/invest.js` (`ASSETS`, `s.market`, `person.port`, `person.books`) (see README for what each holds; `index.html` has the load order)
+- `js/college.js`, `js/events_young.js`, `js/talk.js`, `js/careers_data.js`, `js/economy.js`, `js/work.js`, `js/specialisms.js`, `js/property.js`, `js/business_data.js`, `js/business.js`, `js/corporate.js`, `js/hustles_data.js`, `js/hustles.js`, `js/estate.js` (property company and housing development, rent roll, own landlord), `js/milestones.js`, `js/dynasty.js` (`continueAsHeir`, `inheritance`, `heirCut` for systems that hand things down, will, trust, funeral), `js/fortune.js` (`s.house`, which belongs to the family and passes on; `deed`, `dread`, `scandal` change standing; `houseTier`, `fearTier`), `js/children.js` (`n.kid`, `ensureKid`, `RAISING`, `PERSON_EXTRA_HOOKS`, `PEOPLE_TOOL_HOOKS`, `YEAR_END_HOOKS`), `js/workplace.js` + `js/workplace_data.js` (`job.chief`, `W(field, ...)` situations, leave, service pensions), `js/invest.js` (`ASSETS`, `s.market`, `person.port`, `person.books`), `js/things.js` (`SHOPS`, `CARS`, `PETS`, `styleOf`) (see README for what each holds; `index.html` has the load order)
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
@@ -77,6 +77,7 @@ Conventions:
 | #57 | The House (`js/fortune.js`), raising children and old parents (`js/children.js`) |
 | #58 | Workplace: bosses, first weeks, 80 situations, leave, service pensions, after work (`js/workplace.js`) |
 | #59 | Investing (`js/invest.js`) |
+| #60 | Shop, garage, licences and pets (`js/things.js`) |
 
 ## Autonomous mode (owner's instruction, 25 Dec 2026)
 
