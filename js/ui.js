@@ -24,7 +24,7 @@ const TABS = [
 const HUBS = [
   { id: 'life', label: 'Life', icon: '⚡', tabs: ['life', 'lifestyle'] },
   { id: 'people', label: 'People', icon: '👪', tabs: ['people'] },
-  { id: 'school', label: 'School', icon: '🎓', tabs: ['school'], show: s => s.person.age < 16 },
+  { id: 'school', label: 'School', icon: '🎓', tabs: ['school', 'hustles'], show: s => s.person.age < 16 },
   { id: 'work', label: 'Work', icon: '💼', tabs: ['school', 'career', 'hustles', 'business', 'corporate'], show: s => s.person.age >= 16 },
   { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'property'] },
   { id: 'law', label: 'Law', icon: '⚖️', tabs: ['law', 'crime'] },

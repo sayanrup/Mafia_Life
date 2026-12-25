@@ -80,7 +80,7 @@ button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .sheet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .sheet-head h2 { font: 700 18px var(--serif); margin: 0; flex: 1; }
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-.tiles.four { grid-template-columns: repeat(4, 1fr); }
+.tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tiles.four .tile { font-size: 13px; }
 .tile { min-height: 84px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--lift); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600; padding: 8px 4px; text-align: center; }
 .tile:active, .opt:active, .chip:active { transform: translateY(1px); box-shadow: var(--press); }
 .tile .ic { font-size: 26px; line-height: 1.1; } .tile small { font-weight: 400; color: var(--ink-2); font-size: 12px; }
