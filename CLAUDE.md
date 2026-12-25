@@ -47,6 +47,7 @@ Scripts load in this order from `index.html`, all as globals. This is the full l
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
+- **Merged is not live.** Keep `.nojekyll` (Jekyll fails on `{{` in the docs), and after each merge check that the newest entry of `gh api repos/sayanrup/Mafia_Life/deployments` has the merged commit and status `success`.
 - Run `python3 docs/build/tools/names.py` after adding a file: all of `js/` shares one global scope, and a second `registerAct` or `registerPopup` with the same id silently replaces the first.
 - Actions return `{ok, text}`, and the text shows as the dismissible `G.banner`.
 - Pending event text and labels are resolved to strings when the event is created, so the state stays JSON-serializable. Keep functions out of saved state.
@@ -87,6 +88,7 @@ Conventions:
 | #65 | Traits, birth story, difficulty, hints, sounds (`js/traits.js`); home fits short phones |
 | #66 | Sports careers: six sports, seasons, offers, coaching (`js/sport.js`) |
 | #67 | The crown: a royal house to be born into, marry into, inherit or lose (`js/royal.js`); `docs/build/tools/names.py` |
+| #68 | `.nojekyll`: every GitHub Pages build from #51 to #67 had failed, so the live site was stuck at #50 |
 
 ## Autonomous mode (owner's instruction, 25 Dec 2026)
 
