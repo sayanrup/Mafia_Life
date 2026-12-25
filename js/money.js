@@ -146,6 +146,7 @@ function renderMoneyTab() {
       <div class="kv"><span class="muted">Savings</span><span>${fmtMoney(p.bank.savings)}</span></div>
       <div class="kv"><span class="muted">Home equity</span><span>${fmtMoney(homeEquity(G))}</span></div>
       ${p.biz && p.biz.length ? `<div class="kv"><span class="muted">Businesses</span><span>${fmtMoney(bizWorth(G))}</span></div>` : ''}
+      ${corpWorth(G) ? `<div class="kv"><span class="muted">Shares and companies</span><span>${fmtMoney(corpWorth(G))}</span></div>` : ''}
       <div class="kv"><span class="muted">Debt</span><span class="${p.debt ? 'debt' : ''}">${fmtMoney(p.debt)}</span></div>
       <div class="kv"><span class="muted"><b>Total</b></span><span><b>${fmtMoney(netWorth(G))}</b></span></div>
     </div>
