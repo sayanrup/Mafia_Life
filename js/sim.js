@@ -88,83 +88,6 @@ function gradeLetter(g) {
   return 'F';
 }
 
-/* ---------------- Work ---------------- */
-
-function jobSalary(job) {
-  const career = CAREERS_BY_ID[job.careerId];
-  return Math.round(career.salary[job.level] * (job.raise || 1) * (job.partTime ? 0.4 : 1));
-}
-
-function jobTitle(job) {
-  const career = CAREERS_BY_ID[job.careerId];
-  return (job.partTime ? 'Part-time ' : '') + career.ladder[job.level];
-}
-
-function yearWork(s) {
-  const p = s.person;
-  const job = p.job;
-  if (!job) return;
-  const career = CAREERS_BY_ID[job.careerId];
-
-  job.years++;
-  job.levelYears++;
-  job.performance = clamp(Math.round(job.performance + rand(-7, 6) + (p.stats.smarts - 50) / 20 - (p.stats.stress > 75 ? 6 : 0)), 0, 100);
-  adjust(s, { stress: career.stress - 2 + (job.partTime ? -1 : 0) });
-
-  if (!job.partTime && job.performance >= 75 && job.levelYears >= 2 && job.level < career.ladder.length - 1 && chance(0.5)) {
-    job.level++;
-    job.levelYears = 0;
-    job.performance = clamp(job.performance - 20, 30, 100);
-    log(s, `You were promoted to ${career.ladder[job.level]}! New salary: ${fmtMoney(jobSalary(job))}.`, 'career');
-    adjust(s, { happiness: 8 });
-  } else if (job.performance < 15 && chance(0.6)) {
-    log(s, `You were fired from your job as ${jobTitle(job)}.`, 'career');
-    p.job = null;
-    adjust(s, { happiness: -12, stress: 8 });
-  }
-}
-
-function meetsJobRequirements(s, career) {
-  const p = s.person;
-  if (career.req === 'highschool' && p.education.level === 'none') return 'Needs a high school diploma';
-  if (career.req === 'college') {
-    if (p.education.level !== 'college') return 'Needs a college degree';
-    if (career.major && p.education.major !== career.major) {
-      const m = MAJORS.find(x => x.id === career.major);
-      return `Needs a degree in ${m ? m.label : career.major}`;
-    }
-  }
-  if (career.cleanRecord && p.crime.record > 0) return 'Needs a clean criminal record';
-  if (career.minSmarts && p.stats.smarts < career.minSmarts) return `Needs Smarts ${career.minSmarts}+`;
-  if (career.minFitness && p.stats.fitness < career.minFitness) return `Needs Fitness ${career.minFitness}+`;
-  if (career.minCreative && p.stats.creative < career.minCreative) return `Needs Creative ${career.minCreative}+`;
-  if (career.hobby && !(p.hobbies && p.hobbies.active.includes(career.hobby))) {
-    const h = typeof HOBBIES_BY_ID !== 'undefined' ? HOBBIES_BY_ID[career.hobby] : null;
-    return `Needs the ${h ? h.label : career.hobby} hobby`;
-  }
-  return null;
-}
-
-function refreshJobBoard(s) {
-  const p = s.person;
-  if (p.age < 16 || p.retired || p.prison) { s.jobBoard = []; return; }
-  const teen = p.age < 18;
-  const pool = CAREERS.filter(c => !teen || c.req === 'none');
-  const picks = [];
-  const shuffled = pool.slice().sort(() => Math.random() - 0.5);
-  // Always surface at least one job the player qualifies for, if any exist.
-  // Graduates always see the job their degree is for.
-  const qualified = shuffled.filter(c => !meetsJobRequirements(s, c));
-  const degreeJob = qualified.find(c => c.major && c.major === p.education.major);
-  if (degreeJob) picks.push(degreeJob);
-  if (qualified.length && !picks.includes(qualified[0])) picks.push(qualified[0]);
-  for (const c of shuffled) {
-    if (picks.length >= 6) break;
-    if (!picks.includes(c)) picks.push(c);
-  }
-  s.jobBoard = picks.map(c => ({ careerId: c.id, partTime: teen }));
-}
-
 /* ---------------- Money ---------------- */
 
 function yearMoney(s) {
@@ -172,7 +95,7 @@ function yearMoney(s) {
   let income = 0;
   let costs = 0;
 
-  if (p.job) income += jobSalary(p.job) * TAKE_HOME_RATE;
+  if (p.job) income += jobSalary(p.job) * TAKE_HOME_RATE * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100);
   if (p.retired) income += p.pension;
 
   if (p.age >= 18) {

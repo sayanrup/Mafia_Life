@@ -68,7 +68,7 @@ young('stolen_lunch', 6, 12, 'Someone took your lunch money', 'You saw who it wa
   ['Tell a teacher', { karma: 2, happiness: -2 }, 'You got the money back and a new nickname.'],
   ['Take something of theirs', 'crime', 30, { crime: 3, happiness: 4 }, 'Their pencil case turned up in the fish tank. No witnesses.', { crime: 1, stress: 5, karma: -3 }, 'You were caught with your hand in the wrong bag.'],
   ['Say nothing and go hungry', { happiness: -4, stress: 2 }, 'You ate an apple core and thought about justice.']], { cond: pupil });
-young('science_fair', 8, 13, 'The science fair', 'You have a poster board, two weeks and a volcano-shaped hole in your imagination.', [
+young('poster_board', 8, 13, 'The science fair', 'You have a poster board, two weeks and a volcano-shaped hole in your imagination.', [
   ['Build something real', 'smarts', 55, { smarts: 4, happiness: 6 }, 'Your water filter worked. The judge drank from it, which was brave.', { smarts: 2, happiness: -2 }, 'It leaked on a rival. Points were taken off.'],
   ['Make the volcano', { creative: 2, happiness: 2 }, 'There were six volcanoes. Yours was the loudest.'],
   ['Pay an older kid to do it', { crime: 2, karma: -3 }, 'You came second with a project you could not pronounce.']], { cond: pupil });
@@ -92,7 +92,7 @@ young('tree_dare', 7, 13, 'The tall tree', 'Somebody says you will not climb it.
   ['Go to the top', 'fitness', 55, { fitness: 3, happiness: 8 }, 'You could see the sea, or possibly a car park.', { health: -8, happiness: -2 }, 'You came down faster than you went up. Everyone signed the cast.'],
   ['Go halfway and wave', { fitness: 1, happiness: 3 }, 'From halfway, you explained, the view is more detailed.'],
   ['Say no', { stress: -1, smarts: 1 }, 'Someone else broke an arm. You brought grapes.']]);
-young('lost_tooth', 6, 8, 'A gap in the front', 'The tooth is out. There is a market for teeth, and you have heard the prices vary.', [
+young('gap_tooth', 6, 8, 'A gap in the front', 'The tooth is out. There is a market for teeth, and you have heard the prices vary.', [
   ['Leave it under the pillow', { money: 2, happiness: 4 }, 'Two dollars. The market is steady.'],
   ['Leave a note asking for more', { money: 5, crime: 1 }, 'Five dollars, and a note back in familiar handwriting.'],
   ['Keep it in a matchbox', { creative: 1 }, 'You found it again at thirty and frightened yourself.']], { once: true });

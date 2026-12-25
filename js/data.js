@@ -113,31 +113,6 @@ const MAJORS = [
 const COLLEGE_TUITION = 12000;
 const COLLEGE_YEARS = 4;
 
-// req: 'none' | 'highschool' | 'college'. major: required college major.
-// stress: yearly stress pressure from the job (2 = neutral).
-const CAREERS = [
-  { id: 'retail',    ladder: ['Retail Associate', 'Shift Lead', 'Store Manager'],          salary: [24000, 31000, 52000],   req: 'none', stress: 2 },
-  { id: 'barista',   ladder: ['Barista', 'Head Barista', 'Cafe Manager'],                   salary: [22000, 28000, 45000],   req: 'none', stress: 2 },
-  { id: 'warehouse', ladder: ['Warehouse Worker', 'Forklift Operator', 'Warehouse Supervisor'], salary: [30000, 38000, 55000], req: 'none', stress: 3, minFitness: 30 },
-  { id: 'cook',      ladder: ['Line Cook', 'Sous Chef', 'Head Chef'],                       salary: [28000, 42000, 70000],   req: 'none', stress: 4 },
-  { id: 'driver',    ladder: ['Delivery Driver', 'Route Lead', 'Fleet Manager'],            salary: [32000, 40000, 60000],   req: 'none', stress: 3 },
-  { id: 'artist',    ladder: ['Freelance Artist', 'Working Artist', 'Renowned Artist'],     salary: [18000, 45000, 120000],  req: 'none', stress: 2, minCreative: 35, hobby: 'painting' },
-  { id: 'musician',  ladder: ['Busker', 'Session Musician', 'Recording Artist'],             salary: [15000, 45000, 150000],  req: 'none', stress: 3, minCreative: 40, hobby: 'guitar' },
-  { id: 'writer',    ladder: ['Freelance Writer', 'Staff Writer', 'Bestselling Author'],     salary: [20000, 50000, 180000],  req: 'none', stress: 2, minCreative: 45, hobby: 'writing' },
-  { id: 'office',    ladder: ['Office Assistant', 'Office Coordinator', 'Office Manager'],  salary: [34000, 44000, 65000],   req: 'highschool', stress: 2 },
-  { id: 'police',    ladder: ['Police Officer', 'Detective', 'Police Captain'],             salary: [52000, 72000, 105000],  req: 'highschool', stress: 5, minFitness: 50, cleanRecord: true },
-  { id: 'electrician', ladder: ['Apprentice Electrician', 'Electrician', 'Master Electrician'], salary: [38000, 62000, 90000], req: 'highschool', stress: 3 },
-  { id: 'teacher',   ladder: ['Teacher', 'Senior Teacher', 'Principal'],                    salary: [46000, 60000, 98000],   req: 'college', major: 'education', stress: 4 },
-  { id: 'nurse',     ladder: ['Nurse', 'Charge Nurse', 'Nurse Practitioner'],               salary: [64000, 80000, 118000],  req: 'college', major: 'nursing', stress: 5 },
-  { id: 'accountant', ladder: ['Junior Accountant', 'Accountant', 'Finance Director'],      salary: [55000, 75000, 140000],  req: 'college', major: 'business', stress: 3 },
-  { id: 'programmer', ladder: ['Junior Developer', 'Software Engineer', 'Engineering Lead'], salary: [72000, 115000, 175000], req: 'college', major: 'cs', stress: 4 },
-  { id: 'engineer',  ladder: ['Junior Engineer', 'Engineer', 'Chief Engineer'],             salary: [68000, 98000, 150000],  req: 'college', major: 'engineering', stress: 4 },
-  { id: 'designer',  ladder: ['Junior Designer', 'Designer', 'Creative Director'],          salary: [45000, 68000, 125000],  req: 'college', major: 'arts', stress: 3, minCreative: 45 },
-  { id: 'lawyer',    ladder: ['Associate Lawyer', 'Senior Associate', 'Partner'],           salary: [85000, 140000, 260000], req: 'college', major: 'law', stress: 5, minSmarts: 60 },
-  { id: 'doctor',    ladder: ['Resident Doctor', 'Physician', 'Chief of Medicine'],         salary: [65000, 210000, 340000], req: 'college', major: 'medicine', stress: 5, minSmarts: 70 }
-];
-const CAREERS_BY_ID = Object.fromEntries(CAREERS.map(c => [c.id, c]));
-
 const RENT_PER_YEAR = 15000;
 const CHILD_COST_PER_YEAR = 6000;
 const TAKE_HOME_RATE = 0.75;

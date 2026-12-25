@@ -118,7 +118,6 @@ function uiSellHome(id) { if (confirm('Sell this home?')) commit(sellHome(G, id)
 function uiSetWill(id) { commit(setWill(G, id)); }
 function uiPickGoal(id) { commit({ text: pickGoal(G, id) }); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
-function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }
 
 function uiPayDebt() {

@@ -445,67 +445,6 @@ registerAct('person', (s, id, act) => {
   return res && res.text ? { ok: res.ok, text: res.text, stay: true } : null;
 });
 
-/* ---------------- Career tab ---------------- */
-
-function renderCareer() {
-  const p = G.person;
-  const e = p.education;
-  const used = k => usedThisYear(G, 'career_' + k);
-  const btn = (act, label, cls) => used(act) ? `<span class="muted small done">${label}: done</span>` : `<button class="${cls || ''}" onclick="uiCareer('${act}')">${label}</button>`;
-
-  let eduHtml = `<div class="kv"><span class="muted">Status</span><span>${statusLines()[0][1]}</span></div>`;
-  if (p.age >= 18 && !e.enrolled) {
-    if (e.level === 'none') eduHtml += `<div class="row">${btn('ged', 'Take the GED ($300)')}</div>`;
-    else if (e.level === 'highschool') eduHtml += `<div class="row"><button onclick="uiCareer('college')">Apply to college</button></div>`;
-  }
-  if (e.enrolled === 'college') eduHtml += `<div class="row">${btn('drop_out', 'Drop out')}</div>`;
-  if (p.debt > 0) eduHtml += `<div class="row"><span class="muted small">Debt: ${fmtMoney(p.debt)} (5%/yr interest)</span><button onclick="uiPayDebt()">Pay off what you can</button></div>`;
-
-  let jobHtml;
-  if (p.job) {
-    const job = p.job;
-    jobHtml = `
-      <div class="kv"><span class="muted">Title</span><span>${jobTitle(job)}</span></div>
-      <div class="kv"><span class="muted">Salary</span><span>${fmtMoney(jobSalary(job))}/yr</span></div>
-      <div class="kv"><span class="muted">Years</span><span>${job.years}</span></div>
-      ${statBar('Performance', job.performance)}
-      <div class="row wrap">
-        ${btn('work_hard', 'Work harder')}
-        ${btn('raise', 'Ask for a raise')}
-        ${btn('quit', 'Quit')}
-        ${p.age >= 60 ? btn('retire', 'Retire') : ''}
-      </div>
-      <div class="muted small">Strong performance for 2+ years can earn a promotion.</div>
-    `;
-  } else if (p.retired) {
-    jobHtml = `<div>You're retired. Pension: ${fmtMoney(p.pension)}/yr.</div>`;
-  } else if (p.age < 16) {
-    jobHtml = '<div class="muted">You can start working at 16.</div>';
-  } else {
-    jobHtml = '<div class="muted">You are not working.</div>';
-  }
-
-  const board = G.jobBoard.length ? G.jobBoard.map((post, i) => {
-    const c = CAREERS_BY_ID[post.careerId];
-    const blocker = meetsJobRequirements(G, c);
-    const applied = usedThisYear(G, 'apply_' + c.id);
-    const salary = Math.round(c.salary[0] * (post.partTime ? 0.4 : 1));
-    return `<div class="item">
-      <div class="item-info"><div class="item-title">${post.partTime ? 'Part-time ' : ''}${c.ladder[0]}</div>
-        <div class="muted small">${fmtMoney(salary)}/yr${blocker ? ` &middot; <span class="warn">${blocker}</span>` : ''}</div></div>
-      ${applied ? '<span class="muted small done">Applied</span>' : `<button onclick="uiApply(${i})">Apply</button>`}
-    </div>`;
-  }).join('') : '<div class="muted">No openings for you right now.</div>';
-
-  return `
-    ${p.prison ? `<div class="card prison-card"><h2>Prison</h2><div>You're serving time for ${p.prison.reason}. ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left. Check Activities for what you can do inside.</div></div>` : ''}
-    <div class="card"><h2>Education</h2>${eduHtml}${p.age >= 5 ? '<div class="row"><button onclick="uiTab(\'school\')">Open School</button></div>' : ''}</div>
-    <div class="card"><h2>Job</h2>${jobHtml}</div>
-    ${renderStreetsCard()}
-    ${p.age >= 16 && !p.retired ? `<div class="card"><h2>Job Openings</h2><div class="muted small">New openings every year.</div>${board}</div>` : ''}
-  `;
-}
-
 /* ---------------- Settings ---------------- */
 
 function renderSettings() {
