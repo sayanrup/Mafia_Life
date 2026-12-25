@@ -199,11 +199,14 @@ function effectSummary(s, before) {
 function adjustCloseness(npc, amount) {
   if (npc) npc.closeness = clamp(npc.closeness + amount, 0, 100);
 }
+// Other files add what you own: NET_WORTH_HOOKS.push(s => amount)
+const NET_WORTH_HOOKS = [];
 function netWorth(s) {
   const p = s.person;
   const savings = p.bank ? p.bank.savings : 0;
   const homes = (p.homes || []).reduce((t, h) => t + h.value - h.mortgage, 0);
-  return p.money + savings + homes - p.debt;
+  const other = NET_WORTH_HOOKS.reduce((t, fn) => t + fn(s), 0);
+  return p.money + savings + homes + other - p.debt;
 }
 function fullName(n) {
   return `${n.first} ${n.last}`;
