@@ -83,6 +83,7 @@ function uiGoStraight() {
 }
 
 function uiActivity(id) { commit(doActivity(G, id)); }
+function uiLawLieLow() { commit(lieLow(G)); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }

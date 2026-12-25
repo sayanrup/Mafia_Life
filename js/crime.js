@@ -33,7 +33,8 @@ function gotCaught(s, o) {
     parents(s).forEach(n => adjustCloseness(n, -(o.serious ? 10 : 5)));
     if (p.education.enrolled) p.education.grades = clamp(p.education.grades - (o.serious ? 8 : 3), 0, 100);
     if (o.serious) {
-      p.crime.record++;
+      recordOffense(s, `${o.label.toLowerCase()} (juvenile)`, 1);
+      addLawHeat(s, 5);
       if (p.crime.record >= 3) {
         adjust(s, { happiness: -12 });
         return `${o.lose} With ${p.crime.record} offenses on your record, a judge sent you to juvenile detention for six months.`;
@@ -42,17 +43,11 @@ function gotCaught(s, o) {
     }
     return `${o.lose} Your parents grounded you.`;
   }
-  // Adults
+  // Adults go to court (law.js).
   if (o.serious) {
-    p.crime.record++;
-    if (p.crime.record >= 2 && chance(0.6)) {
-      const years = rand(1, 2);
-      sendToPrison(s, years, o.label.toLowerCase());
-      return `${o.lose} With prior offenses, the judge sentenced you to ${years} year${years > 1 ? 's' : ''} in prison.`;
-    }
-    const fine = Math.min(Math.max(0, p.money), 750);
-    p.money -= fine;
-    return `${o.lose} You were arrested and fined ${fmtMoney(fine)}. It's on your record now.`;
+    addLawHeat(s, 15);
+    openCase(s, o.label.toLowerCase(), p.crime.record >= 2 ? 2 : 1);
+    return `${o.lose} You were arrested. Your case goes to court.`;
   }
   return `${o.lose} You got away with a warning.`;
 }
@@ -126,7 +121,7 @@ const PRISON_ACTIVITIES = [
   { id: 'yard_fight', label: 'Fight in the yard', desc: 'Respect inside comes at a price.',
     run: s => { if (statCheck(s.person.stats.fitness, 55)) { adjust(s, { crime: 4, karma: -3 }); return 'You won a fight in the yard. Nobody messes with you now.'; } adjust(s, { health: -12, crime: 1 }); return 'You lost a fight in the yard and spent a week in the infirmary.'; } },
   { id: 'escape', label: 'Attempt an escape', desc: 'If it fails, you get more time.',
-    run: s => { const p = s.person; if (statCheck(p.stats.crime + p.stats.smarts / 3, 85)) { p.prison = null; p.crime.record++; adjust(s, { happiness: 15, crime: 8 }); return 'You slipped out during a laundry run. You are free, and wanted.'; } p.prison.yearsLeft += 2; p.prison.total += 2; adjust(s, { health: -5, happiness: -8 }); return 'The guards caught you at the fence. Two years were added to your sentence.'; } }
+    run: s => { const p = s.person; if (statCheck(p.stats.crime + p.stats.smarts / 3, 85)) { p.prison = null; recordOffense(s, 'escaping from prison', 2); addLawHeat(s, 40); adjust(s, { happiness: 15, crime: 8 }); return 'You slipped out during a laundry run. You are free, and wanted.'; } p.prison.yearsLeft += 2; p.prison.total += 2; adjust(s, { health: -5, happiness: -8 }); return 'The guards caught you at the fence. Two years were added to your sentence.'; } }
 ];
 for (const a of PRISON_ACTIVITIES) ACTIVITIES.push(Object.assign({ group: 'Prison Life', minAge: 0, prisonOnly: true }, a));
 
@@ -270,8 +265,8 @@ function crimeArrest(s, state) {
   state.player.heat.pd = 0;
   state.player.heat.feds = 0;
   state.player.cash.dirty = 0;
-  p.crime.record++;
-  sendToPrison(s, years, feds ? 'federal racketeering charges' : 'organized crime');
+  // The case goes to court (law.js): a lawyer or a plea deal can cut the years.
+  openCase(s, feds ? 'federal racketeering' : 'organized crime', 3, { years });
   return years;
 }
 
@@ -289,7 +284,7 @@ function handleCrimeOutcome(s, state) {
       return; // the mafia game shows its own victory screen
     case 'arrest': {
       const years = crimeArrest(s, state);
-      exitCrimeView({ title: 'Busted', text: `You were arrested and sentenced to ${years} years in prison. Your dirty cash was seized.` });
+      exitCrimeView({ title: 'Busted', text: `You were arrested. Your dirty cash was seized, and you face up to ${years} years in prison. Your case goes to court.` });
       return;
     }
     case 'death':

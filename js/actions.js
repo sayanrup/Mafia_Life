@@ -237,7 +237,8 @@ function applyForJob(s, boardIdx) {
   const blocker = meetsJobRequirements(s, career);
   if (blocker) return { ok: false, text: `Application rejected: ${blocker}.` };
   // Background checks: a criminal record makes employers nervous.
-  if (!statCheck((p.stats.smarts + p.stats.looks) / 2 + 15 - p.crime.record * 8, 50)) {
+  const heatPenalty = p.law && p.law.heat > 40 ? 10 : 0;
+  if (!statCheck((p.stats.smarts + p.stats.looks) / 2 + 15 - p.crime.record * 8 - heatPenalty, 50)) {
     const text = `You interviewed for ${career.ladder[0]} but didn't get the job.`;
     log(s, text, 'career');
     return { ok: true, text };
