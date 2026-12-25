@@ -31,8 +31,9 @@ const STAT_DEFS = [
 ];
 const STAT_IDS = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'stress', 'karma', 'crime', 'creative'];
 
-// IQ is fixed at birth and caps how high Smarts can go.
-function smartsCap(iq) {
+// IQ is fixed at birth. It never blocks Smarts; it sets how fast you learn.
+// Past smartsComfort(iq) learning still works, but slowly.
+function smartsComfort(iq) {
   if (!iq) return 100;
   if (iq >= 130) return 95;
   if (iq >= 120) return 88;
@@ -40,6 +41,17 @@ function smartsCap(iq) {
   if (iq >= 90) return 72;
   if (iq >= 80) return 62;
   return 50;
+}
+
+function learningSpeed(iq) {
+  return clamp(1 + ((iq || 100) - 100) / 75, 0.6, 1.6);
+}
+
+function learningLabel(iq) {
+  if (iq >= 125) return 'learns very fast';
+  if (iq >= 110) return 'learns fast';
+  if (iq >= 90) return 'learns at a steady pace';
+  return 'has to work harder to learn';
 }
 
 // Bell-curve IQ between 70 and 145 (mean 100).

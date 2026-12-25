@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Chance v2 mockup</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<!-- Static target for the v2 screens. Not game code. Open with ?view=life, school, everything, study, choice, person -->
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<script>
+const view = new URLSearchParams(location.search).get('view') || 'life';
+if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+const stat = (k, v, c, max) => `<button class="stat"><span class="k">${k}</span><span class="v">${v}</span><span class="meter" style="display:block"><i style="width:${max || v}%;--c:var(--s-${c})"></i></span></button>`;
+const tile = (ic, t, s) => `<button class="tile"><span class="ic" aria-hidden="true">${ic}</span>${t}${s ? `<small>${s}</small>` : ''}</button>`;
+const opt = (t, d, fx, off) => `<button class="opt" ${off ? 'disabled' : ''}><b>${t}</b><small>${d}</small>${fx ? `<span class="fx">${fx.map(f => `<span class="${f[1] || ''}">${f[0]}</span>`).join('')}</span>` : ''}</button>`;
+const popup = (t, p, body) => `<div class="scrim"><div class="popup" role="dialog" aria-modal="true"><h2>${t}</h2><p>${p}</p><div class="opts">${body}</div><button class="close">Close</button></div></div>`;
+
+const face = `<svg viewBox="0 0 58 58" width="100%" height="100%" aria-hidden="true"><rect width="58" height="58" fill="#d9e6ef"/><path d="M8 58c2-13 11-17 21-17s19 4 21 17z" fill="#4a3f8f"/><path d="M12 27c0-13 7-19 17-19s17 6 17 19v14H12z" fill="#3a2519"/><rect x="24" y="35" width="10" height="10" rx="4" fill="#b87c56"/><ellipse cx="29" cy="28" rx="12" ry="14" fill="#c98d64"/><path d="M16 25c4-1 9-4 11-9 3 5 9 8 15 9-1-9-6-14-13-14s-12 5-13 14z" fill="#3a2519"/><circle cx="24.5" cy="29" r="1.5"/><circle cx="33.5" cy="29" r="1.5"/><path d="M25 35c2 2 6 2 8 0" stroke="#7a3f2c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+
+const identity = `<section class="panel"><div class="who"><div class="avatar">${face}</div><div><h1>Tara Reed</h1><div class="sub">Teen, 2038</div><div class="sub">$240 in cash</div></div><div class="age-badge">14<small>years old</small></div></div>
+<div class="stats">${stat('Health', 88, 'health')}${stat('Happy', 71, 'happiness')}${stat('Smarts', 64, 'smarts')}${stat('Looks', 58, 'looks')}${stat('Fitness', 47, 'fitness')}${stat('Stress', 22, 'stress')}${stat('Karma', 55, 'karma')}${stat('Creative', 39, 'creative')}</div>
+<div class="pills"><span class="pill">High school, year 1</span><span class="pill good">Grade B</span><span class="pill warn">Asthma</span></div></section>`;
+const story = `<div class="chips">${['All', 'Important', 'Money', 'People', 'Health', 'Work'].map((x, i) => `<button class="chip ${i ? '' : 'on'}">${x}</button>`).join('')}</div>
+<section class="panel story"><h3>Age 14</h3><p class="big">You started high school at the Arts Academy.</p><p>Report card: B average. Best in Art, weakest in Math.</p><p class="bad">You sprained your wrist falling off a wall you were told not to climb.</p><h3>Age 13</h3><p>You and Priya built a raft. It floated for eleven seconds.</p></section>`;
+
+const sheets = {
+  life: `<div class="chips">${['Life', 'Legacy'].map((x, i) => `<button class="chip ${i ? '' : 'on'}">${x}</button>`).join('')}</div><div style="height:10px"></div><div class="tiles">${tile('📚', 'Study', '2 of 3 left')}${tile('💪', 'Body and mind', '4 left')}${tile('🧑‍🤝‍🧑', 'Socialise', '14 energy')}${tile('🎨', 'Hobbies', '1 of 2 active')}${tile('🧹', 'Chores', '3 left')}${tile('😈', 'Mischief', '2 left')}${tile('🐾', 'Pets', 'None yet')}${tile('📱', 'Social media', '0 followers')}</div>`,
+  school: `<div class="chips">${['School', 'Work', 'Hustles', 'Business'].map((x, i) => `<button class="chip ${i ? '' : 'on'}">${x}</button>`).join('')}</div>
+    <div class="kv"><span>Stage</span><b>High school, year 1 of 4</b></div><div class="kv"><span>School</span><b>Arts Academy</b></div><div class="kv"><span>Latest grade</span><span class="grade" style="color:var(--good)">B</span></div><div class="kv"><span>Popularity</span><b>62</b></div>
+    <p class="eyebrow" style="margin-top:12px">This year at school, 2 of 3 left</p><div class="opts">${opt('Ask a teacher for help', 'Best when your grades are low.', [['Grades +4'], ['Teachers +8']])}${opt('Study with classmates', 'You will get some work done.', [['Grades +3'], ['Popularity +3']])}</div>`,
+  everything: ''
+};
+const group = (t, items) => `<p class="eyebrow" style="margin-top:14px">${t}</p><div class="tiles four">${items.map(i => tile(i[0], i[1])).join('')}</div>`;
+sheets.everything = group('Life and family', [['⚡', 'Life'], ['🏆', 'Legacy'], ['👪', 'Family'], ['🧑‍🤝‍🧑', 'People'], ['🐾', 'Pets']]) + group('Work and school', [['🎓', 'School'], ['💼', 'Career'], ['🚀', 'Hustles'], ['🏢', 'Business']]) + group('Money', [['📊', 'Finance'], ['🏦', 'Bank'], ['📈', 'Invest'], ['🏠', 'Property']]) + group('Lifestyle and world', [['🚗', 'Vehicles'], ['🛍️', 'Mall'], ['👕', 'Style'], ['✈️', 'Travel']]) + group('Streets and law', [['⚖️', 'Law'], ['🕶️', 'Crime'], ['👑', 'Empire']]);
+
+const titles = { life: 'Life', school: 'School', everything: 'Everything' };
+const s = sheets[view] ? view : 'life';
+const on = { life: 0, school: 2, everything: 5 }[s];
+const nav = `<nav class="nav" aria-label="Main">${[['⚡', 'Life'], ['👪', 'People'], ['💼', 'Work'], ['💰', 'Money'], ['⚖️', 'Law'], ['☰', 'More']].map((n, i) => `<button class="${i === on ? 'on' : ''}"><span class="ic" aria-hidden="true">${n[0]}</span>${n[1]}</button>`).join('')}</nav>`;
+document.getElementById('app').innerHTML = `${nav}<main class="col-main">${identity}${story}<button class="age-up">Age Up to 15</button></main><section class="panel sheet"><div class="sheet-head"><h2>${titles[s]}</h2></div>${sheets[s]}</section>`;
+
+const layers = {
+  study: popup('Study', 'Smarts 64. 2 sessions left this year. The next one adds 3 stress.', opt('Hit the library', 'Deep reading. The biggest Smarts gain.', [['Smarts +3'], ['Stress +3', 'down']]) + opt('Creative workshop', 'Art, writing and design.', [['Creative +4'], ['Stress +3', 'down']]) + opt('Online course', 'Needs $300. You have $240.', [['Smarts +2'], ['Creative +2'], ['$300', 'cost']], true) + opt('Language class', 'Needs $600. You have $240.', [['Smarts +3'], ['$600', 'cost']], true)),
+  choice: popup('Someone took your lunch money', 'You saw who it was. So did half the cafeteria, and now they are all watching you.', opt('Ask for it back', 'Loudly, so everyone hears.') + opt('Tell a teacher', 'Sensible. Not popular.') + opt('Take something of theirs', 'Street Smarts help here.') + opt('Go hungry', 'Say nothing.')),
+  person: popup('Emily Reed', 'Your mother, 41, teacher. Bond 83.', `<div class="meter"><i style="width:83%;--c:var(--good)"></i></div>` + opt('Talk', 'See what is on their mind. 1 energy.') + opt('Spend time', 'Pick something to do together. 2 energy.') + opt('Give a gift', 'From $20.') + opt('Ask for something', 'Money, advice or permission.'))
+};
+if (layers[view]) document.getElementById('layer').innerHTML = layers[view];
+</script>
+</body>
+</html>

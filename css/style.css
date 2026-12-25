@@ -195,3 +195,11 @@ input, select {
 /* ---------- This year panel ---------- */
 .this-year { border-color: var(--accent); }
 .this-year .tip { padding: 5px 0 5px 10px; border-left: 2px solid var(--accent); margin: 4px 0; font-size: 0.9rem; }
+
+/* ---------- School ---------- */
+.school-grade { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+.school-grade > div { flex: 1; display: grid; gap: 6px; }
+.grade-letter { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; }
+.grade-A, .grade-B { color: var(--good); }
+.grade-C { color: var(--mid); }
+.grade-D, .grade-F { color: var(--bad); }

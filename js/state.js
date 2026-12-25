@@ -75,7 +75,7 @@ function freshPlayer(opts) {
     stats: {
       health: rand(80, 100),
       happiness: clamp(rand(60, 85) + bg.happiness, 0, 100),
-      smarts: Math.min(rand(20, 85), smartsCap(iq)),
+      smarts: Math.min(rand(20, 70), smartsComfort(iq) - 10),
       looks: rand(20, 85),
       fitness: rand(40, 70),
       stress: rand(5, 20),
@@ -176,11 +176,25 @@ function adjust(s, changes) {
     if (k === 'money') p.money += v;
     else if (k === 'debt') p.debt = Math.max(0, p.debt + v);
     else if (k === 'smarts' && v > 0) {
-      // Gains stop at the IQ cap; a value already above it (old saves) is kept.
-      p.stats.smarts = Math.max(p.stats.smarts, Math.min(p.stats.smarts + v, smartsCap(p.iq)));
+      // IQ scales the gain, but learning always moves you forward.
+      const gain = p.stats.smarts >= smartsComfort(p.iq) ? 1 : Math.max(1, Math.round(v * learningSpeed(p.iq)));
+      p.stats.smarts = clamp(p.stats.smarts + gain, 0, 100);
     }
     else if (STAT_IDS.includes(k)) p.stats[k] = clamp(p.stats[k] + v, 0, 100);
   }
+}
+// Take a snapshot before an action, then describe what changed after it.
+function effectSnapshot(s) {
+  return Object.assign({ grades: s.person.education.grades }, s.person.stats);
+}
+function effectSummary(s, before) {
+  const now = effectSnapshot(s);
+  const labels = { grades: 'Grades' };
+  for (const d of STAT_DEFS) labels[d.id] = d.label;
+  const parts = Object.keys(labels)
+    .filter(k => Math.round(now[k]) !== Math.round(before[k]))
+    .map(k => { const v = Math.round(now[k]) - Math.round(before[k]); return `${labels[k]} ${v > 0 ? '+' : ''}${v}`; });
+  return parts.length ? ` (${parts.join(', ')})` : '';
 }
 function adjustCloseness(npc, amount) {
   if (npc) npc.closeness = clamp(npc.closeness + amount, 0, 100);

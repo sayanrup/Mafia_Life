@@ -11,9 +11,10 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 ## How it plays
 
 - **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 45 life events, from your first word to grandkids and crew recruiters, plus graduation, college-major and "getting into the life" milestones.
-- **Actions**: laid out as category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more). Each tile has several options, and each category has a yearly limit. Study allows 3 a year, for example. Creative and a hidden IQ (which caps Smarts) are new stats. Space or Enter ages you up on desktop.
+- **Actions**: laid out as category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more). Each tile has several options, and each category has a yearly limit. Study allows 3 a year, for example. Creative and IQ (which sets how fast you learn) are stats too. Every action shows exactly what it changed. Space or Enter ages you up on desktop.
 - **People**: parents, siblings, friends, partners, spouses, children and exes, each with a relationship meter. Chat, spend time, give gifts, ask for money, argue, propose, try for a baby, divorce.
-- **Work**: elementary school, then high school, then college (8 majors) or a GED. There are 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension. Some careers need a hobby first, like Freelance Artist needing Painting.
+- **School**: choose a school at 5, 11 and 14 (public, arts, science or private). The School tab has your grades and report cards, eight subjects with one to focus on, eight clubs, and actions with teachers and classmates. After that comes college (8 majors) or a GED.
+- **Work**: 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension. Some careers need a hobby first, like Freelance Artist needing Painting.
 - **Lifestyle**: hobbies (up to two at a time, they level up each year), health conditions that check-ups can catch, treatment, and health insurance.
 - **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and mafia arrests go to court too.
 - **Money**: a bank account, credit score, loans, and homes you can buy with a mortgage, rent out, or inherit.
@@ -45,6 +46,7 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `js/actions.js` | Action categories and options, relationship actions, career actions |
 | `js/actions_more.js` | The extra action options (study, exercise, wellbeing, socialising, self-care, chores, volunteering) |
 | `js/law.js` | Heat, court cases, lawyers, plea deals, probation, petty crime and the Law tab |
+| `js/school.js` | School choice, subjects, clubs, school actions, report cards and the School tab |
 | `js/lifestyle.js` | Hobbies, health conditions, insurance and the Lifestyle tab |
 | `js/love.js` | Partner traits, dates, trust and passion, grudges, favors, affairs |
 | `js/money.js` | Bank, credit score, loans, homes and mortgages, and the Money tab |
@@ -61,6 +63,7 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 | File | What it is |
 |---|---|
+| [`docs/v2/00_START_HERE.md`](docs/v2/00_START_HERE.md) | **The current plan.** Phase order, how to run each build session, and links to the UI target, architecture, feature matrix and 17 phase specs |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | The final game: consolidated feature catalog (from Verdant Life Sim and a play-tester's notes), screens and yearly loop, the merged crime path, architecture, balance targets, build phases |
 | [`docs/haiku/00_README.md`](docs/haiku/00_README.md) | How to run the 7 build prompts with Claude Haiku (one phase per session), rules and troubleshooting |
 | `docs/haiku/01_foundation.md` ... `07_legacy.md` | The step-by-step build prompts: create-file steps and exact find-and-replace steps with line numbers |
@@ -80,4 +83,4 @@ The full design (consolidated from Verdant Life Sim and a play-tester's notes) i
 
 Status: all 7 phases applied in order, each committed, and the full check (`docs/haiku/checks/all.js`) passes with 0 console errors.
 
-Later: hustles, businesses, stocks, vehicles, travel, fame (see `docs/DESIGN.md` section 9).
+**Next: v2.** A new look and home screen, real conversations, a fuller school and college path, hundreds of events, and then careers, love, fame, money, property, hustles, business, travel and a deeper crime path. The 17 phases are specified in [`docs/v2/`](docs/v2/00_START_HERE.md); none are built yet.

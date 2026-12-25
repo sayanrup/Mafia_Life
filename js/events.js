@@ -20,7 +20,7 @@ const EVENTS = [
     text: "You've got your diploma. Everyone keeps asking what you're doing next.",
     choices: [
       { label: `Go to college (${fmtMoney(COLLEGE_TUITION)}/yr tuition)`, effect: s => { s.eventQueue.unshift('pick_major'); return 'You decided to apply to college.'; } },
-      { label: 'Start working', effect: s => 'You decided to skip college and get a job. Check the Career tab for openings.' },
+      { label: 'Start working', effect: s => 'You decided to skip college and get a job. Check the Work tab for openings.' },
       { label: 'Take a gap year', effect: s => { adjust(s, { happiness: 8, stress: -10 }); return 'You took a year to figure things out. It felt good to breathe.'; } }
     ]
   },
@@ -512,7 +512,7 @@ function enrollCollege(s, majorId) {
   const major = MAJORS.find(m => m.id === majorId);
   if (p.education.level === 'none') return "You need a high school diploma or GED before applying to college.";
   if (major.minSmarts && p.stats.smarts < major.minSmarts) {
-    return `${major.label} programs turned you down. You need more Smarts (${major.minSmarts}+). You can apply again from the Career tab.`;
+    return `${major.label} programs turned you down. You need more Smarts (${major.minSmarts}+). You can apply again from the School tab.`;
   }
   if (p.job && !p.job.partTime) {
     p.job = null;

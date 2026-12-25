@@ -22,11 +22,11 @@ The repo started as **Underworld**, a mafia management game. It lives in `legacy
 
 ## Code layout (root game)
 
-Scripts load in this order from `index.html`, all as globals. All 7 Haiku phases are applied, so this is the full list:
+Scripts load in this order from `index.html`, all as globals. This is the full list:
 
 - `js/util.js`: `clamp`, `rand`, `chance`, `pick`, `weightedPick`, `fmtMoney`, `esc` (escape player-typed text before it goes into innerHTML), `statCheck`
 - `js/data.js`: `STAGES`, `STAT_DEFS`, `CITIES`, `BACKGROUNDS`, names, `MAJORS`, `CAREERS` (3-level ladders), money constants
-- `js/state.js`: global `G`, `newLife`, `makePerson`/`addPerson`, `log`, `adjust` (stat/money deltas), `adjustCloseness`, `parents`, `partnerOf`, save/load/`migrate` (key `secondchance_save_v1`; an old `lifelines_save_v1` save is adopted on load)
+- `js/state.js`: global `G`, `newLife`, `makePerson`/`addPerson`, `log`, `adjust` (stat/money deltas; IQ scales Smarts gains and never blocks them), `effectSnapshot`/`effectSummary` (the "(Smarts +3)" shown after actions), `adjustCloseness`, `parents`, `partnerOf`, save/load/`migrate` (key `secondchance_save_v1`; an old `lifelines_save_v1` save is adopted on load)
 - `js/sim.js`: `ageUp(s)` runs school, work, money, body, people, `checkDeath`, milestones, `rollYearEvent`, `refreshJobBoard`. Also job helpers, `roleLabel`, `divorce`, `continueAsHeir`
 - `js/events.js`: the `EVENTS` array (`{id, minAge, maxAge, once, cooldown, weight, cond, setup, title, text, choices[{label, effect(s, ctx) -> result text}]}`, where `milestone: true` means queued by the sim only), plus the engine (`setPendingEvent`, `rollYearEvent`, `resolvePendingEvent`) and `enrollCollege`
 - `js/crime.js` (after actions.js): `MISCHIEF` activities (group "Mischief"; success builds `stats.crime` "Street Smarts", getting caught builds `crime.record`), prison (`sendToPrison`, `yearPrison`, `PRISON_ACTIVITIES` with `prisonOnly`, and activities flagged `prison` stay allowed inside), `yearCrime` (resets `monthsLeft`; a pending arrest becomes prison), `CRIME_ORIGINS`/`crime_entry` event, `startCrimeCareer`, `goStraight`, `CRIME_BRIDGE` (exposed on `window`), crime events pushed into `EVENTS`/`EVENTS_BY_ID`
@@ -34,11 +34,12 @@ Scripts load in this order from `index.html`, all as globals. All 7 Haiku phases
 - `js/actions.js`: action categories and their options, `personActions`/`doPersonAction`, `applyForJob`, `careerAction`. Each option can be used once per year via `s.used`
 - `js/actions_more.js` (Phase 2): the extra 37 options in the existing categories
 - `js/law.js` (Phase 3): state `person.law` = `{heat, offenses, probation, lawyer, case}`, court tiers, lawyers, pleas, probation, petty crime, the Law tab. Mafia arrests become a tier 3 court case
+- `js/school.js`: state `p.school`, the School tab, school choice at 5, 11 and 14 (`choose_school`), subjects, clubs, `SCHOOL_ACTIONS` (3 a year), report cards. Overall grades stay in `p.education.grades`
 - `js/lifestyle.js` (Phase 4): hobbies (`startHobby`, levels, hobby-locked careers via `meetsJobRequirements`), health conditions (`CONDITIONS_BY_ID`, `fullCheckup`, `treatCondition`, `treatmentCost`), insurance (`setInsurance`), Lifestyle tab
 - `js/love.js` (Phase 5): partner traits, date types, trust and passion, love decay by stage, grudges, favors, affairs, family time
 - `js/money.js` (Phase 6): bank, credit score (missed payments set `p.flags.shortfall`), loans, homes and mortgages (`buy`, `sell`, rent out, inherited home), Money tab
 - `js/legacy.js` (Phase 7): life goals (set at 16), will, legacy score, legacy actions, This Year panel, death-screen score breakdown
-- `js/ui.js`: `render()`; tabs are Life, Actions, People, Work, Lifestyle, Law, Money, More (ids unchanged; labels changed in Phase 1); event modal; death screen
+- `js/ui.js`: `render()`; tabs are Life, School (5+), Actions, People, Work, Lifestyle, Law, Money, More (ids unchanged; labels changed in Phase 1); event modal; death screen
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
@@ -62,6 +63,7 @@ Conventions:
 | #46 | The life sim core loop (stages, stats, Age Up, events, activities, people, school, jobs, death, heir); the mafia game moved to `legacy/` |
 | #47 | Renamed to Second Chance; the mafia game merged in as the crime career (iframe + `embed.js`); childhood mischief, criminal record, prison |
 | #48 | `docs/DESIGN.md` and the 7 Haiku build prompts in `docs/haiku/` (docs only, no code changes) |
+| #49 | The 7 phases built: registries, 37 more actions, law, hobbies and health, love, money, legacy |
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
@@ -80,11 +82,21 @@ Conventions:
   5. Partner traits, trust, passion, dates, grudges, affairs (`js/love.js`)
   6. Bank, credit, loans, homes, mortgages, Money tab (`js/money.js`)
   7. Life goals, will, legacy score, This Year panel (`js/legacy.js`)
-- **Status: all 7 phases are applied on the branch** (one commit each, Phase 1 to Phase 7), and `docs/haiku/checks/all.js` passes with 0 console errors. Each phase was applied with an exact-match script that asserts every FIND matches once, the same rule as the Edit tool.
+- **Status: all 7 phases are on `main`** (PR #49). They are finished; the current plan is `docs/v2/` (below).
 - **How the prompts were made.** Each phase was implemented and tested in a scratch clone (snapshots p0 = 3d7d725, then p1-p7). A generator turned each snapshot diff into steps: whole files for new files, and FIND/REPLACE blocks widened until unique, with the line number where FIND starts at that moment. A verifier re-applied the markdown to a clean copy and checked for byte-identical output. Finally, a dress rehearsal applied all 7 prompts in sequence to a fresh copy of the repo and ran each phase's verify commands.
 - **The generator scripts and snapshots were scratch-only and are not in the repo.** If the code on `main` changes before a phase is run, its FIND blocks may stop matching. Regenerate the prompts from new snapshots then; don't hand-edit them. The method is in `docs/haiku/00_README.md` section 8.
 - **Checks.** `docs/haiku/smoke.js` takes a base URL, a fixture and an optional check file. It walks the real UI, opens every tab, runs 40 random lives and loads an old save; the phase checks are in `docs/haiku/checks/`. Its later-phase calls are guarded with `typeof`, so the same script works at every phase.
-- **Next time:** the next systems (hustles, businesses, stocks, vehicles, travel, fame) are in `docs/DESIGN.md` section 9 and have no prompts yet. Write them as registered systems in new files, and keep the code layout above current.
+
+## Current plan: docs/v2/ (match Verdant's depth and layout)
+
+The owner played the 7-phase build and said it was nowhere near Verdant. `docs/v2/` is the answer and replaces `docs/DESIGN.md` section 9 as the roadmap. **Start at `docs/v2/00_START_HERE.md`.** It has the phase order, which model builds what, the message to paste, and the definition of done.
+
+- `02_ARCHITECTURE.md` is the contract for screens, popups, look, writing and balance. `mockup.html` and `theme.css` are the target look.
+- `phases/01_shell.md` to `17_expansions.md` are specs, not copy-paste scripts. **None are built yet.**
+- Copy Verdant's systems and flow, never its text, art, code or names.
+- The v2 bottom bar has icons with labels. The owner asked for Verdant's layout, which replaces the older text-only preference once phase 1 ships.
+- **Test behaviour, not only errors.** v1 passed every check while Smarts was stuck at an IQ cap for many characters.
+- To open Verdant in Playwright, its login library (`cdn.jsdelivr.net`, blocked here) must be answered from a local copy of the `@supabase/supabase-js` npm package using `page.route`.
 
 ## Owner preferences (learned)
 
