@@ -10,18 +10,21 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 
 ## How it plays
 
-- **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 45 life events, from your first word to grandkids and crew recruiters, plus graduation, college-major and "getting into the life" milestones.
-- **Actions**: laid out as category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more). Each tile has several options, and each category has a yearly limit. Study allows 3 a year, for example. Creative and IQ (which sets how fast you learn) are stats too. Every action shows exactly what it changed. Space or Enter ages you up on desktop.
-- **People**: parents, siblings, friends, partners, spouses, children and exes, each with a relationship meter. Chat, spend time, give gifts, ask for money, argue, propose, try for a baby, divorce.
-- **School**: choose a school at 5, 11 and 14 (public, arts, science or private). The School tab has your grades and report cards, eight subjects with one to focus on, eight clubs, and actions with teachers and classmates. After that comes college (8 majors) or a GED.
-- **Work**: 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension. Some careers need a hobby first, like Freelance Artist needing Painting.
-- **Lifestyle**: hobbies (up to two at a time, they level up each year), health conditions that check-ups can catch, treatment, and health insurance.
+- **Home screen**: your portrait, stats, life story and the Age Up button stay on screen. The bottom bar (icons and labels) opens Life, People, Work, Money and More below it, and every choice opens in a popup that shows its cost, effects and why it is locked. Light and dark themes, larger text, and a three-column desktop layout. Space or Enter ages you up.
+- **Age Up**: each press is one year. Bills, tax, living costs, health, school, work and relationships update, then life may throw you a situation with 2–4 choices, including 31 childhood and teen events.
+- **Actions**: category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more), each with a yearly limit. IQ sets how fast you learn. Every action shows what it changed.
+- **People**: parents, siblings, friends, partners, spouses, children and exes. Conversations depend on their mood and nature. You can also spend time, give gifts, argue, propose, try for a baby or divorce.
+- **School and college**: choose schools, clubs and a focus subject; pick finals subjects at 14 and sit finals. College is a choice of place, funding, field and degree (6 places, 28 degrees, scholarships), with law and medical school, doctorates and certificates later.
+- **Careers**: 81 careers in 16 fields with six levels each, an economy that turns, interviews, internships, promotions, colleagues, pensions, layoffs, and ten specialisms with their own meters and moves.
+- **Business and companies**: 23 kinds of business you run yourself, and a corporate world where you can buy, run or break up companies, or float your own.
+- **Hustles**: 13 side callings (author, musician, actor, game maker, creator, comics, restaurant, start-up, politics, gems, farm, practice, guru), up to four in a life.
+- **Property**: a yearly market, surveys and faults, mortgages, renovations, tenants and letting agents, land and developments.
+- **Lifestyle**: hobbies, health conditions that check-ups can catch, treatment, and health insurance.
 - **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and mafia arrests go to court too.
-- **Money**: a bank account, credit score, loans, and homes you can buy with a mortgage, rent out, or inherit.
+- **Money**: a bank account, credit score and loans, with income tax and living costs.
 - **Relationships**: partners have traits, and dates have types. Trust and passion both matter. Grudges, favors, affairs and family time all play a part.
-- **Money**: take-home pay, rent, the cost of raising kids, student debt with interest, and inheritance from your parents.
 - **Mischief**: from age 5 you can prank, skip school, shoplift, sell snacks at school, tag walls, pickpocket, joyride or run errands for a local crew. Success builds **Street Smarts**. Getting caught gets you grounded, then a juvenile record, and as an adult, fines or prison. A record blocks police jobs and makes other employers nervous.
-- **Crime career**: at 16+ you can "get into the life", from the Career tab or when a crew recruits you. Pick how you break in (Street Hustler, Ex-Military, Smuggler, or Corporate Dropout). That opens the **Crime** tab, which runs the full Underworld mafia game: street crimes, heists, crews and lieutenants, drug operations, smuggling, rival gangs, police and feds, laundering, the Commission and the Criminal World.
+- **Crime career**: at 16+ you can "get into the life", from Work or when a crew recruits you. Pick how you break in (Street Hustler, Ex-Military, Smuggler, or Corporate Dropout). That opens the **Crime** tab, which runs the full Underworld mafia game: street crimes, heists, crews and lieutenants, drug operations, smuggling, rival gangs, police and feds, laundering, the Commission and the Criminal World.
   - Each mafia turn is one month, so you get 12 per Age Up.
   - Clean cash and health are shared with your life. Dirty cash stays in the operation.
   - Street Smarts and your record give you a head start (street rep, crew, police heat).
@@ -39,21 +42,29 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 |---|---|
 | `js/util.js` | Random helpers, formatting, stat checks |
 | `js/registry.js` | Registries: yearly systems (`registerSystem`), extra tabs (`registerTab`), status lines and action categories (`defineActionGroup`) |
-| `js/data.js` | Life stages, stats, cities, backgrounds, names, majors, careers, conditions |
+| `js/data.js` | Life stages, stats, cities, backgrounds, names, degrees, tax and living costs |
 | `js/state.js` | New life, people, logging, save/load and migrations |
 | `js/sim.js` | The yearly simulation (`ageUp`), death, continuing as an heir |
 | `js/events.js` | Life events (content plus the engine that picks and resolves them) |
 | `js/actions.js` | Action categories and options, relationship actions, career actions |
 | `js/actions_more.js` | The extra action options (study, exercise, wellbeing, socialising, self-care, chores, volunteering) |
 | `js/law.js` | Heat, court cases, lawyers, plea deals, probation, petty crime and the Law tab |
-| `js/school.js` | School choice, subjects, clubs, school actions, report cards and the School tab |
-| `js/lifestyle.js` | Hobbies, health conditions, insurance and the Lifestyle tab |
+| `js/school.js` | School choice, subjects, clubs, school actions, report cards |
+| `js/college.js` | Finals subjects, the college chain, postgraduate study, certificates |
+| `js/events_young.js` | Childhood and teen events |
+| `js/talk.js` | Conversations |
+| `js/careers_data.js`, `js/work.js`, `js/specialisms.js`, `js/economy.js` | Careers, the job board and working life, specialisms, the economy |
+| `js/property.js` | Property market, homes, letting, renovation |
+| `js/business_data.js`, `js/business.js` | The 23 businesses |
+| `js/corporate.js` | Buying and running companies |
+| `js/hustles_data.js`, `js/hustles.js` | The 13 hustles |
+| `js/lifestyle.js` | Hobbies, health conditions, insurance |
 | `js/love.js` | Partner traits, dates, trust and passion, grudges, favors, affairs |
-| `js/money.js` | Bank, credit score, loans, homes and mortgages, and the Money tab |
+| `js/money.js` | Bank, credit score, loans |
 | `js/legacy.js` | Life goals, will, legacy score, legacy actions and the This Year panel |
 | `js/crime.js` | Mischief, criminal record, prison, crime events, and the bridge to the embedded mafia game |
 | `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
-| `js/ui.js` | Rendering |
+| `js/popups.js`, `js/avatar.js`, `js/ui.js` | The popup engine, portraits, and rendering. Theme in `css/theme.css` |
 | `js/main.js` | UI handlers and boot |
 | `docs/` | Design, and the build prompts that produced this code (see below) |
 
@@ -63,7 +74,7 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 | File | What it is |
 |---|---|
-| [`docs/build/00_START_HERE.md`](docs/build/00_START_HERE.md) | **Build this next.** Eight copy-exact prompts with tested code: new home screen, birth to 18, college, careers, property, business, corporate world, hustles. Includes the play tests and tools |
+| [`docs/build/00_START_HERE.md`](docs/build/00_START_HERE.md) | The eight build prompts that made the current game (all applied), with their play tests and tools |
 | [`docs/v2/00_START_HERE.md`](docs/v2/00_START_HERE.md) | The wider plan: Verdant teardown, feature matrix, and specs for what comes after |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | The final game: consolidated feature catalog (from Verdant Life Sim and a play-tester's notes), screens and yearly loop, the merged crime path, architecture, balance targets, build phases |
 | [`docs/haiku/00_README.md`](docs/haiku/00_README.md) | How to run the 7 build prompts with Claude Haiku (one phase per session), rules and troubleshooting |
@@ -84,4 +95,4 @@ The full design (consolidated from Verdant Life Sim and a play-tester's notes) i
 
 Status: all 7 phases applied in order, each committed, and the full check (`docs/haiku/checks/all.js`) passes with 0 console errors.
 
-**Next: v2.** A new look and home screen, real conversations, a fuller school and college path, hundreds of events, and then careers, love, fame, money, property, hustles, business, travel and a deeper crime path. The first eight build prompts are ready in [`docs/build/`](docs/build/00_START_HERE.md) and have not been run on this game yet. The rest is specified in [`docs/v2/`](docs/v2/00_START_HERE.md).
+**v2 build:** the eight prompts in [`docs/build/`](docs/build/00_START_HERE.md) are applied and pass their checks. Still to come, specified in [`docs/v2/`](docs/v2/00_START_HERE.md): raising children, fame, investing, vehicles, pets, travel, sports and a deeper crime path.
