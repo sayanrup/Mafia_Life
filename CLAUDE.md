@@ -39,8 +39,9 @@ Scripts load in this order from `index.html`, all as globals. This is the full l
 - `js/love.js` (Phase 5): partner traits, date types, trust and passion, love decay by stage, grudges, favors, affairs, family time
 - `js/money.js`: bank, credit score (missed payments set `p.flags.shortfall`), loans, the yearly budget
 - `js/legacy.js` (Phase 7): life goals (set at 16), will, legacy score, legacy actions, This Year panel, death-screen score breakdown
-- `js/ui.js`: `render()`; a persistent home screen plus a sheet; `HUBS` maps the icon bottom bar to screens (`registerTab` adds one); event popup; death screen. Theme variables in `css/theme.css`
-- `js/popups.js` (`registerPopup`, `registerAct`, `runAct`), `js/avatar.js`
+- `js/shell.js`: `px(emoji)` pixel icons, `iconFor(text)` (picks an icon by words, add to `ICON_WORDS`), pinned bar slots, autoplay, toasts, celebrations (any `milestone` log line), save slots, journal
+- `js/ui.js`: `render()`; a persistent home screen plus a sheet with its own scroll (`.sheet-scroll`); `HUBS` maps the bottom bar to screens (`registerTab` adds one); creation screen (`MAKE`); event popup; death screen. Theme variables in `css/theme.css`, fonts in `fonts/` (open licence). Light is the default theme
+- `js/popups.js` (`registerPopup`, `registerAct`, `runAct`), `js/avatar.js` (24 x 24 pixel portraits)
 - `js/college.js`, `js/events_young.js`, `js/talk.js`, `js/careers_data.js`, `js/economy.js`, `js/work.js`, `js/specialisms.js`, `js/property.js`, `js/business_data.js`, `js/business.js`, `js/corporate.js`, `js/hustles_data.js`, `js/hustles.js` (see README for what each holds; `index.html` has the load order)
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
@@ -70,6 +71,7 @@ Conventions:
 | #51 | `docs/build/` prompts, generator and play tests; Verdant findings for ages 18 to 50 |
 | #52 | The 8 build phases applied |
 | #53 | Career audit fixes, one press a year, stocking up, choosing tenants, `docs/next/PLAN.md` |
+| #54 | The interface rebuilt to match Verdant's layout and look |
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
@@ -102,7 +104,7 @@ All 8 prompts are applied (one commit each) and each passes `verify.py`. They br
 
 ## Next: docs/next/PLAN.md
 
-Seven builds (housing development, legacy, Fortune, children, careers third pass, investing and things, fame/travel/events/crime) and 12 numbered decisions. **Wait for the owner's answers before building the parts that depend on them.** It replaces the phase order in `docs/v2/`.
+Seven builds (housing development, legacy, Fortune, children, careers third pass, investing and things, fame/travel/events/crime) and 12 numbered decisions. **The owner approved every recommended option**, so all builds can go ahead, starting with housing development. It replaces the phase order in `docs/v2/`.
 
 - **Rule from the owner: every option is one press a year.** Only stocking up is repeated, as five different lines (`BIZ_GOODS`).
 - Careers: `CAREER_PATHS` links jobs, `startLevel` decides where you start, `promotionGate` guards the last two steps, `pace` is years per level, `course` is a trade course, `fast` is a graduate's start.
@@ -122,6 +124,8 @@ The owner played the 7-phase build and said it was nowhere near Verdant. `docs/v
 
 ## Owner preferences (learned)
 
+- **The interface should look and work exactly like Verdant's**: cream raised keys, sage green, serif italics, pixel icons, two-row bar with pinnable slots, sheet with full screen / size / Back / close. Compare new screens side by side with it. Our own icons, portraits, words and code.
+- Pictures go through `pictureClass` (shared style rules). Do not put `<img>` data addresses in screens: thousands of redraws stall the browser.
 - Wants depth comparable to Verdant Life Sim, with the mafia game as the deep crime path.
 - Values planning quality highly. For big work they ask for a detailed plan first, then execution. They use cheaper models (Haiku) to execute prompts written by a stronger model, and expect zero-error, fully verified instructions.
 - Plain status updates; "merge to main" (or "merge"/"live it") means squash-merge the open PR.

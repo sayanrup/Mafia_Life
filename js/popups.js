@@ -90,20 +90,20 @@ function fxTags(fx) {
 function optionButton(o) {
   const locked = !!o.locked;
   return `<button class="opt" ${locked ? 'disabled' : ''} ${actAttr(o.act, ...(o.args || []))}>
-    <b>${o.icon ? `<span aria-hidden="true">${o.icon}</span> ` : ''}${o.label}</b>
+    <b>${px(o.icon || iconFor(`${o.label} ${o.desc || ''}`))} ${o.label}</b>
     ${locked ? `<small class="lock">${o.locked}</small>` : o.desc ? `<small>${o.desc}</small>` : ''}${fxTags(o.fx)}</button>`;
 }
 
-function popupShell(title, inner, close, rootId) {
-  return `<div class="scrim" id="${rootId}"><div class="popup" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(title || 'Popup')}">
-    ${title ? `<h2>${title}</h2>` : ''}${inner}${close ? `<button class="close" data-act="popup_close" data-args="[]">${close}</button>` : ''}</div></div>`;
+function popupShell(title, inner, close, rootId, text, icon) {
+  return `<div class="scrim" id="${rootId}"><div class="popup" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(String(title || 'Popup').replace(/<[^>]+>/g, ''))}">
+    ${title ? `<div class="pop-head"><h2>${icon === '' ? '' : `${px(icon || iconFor(title))} `}${title}</h2>${text ? `<p>${text}</p>` : ''}</div>` : text ? `<p>${text}</p>` : ''}${close ? '<button class="round" data-act="popup_close" data-args="[]" aria-label="Close">✕</button>' : ''}${inner}${close ? `<button class="close" data-act="popup_close" data-args="[]">${close === 'Continue' ? 'Continue &rarr;' : `&larr; ${close}`}</button>` : ''}</div></div>`;
 }
 
 function renderPopup() {
   if (!POPUP) return '';
   if (POPUP.result) {
     const r = POPUP.result;
-    return popupShell(r.title ? esc(r.title) : '', `<p class="result-text">${esc(r.text)}</p>${fxTags(r.fx)}`, 'Continue', 'popup-root');
+    return popupShell(r.title ? esc(r.title) : '', `<p class="result-text">${esc(r.text)}</p>${fxTags(r.fx)}`, 'Continue', 'popup-root', '', iconFor(`${r.title} ${r.text}`, r.ok ? '✨' : '🌧️'));
   }
   const def = POPUPS[POPUP.id];
   if (!def) { POPUP = null; return ''; }
@@ -111,7 +111,7 @@ function renderPopup() {
   if (!v) { POPUP = null; return ''; }
   const meter = v.meter ? `<div class="meter"><i style="width:${clamp(v.meter, 0, 100)}%"></i></div>` : '';
   const options = v.options && v.options.length ? `<div class="opts">${v.options.map(optionButton).join('')}</div>` : '';
-  return popupShell(v.title, `${v.text ? `<p>${v.text}</p>` : ''}${meter}${v.html || ''}${options}`, v.close === null ? '' : v.close || 'Close', 'popup-root');
+  return popupShell(v.title, `${meter}${v.html || ''}${options}`, v.close === null ? '' : v.close || 'Close', 'popup-root', v.text, v.icon);
 }
 
 registerAct('popup_close', () => {
@@ -145,7 +145,7 @@ document.addEventListener('keydown', e => {
   if (!POPUP) return;
   if (e.key === 'Escape' && document.querySelector('#popup-root .close')) { runAct('popup_close', []); return; }
   if (e.key !== 'Tab') return;
-  const items = [...document.querySelectorAll('#popup-root button:not([disabled])')];
+  const items = [...document.querySelectorAll('#popup-root button:not([disabled]), #popup-root textarea')];
   if (!items.length) return;
   const i = items.indexOf(document.activeElement);
   if (i < 0) { e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus(); }

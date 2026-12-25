@@ -20,7 +20,14 @@ function startLife(s) {
 }
 
 function uiStartRandom() { startLife(newLife({})); }
-function uiShowCustom() { START_MODE = 'custom'; render(); }
+function uiShowCustom() { START_MODE = 'custom'; MAKE = makeDefaults(); render(); window.scrollTo(0, 0); }
+function uiMake(key, v) {
+  if (['skin', 'hair', 'style'].includes(key)) MAKE.look[key] = Number(v);
+  else MAKE[key] = v;
+  render();
+}
+function uiMakeName() { MAKE.first = firstNameFor(MAKE.gender); MAKE.last = pick(LAST_NAMES); render(); }
+function uiMakeRandom() { MAKE = makeDefaults(); uiMakeName(); }
 function uiBackToMenu() { START_MODE = 'menu'; render(); }
 function uiContinue() {
   const s = loadGame();
@@ -30,28 +37,50 @@ function uiContinue() {
   render();
 }
 function uiStartCustom() {
-  const val = id => document.getElementById(id).value;
+  const k = MAKE || makeDefaults();
   START_MODE = 'menu';
-  startLife(newLife({
-    first: val('cl-first'),
-    last: val('cl-last'),
-    gender: val('cl-gender') || undefined,
-    city: val('cl-city') || undefined,
-    background: val('cl-bg') || undefined
-  }));
+  const s = newLife({ first: k.first, last: k.last, gender: k.gender || undefined, city: k.city || undefined, background: k.bg || undefined });
+  s.person.look = Object.assign({}, k.look);
+  startLife(s);
 }
 
 // Bring the sheet into view on a phone, where it sits below Age Up.
 function showSheet() {
   const sheet = document.querySelector('.sheet');
-  if (sheet && window.innerWidth < 1000) sheet.scrollIntoView({ block: 'start' });
+  if (sheet && window.innerWidth < 1000) sheet.scrollIntoView({ block: 'end' });
 }
-function uiTab(id) { TAB = id; POPUP = null; render(); showSheet(); }
+let TAB_TRAIL = [];
+function uiTab(id) {
+  if (id !== TAB) TAB_TRAIL = TAB_TRAIL.concat(TAB).slice(-12);
+  TAB = id;
+  POPUP = null;
+  stopAuto();
+  render();
+  showSheet();
+}
+function uiBack() {
+  const open = navTabs().map(t => t.id);
+  let to = TAB_TRAIL.pop();
+  while (to && !open.includes(to)) to = TAB_TRAIL.pop();
+  TAB = to || 'life';
+  render();
+  showSheet();
+}
+function uiCloseSheet() {
+  if (SETTINGS.sheet) uiSetting('sheet', '');
+  TAB = 'life';
+  render();
+  window.scrollTo(0, 0);
+}
+function uiSheet(size) { uiSetting('sheet', SETTINGS.sheet === size ? '' : size); showSheet(); }
+function uiStatSize() { uiSetting('stats', { full: 'compact', compact: 'bars', bars: 'full' }[SETTINGS.stats || 'full']); }
+function uiTextSize(d) { const sizes = ['small', 'normal', 'large']; uiSetting('text', sizes[clamp(sizes.indexOf(SETTINGS.text) + d, 0, 2)]); }
 function uiHub(id) {
   const hub = HUBS.find(h => h.id === id);
   const open = navTabs().map(t => t.id);
   const first = hub.tabs.find(t => open.includes(t));
-  if (id === 'work' && G.person.age >= 18 && open.includes('career')) uiTab('career');
+  if (id === 'work' && !hub.tabs.includes(TAB)) uiTab(G.person.age < 18 && open.includes('school') ? 'school' : 'career');
+  else if (id === 'more') uiTab('more');
   else uiTab(hub.tabs.includes(TAB) && TAB !== 'crime' ? TAB : first);
 }
 function uiLogFilter(id) { LOG_FILTER = id; LOG_EXPANDED = false; render(); }
@@ -67,8 +96,9 @@ function uiAgeUp() {
   saveGame();
   render();
   const story = document.querySelector('.story');
-  if (story) story.scrollTop = 0;
+  if (story) story.scrollTop = story.scrollHeight;
   window.scrollTo(0, 0);
+  if (!G.pendingEvent && !AUTO) toast('Saved');
 }
 
 function uiChoose(idx) {

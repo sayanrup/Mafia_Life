@@ -20,7 +20,7 @@ module.exports = async (page, fail) => {
     out.loanOk = takeLoan(G, 20000).ok; // one per year -> false after first? first failed so ok now
     out.netIncludesHome = netWorth(G) > G.person.money + G.person.bank.savings - G.person.debt;
     out.sell = sellHome(G, h.id).ok && G.person.housing !== 'owned';
-    TAB = 'money'; render();
+    TAB = 'bank'; render();
     out.tab = document.querySelector('.content').textContent.includes('Credit score');
     // heir inherits home
     G = newLife({}); G.person.age = 60; G.person.money = 500000; refreshHomeMarket(G);
