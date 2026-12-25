@@ -177,7 +177,7 @@ function renderMoneyTab() {
   const flowRows = flows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span class="${v < 0 ? 'debt' : ''}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div>`).join('')
     || '<div class="muted small">No money coming in or going out yet.</div>';
   const total = netWorth(G);
-  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)], ['📊', 'Investments', portWorth(G)], ['🏝️', 'Abroad', p.books ? p.books.abroad : 0]];
+  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)], ['📊', 'Investments', portWorth(G)], ['🚗', 'Vehicles and valuables', garageWorth(G)], ['🏝️', 'Abroad', p.books ? p.books.abroad : 0]];
   const owned = total + p.debt;
   return `
     <div class="card">

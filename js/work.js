@@ -87,6 +87,7 @@ function hireChance(s, c, partTime, score) {
   v -= p.crime.record * 8 + (p.law && p.law.heat > 40 ? 10 : 0);
   if (startLevel(s, c).level) v += 8;
   if ((c.course || []).includes(e.major)) v += 12;
+  v += Math.min(6, styleOf(s) / 5);
   if (partTime) v += 25;
   return Math.round(clamp(v, 5, 96));
 }
