@@ -1,5 +1,7 @@
 # Phase 1: the shell
 
+> Covered by build phase 1 in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Sonnet. **Needs:** nothing. **New files:** `css/theme.css`, `js/screens.js`, `js/popups.js`, `js/avatar.js`, `js/home.js`. **Rewrites:** `js/ui.js`, most of `js/main.js`.
 
 Everything the player sees changes. No game rules change.

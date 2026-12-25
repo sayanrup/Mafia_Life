@@ -1,34 +1,34 @@
 # Feature matrix
 
-Every Verdant system we know of, what Second Chance has now, and where it gets built. **Now** describes `main` plus the school fix that ships with this document.
+Every Verdant system we know of, what Second Chance has now, and where it gets built. **Now** describes `main`. **Phase** numbers are from `docs/v2/phases`. Rows marked **Prompt ready** have tested code in [`docs/build/`](../build/00_START_HERE.md).
 
 | Area | Verdant | Second Chance now | Phase |
 | --- | --- | --- | --- |
-| **Shell** | Persistent home, hubs, sheet, pinned bar | Flat tabs | 1 |
-| | Everything menu | None | 1 |
-| | Stat breakdown | None | 1 |
-| | Portraits | None | 1 |
-| | Light and dark, text size | Dark only | 1 |
-| | Desktop layout | Phone column | 1 |
+| **Shell** | Persistent home, hubs, sheet, pinned bar | Flat tabs | Prompt ready (build 1) |
+| | Everything menu | None | Prompt ready (build 1) |
+| | Stat breakdown | None | Prompt ready (build 1) |
+| | Portraits | None | Prompt ready (build 1) |
+| | Light and dark, text size | Dark only | Prompt ready (build 1) |
+| | Desktop layout | Phone column | Prompt ready (build 1) |
 | | Pin and reorder the bar | None | Not planned; six fixed hubs |
 | | Eight languages | English | Not planned |
 | **People** | Social energy and reputation | None | 2 |
-| | Conversations with moods and memory | One-line chat, grudges and favours | 2 |
+| | Conversations with moods and memory | One-line chat, grudges and favours | Prompt ready (build 2) |
 | | Family tree, nieces and nephews | List | 2 |
-| | Mentors and rivals | None | 2, 6 |
+| | Mentors and rivals | None | Prompt ready at work (build 3) |
 | **School** | School choice at each stage | **Built** | Done |
 | | Clubs, subjects, school actions, report cards | **Built** | Done |
-| | Electives, finals, match days | None | 3 |
-| | College choice, funding, 39 degrees | One college, 8 majors | 3 (24 degrees) |
-| | Postgraduate, certificates | None | 3 |
-| **Events** | Hundreds, plus small moments | About 55 choice events | 4 |
+| | Electives, finals, match days | None | Prompt ready (build 2) |
+| | College choice, funding, 39 degrees | One college, 8 majors | Prompt ready (build 2, 28 degrees) |
+| | Postgraduate, certificates | None | Prompt ready (build 2) |
+| **Events** | Hundreds, plus small moments | About 55 choice events | 31 more ready (build 2), rest in 4 |
 | | Multi-year stories | None | 4 |
 | **Birth** | Country, era, look, difficulty | Name, city, family | 5 |
 | | 65+ countries | None | 5 (16 to start) |
 | | Born with conditions | Built | Done |
-| **Work** | 126+ careers, 7 levels | 17 careers, 3 levels | 6 (60 careers, 5 levels) |
-| | Economy, interviews, internships, colleagues | None | 6 |
-| | Career deep-dive panels | None | After 6, for the most played |
+| **Work** | 126+ careers, 7 levels | 17 careers, 3 levels | Prompt ready (build 3, 81 careers, 6 levels) |
+| | Economy, interviews, internships, colleagues | None | Prompt ready (build 3) |
+| | Career deep-dive panels | None | Prompt ready (build 3, 10 specialisms) |
 | **Love** | Prospects, dating app, date types | Date types, partner traits | 7 |
 | | Weddings, custody, fertility paths | Propose, divorce, adopt | 7 |
 | | Raising children | Closeness only | 7 |
@@ -37,15 +37,15 @@ Every Verdant system we know of, what Second Chance has now, and where it gets b
 | **Money** | Finance statement and history | Basic Money tab | 9 |
 | | Bank, savings, credit, cards | Savings, loans, credit score | 9 |
 | | 76 assets, market cycles | None | 9 (32 assets) |
-| | Taxes, accountant, offshore | None | 9; offshore in 15 |
-| **Property** | 30 listings, neighbourhoods, renovation, tenants | A few homes, letting | 10 |
+| | Taxes, accountant, offshore | None | Income tax ready (build 8); accountant in 9, offshore in 15 |
+| **Property** | 30 listings, neighbourhoods, renovation, tenants | A few homes, letting | Prompt ready (build 4) |
 | | Home life, neighbours | None | 10 |
 | **Things** | Mall, belongings, style | None | 11 |
 | | Vehicles and garages | None | 11 |
 | | Pets | None | 11 |
 | | Art auctions | None | After 11 |
-| **Hustles** | 17 or so | None | 12 (6), sports in 17 |
-| **Business** | 23 types plus street and future sets | None | 13 (10) |
+| **Hustles** | 17 or so | None | Prompt ready (build 7, 13 hustles), sports in 17 |
+| **Business** | 23 types plus street and future sets | None | Prompt ready (builds 5 and 6, 23 types and the corporate world) |
 | **World** | Travel, migration, culture | None | 14 |
 | | Historic events | None | 14 |
 | **Law** | Heat, court, lawyers, probation | Built | Deeper in 15 |

@@ -1,5 +1,7 @@
 # Phase 13: business empire
 
+> Covered by build phase 5 and 6 in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Sonnet. **Needs:** 9, 6. **New file:** `js/business.js`. **Screen:** `business` in Work, from 18.
 
 | Business | Price | Yearly costs | Needs |

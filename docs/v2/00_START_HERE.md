@@ -1,5 +1,7 @@
 # Second Chance v2: start here
 
+> **Build from [`docs/build/`](../build/00_START_HERE.md) first.** It holds copy-exact prompts for the shell, birth to 18, college, careers, property, business, the corporate world and hustles. The specs below for phases 1, 2, 3, 6, 10, 12 and 13 are covered there. The others (more events, birth, love and children, fame, investing, vehicles and pets, travel, crime, legacy, expansions) are what comes after, and need prompts of their own.
+
 The goal of v2 is a life sim that plays as deep as Verdant, with our own look, writing and code, and the mafia game as a crime path nobody else has.
 
 v1 had many systems but felt thin. Playing Verdant showed why:
@@ -19,6 +21,7 @@ v1 had many systems but felt thin. Playing Verdant showed why:
 | --- | --- |
 | `01_VERDANT_TEARDOWN.md` | You want to know what a Verdant screen does. Reference only. |
 | `02_ARCHITECTURE.md` | **Every session, before any code** |
+| `04_VERDANT_18_TO_50.md` | What Verdant's jobs, businesses, hustles and property do, from playing to 50 |
 | `03_FEATURE_MATRIX.md` | You want to know which phase owns a feature |
 | `mockup.html`, `theme.css` | **Every session with UI work.** The approved look. |
 | `phases/*.md` | One per build session |

@@ -1,0 +1,7 @@
+// Every phase check of docs/build in one run.
+module.exports = async (page, fail) => {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    await page.reload();
+    await require(`./b${n}.js`)(page, m => fail(`(b${n}) ${m}`));
+  }
+};

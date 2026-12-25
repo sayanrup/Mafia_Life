@@ -1,5 +1,7 @@
 # Phase 6: careers
 
+> Covered by build phase 3 in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Sonnet for systems, Haiku for the career table. **Needs:** 1, 3. **New files:** `js/economy.js`, `js/careers_data.js`, `js/work.js`.
 
 ## State

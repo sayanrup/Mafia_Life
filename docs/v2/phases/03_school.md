@@ -1,5 +1,7 @@
 # Phase 3: school to graduation
 
+> Covered by build phase 2 in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Sonnet. **Needs:** 1. **Extends:** `js/school.js`. **New file:** `js/college.js`.
 
 Already built: School tab, school choice at 5, 11 and 14, eight subjects, focus subject, eight clubs, twelve school actions, report cards, GED.
