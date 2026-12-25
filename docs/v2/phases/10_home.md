@@ -1,5 +1,7 @@
 # Phase 10: property and home life
 
+> Covered by build phase 4 (home life and neighbours are still to do) in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Haiku. **Needs:** 9. **Extends:** `js/money.js` homes. **New file:** `js/home_life.js`.
 
 ## Renting

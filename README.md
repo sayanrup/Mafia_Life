@@ -63,7 +63,8 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 | File | What it is |
 |---|---|
-| [`docs/v2/00_START_HERE.md`](docs/v2/00_START_HERE.md) | **The current plan.** Phase order, how to run each build session, and links to the UI target, architecture, feature matrix and 17 phase specs |
+| [`docs/build/00_START_HERE.md`](docs/build/00_START_HERE.md) | **Build this next.** Eight copy-exact prompts with tested code: new home screen, birth to 18, college, careers, property, business, corporate world, hustles. Includes the play tests and tools |
+| [`docs/v2/00_START_HERE.md`](docs/v2/00_START_HERE.md) | The wider plan: Verdant teardown, feature matrix, and specs for what comes after |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | The final game: consolidated feature catalog (from Verdant Life Sim and a play-tester's notes), screens and yearly loop, the merged crime path, architecture, balance targets, build phases |
 | [`docs/haiku/00_README.md`](docs/haiku/00_README.md) | How to run the 7 build prompts with Claude Haiku (one phase per session), rules and troubleshooting |
 | `docs/haiku/01_foundation.md` ... `07_legacy.md` | The step-by-step build prompts: create-file steps and exact find-and-replace steps with line numbers |
@@ -83,4 +84,4 @@ The full design (consolidated from Verdant Life Sim and a play-tester's notes) i
 
 Status: all 7 phases applied in order, each committed, and the full check (`docs/haiku/checks/all.js`) passes with 0 console errors.
 
-**Next: v2.** A new look and home screen, real conversations, a fuller school and college path, hundreds of events, and then careers, love, fame, money, property, hustles, business, travel and a deeper crime path. The 17 phases are specified in [`docs/v2/`](docs/v2/00_START_HERE.md); none are built yet.
+**Next: v2.** A new look and home screen, real conversations, a fuller school and college path, hundreds of events, and then careers, love, fame, money, property, hustles, business, travel and a deeper crime path. The first eight build prompts are ready in [`docs/build/`](docs/build/00_START_HERE.md) and have not been run on this game yet. The rest is specified in [`docs/v2/`](docs/v2/00_START_HERE.md).

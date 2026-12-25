@@ -1,5 +1,7 @@
 # Phase 12: hustles
 
+> Covered by build phase 7 in [`docs/build/`](../../build/00_START_HERE.md). Kept for reference.
+
 **Model:** Sonnet, one hustle per session after the first. **Needs:** 6, 8, 9. **New files:** `js/hustles.js`, then `js/hustle_*.js`.
 
 A hustle is a calling next to or instead of a job. At most four in a lifetime. Weekly hours budget 60: full-time job 40, part-time 15, study 30, each hustle 10-35. Over budget: stress +6 per 10 hours.

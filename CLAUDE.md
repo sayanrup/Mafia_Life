@@ -64,6 +64,7 @@ Conventions:
 | #47 | Renamed to Second Chance; the mafia game merged in as the crime career (iframe + `embed.js`); childhood mischief, criminal record, prison |
 | #48 | `docs/DESIGN.md` and the 7 Haiku build prompts in `docs/haiku/` (docs only, no code changes) |
 | #49 | The 7 phases built: registries, 37 more actions, law, hobbies and health, love, money, legacy |
+| #50 | Smarts fix (IQ sets learning speed), the School tab, `docs/v2/` plan |
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
@@ -87,12 +88,21 @@ Conventions:
 - **The generator scripts and snapshots were scratch-only and are not in the repo.** If the code on `main` changes before a phase is run, its FIND blocks may stop matching. Regenerate the prompts from new snapshots then; don't hand-edit them. The method is in `docs/haiku/00_README.md` section 8.
 - **Checks.** `docs/haiku/smoke.js` takes a base URL, a fixture and an optional check file. It walks the real UI, opens every tab, runs 40 random lives and loads an old save; the phase checks are in `docs/haiku/checks/`. Its later-phase calls are guarded with `typeof`, so the same script works at every phase.
 
+## Next to build: docs/build/ (tested code, not applied yet)
+
+`docs/build/` holds 8 copy-exact prompts that take the game to: new shell, birth to 18 with conversations and finals, college, 81 careers, property, 23 businesses, corporate world, 13 hustles, tax and balance. **None are applied to the game yet.** The owner plans to have Haiku run them, one phase per session. Start at `docs/build/00_START_HERE.md`.
+
+- `python3 docs/build/tools/verify.py N` checks files by checksum and plays the game. `apply.py N` applies a prompt in a second with the Edit tool's rules.
+- **Any change to the game code on `main` before these are run can break them.** Regenerate with `tools/make_prompts.py` (section 5 of the guide); don't hand-edit.
+- After they are applied: new screens use `registerPopup` / `registerAct` (`js/popups.js`), never inline handlers. Content is data: careers, businesses, hustles, young events and specialisms are one call each. Money you own is added through `NET_WORTH_HOOKS`, budget rows through `FLOW_HOOKS`. Update the code layout above.
+
 ## Current plan: docs/v2/ (match Verdant's depth and layout)
 
-The owner played the 7-phase build and said it was nowhere near Verdant. `docs/v2/` is the answer and replaces `docs/DESIGN.md` section 9 as the roadmap. **Start at `docs/v2/00_START_HERE.md`.** It has the phase order, which model builds what, the message to paste, and the definition of done.
+The owner played the 7-phase build and said it was nowhere near Verdant. `docs/v2/` is the answer and replaces `docs/DESIGN.md` section 9 as the roadmap. `docs/v2/00_START_HERE.md` has the phase order, which model builds what, the message to paste, and the definition of done.
 
 - `02_ARCHITECTURE.md` is the contract for screens, popups, look, writing and balance. `mockup.html` and `theme.css` are the target look.
-- `phases/01_shell.md` to `17_expansions.md` are specs, not copy-paste scripts. **None are built yet.**
+- `phases/01_shell.md` to `17_expansions.md` are specs, not copy-paste scripts. Phases 1, 2, 3, 6, 10, 12 and 13 are covered by `docs/build/`.
+- `04_VERDANT_18_TO_50.md` records what Verdant's jobs, businesses, hustles and property do.
 - Copy Verdant's systems and flow, never its text, art, code or names.
 - The v2 bottom bar has icons with labels. The owner asked for Verdant's layout, which replaces the older text-only preference once phase 1 ships.
 - **Test behaviour, not only errors.** v1 passed every check while Smarts was stuck at an IQ cap for many characters.
