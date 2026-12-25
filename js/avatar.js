@@ -22,6 +22,7 @@ function hashId(id) {
   return h;
 }
 function lookFor(n) {
+  if (n.look) return n.look;
   const h = hashId(n.id + n.first);
   const family = ['mother', 'father', 'sibling', 'child', 'grandchild', 'nibling'].includes(n.role);
   const mine = G && G.person.look;
