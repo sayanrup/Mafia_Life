@@ -1,234 +1,517 @@
 /* ============================================================
-   UNDERWORLD - Event & Dialogue Pool
-   Offline narrative pool (default mode) + AI hook integration.
-   Placeholders: {city} {district} {gang} {boss} {era} {player}
+   LIFELINES - life events
+   Each event: { id, minAge, maxAge, weight, once, cooldown,
+   cond(s), setup(s) -> ctx, title, text, choices[] }
+   title/text/labels may be strings or (s, ctx) => string.
+   choice.effect(s, ctx) applies changes and returns result text.
+   milestone: true events are only queued by the simulation.
    ============================================================ */
 
-const EVENT_POOL = [
-  /* ---------------- Turn Tick (15) ---------------- */
-  { id: 't1', category: 'turn_tick', text: 'The night settles over {city} like a wet blanket. Somewhere, sirens wail and nobody looks up.' },
-  { id: 't2', category: 'turn_tick', text: 'Word on the street says the {gang} are getting nervous. Good. Let them be.' },
-  { id: 't3', category: 'turn_tick', text: 'A cold front rolls through {city}. Even the corner boys are working in coats tonight.' },
-  { id: 't4', category: 'turn_tick', text: 'Somewhere across town, a deal you weren\'t part of just went very wrong. You hear about it secondhand.' },
-  { id: 't5', category: 'turn_tick', text: 'The {district} hums with the usual late-night business. Nothing unusual - yet.' },
-  { id: 't6', category: 'turn_tick', text: 'A new graffiti tag appears overnight, marking territory that wasn\'t marked yesterday.' },
-  { id: 't7', category: 'turn_tick', text: 'You catch your reflection in a rain-streaked window and barely recognize the person staring back.' },
-  { id: 't8', category: 'turn_tick', text: 'Someone left an unmarked envelope at your usual spot. Inside: nothing but a phone number.' },
-  { id: 't9', category: 'turn_tick', text: 'The city keeps its secrets close, but everyone in {city} knows your name a little better today.' },
-  { id: 't10', category: 'turn_tick', text: 'A radio crackles somewhere nearby, tuned to a police scanner. Old habits.' },
-  { id: 't11', category: 'turn_tick', text: 'Rain hammers the rooftops of {district}. Good cover for moving product, bad cover for moving fast.' },
-  { id: 't12', category: 'turn_tick', text: 'You hear the {boss} held court at a backroom card game last night. Nothing came of it - this time.' },
-  { id: 't13', category: 'turn_tick', text: 'A street preacher on the corner shouts about judgment day. Half the block ignores him. The other half tips him.' },
-  { id: 't14', category: 'turn_tick', text: 'The pulse of {city} doesn\'t care about your plans. It just keeps beating.' },
-  { id: 't15', category: 'turn_tick', text: 'Somewhere, a debt comes due. Not yours - not yet.' },
+const YEARLY_EVENT_CHANCE = 0.8;
 
-  /* ---------------- Post-Crime Success (10) ---------------- */
-  { id: 'cs1', category: 'post_crime_success', text: 'Clean, fast, and nobody saw a thing. Your crew moves like they\'ve done this a hundred times.' },
-  { id: 'cs2', category: 'post_crime_success', text: 'It goes off without a hitch. Even the getaway felt easy - too easy, maybe.' },
-  { id: 'cs3', category: 'post_crime_success', text: 'You walk away with more than expected and a story your crew will tell for weeks.' },
-  { id: 'cs4', category: 'post_crime_success', text: 'Textbook. The kind of job that makes a reputation.' },
-  { id: 'cs5', category: 'post_crime_success', text: 'Smooth as silk. Whoever planned this deserves a cut.' },
-  { id: 'cs6', category: 'post_crime_success', text: 'In and out before anyone could blink. The {district} won\'t even know what hit it.' },
-  { id: 'cs7', category: 'post_crime_success', text: 'Your crew comes back grinning, pockets heavy, mouths shut.' },
-  { id: 'cs8', category: 'post_crime_success', text: 'A flawless run. Even the {gang} would respect it - if they ever found out.' },
-  { id: 'cs9', category: 'post_crime_success', text: 'Sometimes everything just clicks. Tonight was one of those nights.' },
-  { id: 'cs10', category: 'post_crime_success', text: 'No alarms, no witnesses, no problems. Just the way you like it.' },
+const P = s => s.person;
+const ST = s => s.person.stats;
 
-  /* ---------------- Post-Crime Partial (8) ---------------- */
-  { id: 'cp1', category: 'post_crime_partial', text: 'It mostly went to plan - "mostly" being the operative word.' },
-  { id: 'cp2', category: 'post_crime_partial', text: 'You got out with something, but left more behind than you wanted to.' },
-  { id: 'cp3', category: 'post_crime_partial', text: 'A close call near the end nearly turned the whole thing sideways.' },
-  { id: 'cp4', category: 'post_crime_partial', text: 'Half a win is still a win, even if your crew won\'t stop complaining about it.' },
-  { id: 'cp5', category: 'post_crime_partial', text: 'Someone improvised at the last second. It worked - barely.' },
-  { id: 'cp6', category: 'post_crime_partial', text: 'You\'ll take it. Not the haul you wanted, but not nothing either.' },
-  { id: 'cp7', category: 'post_crime_partial', text: 'A bystander got a good look at one of your guys. Nothing came of it. Probably.' },
-  { id: 'cp8', category: 'post_crime_partial', text: 'The job took twice as long as it should have. Time is money, and you just spent both.' },
+const EVENTS = [
+  /* ---------- Milestones (queued by sim) ---------- */
+  {
+    id: 'hs_graduation', milestone: true,
+    title: 'What comes next?',
+    text: "You've got your diploma. Everyone keeps asking what you're doing next.",
+    choices: [
+      { label: `Go to college (${fmtMoney(COLLEGE_TUITION)}/yr tuition)`, effect: s => { s.eventQueue.unshift('pick_major'); return 'You decided to apply to college.'; } },
+      { label: 'Start working', effect: s => 'You decided to skip college and get a job. Check the Career tab for openings.' },
+      { label: 'Take a gap year', effect: s => { adjust(s, { happiness: 8, stress: -10 }); return 'You took a year to figure things out. It felt good to breathe.'; } }
+    ]
+  },
+  {
+    id: 'pick_major', milestone: true,
+    title: 'Choose your major',
+    text: s => `Your grades: ${gradeLetter(P(s).education.grades)}. Some programs only accept stronger students.`,
+    choices: MAJORS.map(m => ({
+      label: m.minSmarts ? `${m.label} (Smarts ${m.minSmarts}+)` : m.label,
+      effect: s => enrollCollege(s, m.id)
+    })).concat([{ label: 'Never mind', effect: () => 'You decided college could wait.' }])
+  },
 
-  /* ---------------- Post-Crime Fail (8) ---------------- */
-  { id: 'cf1', category: 'post_crime_fail', text: 'It falls apart fast. Someone yells, someone runs, and suddenly everyone\'s running.' },
-  { id: 'cf2', category: 'post_crime_fail', text: 'Wrong place, wrong time. The whole thing collapses before it really starts.' },
-  { id: 'cf3', category: 'post_crime_fail', text: 'A silent alarm wasn\'t so silent. Your crew scatters into the {district} night.' },
-  { id: 'cf4', category: 'post_crime_fail', text: 'Someone talked too loud, too soon. The job is dead before it begins.' },
-  { id: 'cf5', category: 'post_crime_fail', text: 'You walk away empty-handed and lucky to be walking at all.' },
-  { id: 'cf6', category: 'post_crime_fail', text: 'A rival crew was already working the same mark. Awkward doesn\'t cover it.' },
-  { id: 'cf7', category: 'post_crime_fail', text: 'The whole thing goes loud, fast, and ugly. {city} hears about it by morning.' },
-  { id: 'cf8', category: 'post_crime_fail', text: 'Bad intel, worse timing. You\'re lucky anyone made it back at all.' },
+  /* ---------- Baby (0-2) ---------- */
+  {
+    id: 'first_word', minAge: 1, maxAge: 2, once: true,
+    title: 'Your first word',
+    text: 'Everyone leans in. You open your mouth and say...',
+    choices: [
+      { label: '"Mama"', effect: s => { adjustCloseness(livingPeople(s, 'mother')[0], 8); return 'Your first word was "Mama." Your mother cried happy tears.'; } },
+      { label: '"Dada"', effect: s => { adjustCloseness(livingPeople(s, 'father')[0], 8); return 'Your first word was "Dada." Your father told everyone for a week.'; } },
+      { label: '"No!"', effect: s => { adjust(s, { happiness: 3 }); return 'Your first word was "No!" Your parents knew they were in trouble.'; } }
+    ]
+  },
+  {
+    id: 'tantrum', minAge: 2, maxAge: 4,
+    title: 'Grocery store meltdown',
+    text: "You want the candy at the checkout. You aren't getting it.",
+    choices: [
+      { label: 'Scream louder', effect: s => { parents(s).forEach(n => adjustCloseness(n, -3)); adjust(s, { happiness: chance(0.4) ? 5 : -2 }); return 'You screamed until the whole store stared. Your parents were mortified.'; } },
+      { label: 'Calm down', effect: s => { parents(s).forEach(n => adjustCloseness(n, 3)); return 'You calmed yourself down. Your parents were impressed.'; } }
+    ]
+  },
+  {
+    id: 'stairs', minAge: 1, maxAge: 2,
+    title: 'The forbidden stairs',
+    text: 'Someone left the baby gate open.',
+    choices: [
+      { label: 'Climb them', effect: s => { if (chance(0.4)) { adjust(s, { health: -6 }); return 'You tumbled down a few steps and got a bump on your head.'; } adjust(s, { happiness: 4 }); return 'You made it to the top. Nobody could believe it.'; } },
+      { label: 'Crawl away', effect: () => 'You decided the stairs could wait.' }
+    ]
+  },
 
-  /* ---------------- Post-Combat Win (6) ---------------- */
-  { id: 'cw1', category: 'post_combat_win', text: 'The {gang} crew breaks first, scattering into alleys and side streets.' },
-  { id: 'cw2', category: 'post_combat_win', text: 'Your crew stands over the wreckage, breathing hard but standing tall.' },
-  { id: 'cw3', category: 'post_combat_win', text: 'The fight ends with a message sent loud and clear across {district}.' },
-  { id: 'cw4', category: 'post_combat_win', text: 'It wasn\'t pretty, but the {gang} won\'t forget who walked away from this one.' },
-  { id: 'cw5', category: 'post_combat_win', text: 'By the time it\'s over, the only ones still standing are yours.' },
-  { id: 'cw6', category: 'post_combat_win', text: 'The dust settles in {district}, and the balance of power shifts a little further your way.' },
+  /* ---------- Child (3-12) ---------- */
+  {
+    id: 'bully', minAge: 6, maxAge: 13,
+    title: 'Lunch money',
+    text: 'An older kid corners you at recess and demands your lunch money.',
+    choices: [
+      { label: 'Fight back', effect: s => { if (statCheck(ST(s).fitness, 55)) { adjust(s, { happiness: 6, karma: -1 }); return 'You stood your ground. The bully never bothered you again.'; } adjust(s, { health: -6, happiness: -5 }); return 'You got knocked down and lost your lunch money anyway.'; } },
+      { label: 'Tell a teacher', effect: s => { adjust(s, { karma: 2, happiness: -1 }); return 'You told a teacher. The bully got detention, and you got a few dirty looks.'; } },
+      { label: 'Hand it over', effect: s => { adjust(s, { happiness: -4 }); return 'You handed over your money. Lunch was a sad apple.'; } }
+    ]
+  },
+  {
+    id: 'lost_tooth', minAge: 5, maxAge: 8, once: true,
+    title: 'A wiggly tooth',
+    text: 'Your front tooth is hanging on by a thread.',
+    choices: [
+      { label: 'Put it under your pillow', effect: s => { adjust(s, { money: 5, happiness: 4 }); return 'The tooth fairy left you $5.'; } },
+      { label: 'Keep it as a trophy', effect: s => { adjust(s, { happiness: 2 }); return 'You kept the tooth in a jar. Your friends were impressed.'; } }
+    ]
+  },
+  {
+    id: 'science_fair', minAge: 8, maxAge: 14,
+    title: 'Science fair',
+    text: "The school science fair is next month.",
+    choices: [
+      { label: 'Build something ambitious', effect: s => { adjust(s, { stress: 5 }); if (statCheck(ST(s).smarts, 55)) { adjust(s, { smarts: 4, happiness: 6 }); return 'Your volcano-powered robot won first prize!'; } adjust(s, { smarts: 2, happiness: -3 }); return 'Your project collapsed during judging, but you learned a lot.'; } },
+      { label: 'Do something simple', effect: s => { adjust(s, { smarts: 2 }); return 'You grew beans under different lights. Solid B work.'; } },
+      { label: 'Skip it', effect: s => { adjust(s, { happiness: 2 }); return 'You skipped the science fair and played video games instead.'; } }
+    ]
+  },
+  {
+    id: 'puppy', minAge: 5, maxAge: 12, once: true, cond: s => parents(s).length > 0,
+    title: 'Can we get a dog?',
+    text: "There's a litter of puppies at the shelter. You really, really want one.",
+    choices: [
+      { label: 'Beg your parents', effect: s => { if (s.familyWealth >= 20000 && chance(0.6)) { P(s).flags.pet = true; adjust(s, { happiness: 12 }); return 'Your parents said yes! You named the puppy Biscuit.'; } adjust(s, { happiness: -4 }); return 'Your parents said no. Maybe when you are older.'; } },
+      { label: 'Let it go', effect: s => { parents(s).forEach(n => adjustCloseness(n, 2)); return "You didn't push it. Your parents appreciated that."; } }
+    ]
+  },
+  {
+    id: 'found_wallet', minAge: 7, maxAge: 70,
+    setup: () => ({ cash: rand(20, 200) }),
+    title: 'A wallet on the sidewalk',
+    text: (s, c) => `You find a wallet with ${fmtMoney(c.cash)} inside and an ID card.`,
+    choices: [
+      { label: 'Return it', effect: (s, c) => { adjust(s, { karma: 5 }); if (chance(0.4)) { adjust(s, { money: Math.round(c.cash / 2) }); return `You returned the wallet. The owner insisted you keep ${fmtMoney(Math.round(c.cash / 2))} as thanks.`; } return 'You returned the wallet. The owner was very grateful.'; } },
+      { label: 'Keep the cash', effect: (s, c) => { adjust(s, { money: c.cash, karma: -6 }); return `You pocketed ${fmtMoney(c.cash)} and tossed the wallet.`; } }
+    ]
+  },
+  {
+    id: 'sleepover', minAge: 7, maxAge: 12,
+    title: 'Sleepover invite',
+    text: 'A classmate invited you to a sleepover this weekend.',
+    choices: [
+      { label: 'Go', effect: s => { adjust(s, { happiness: 5 }); if (chance(0.5)) { const f = addPerson(s, 'friend', { age: P(s).age, closeness: 60 }); return `You stayed up way too late. You and ${f.first} became good friends.`; } return 'You stayed up way too late eating candy. Worth it.'; } },
+      { label: 'Stay home', effect: () => 'You stayed home and went to bed early.' }
+    ]
+  },
+  {
+    id: 'big_test', minAge: 9, maxAge: 17, cond: s => !!P(s).education.enrolled,
+    title: 'A big test tomorrow',
+    text: "You have a big test tomorrow and you haven't studied.",
+    choices: [
+      { label: 'Study all night', effect: s => { const e = P(s).education; e.grades = clamp(e.grades + 6, 0, 100); adjust(s, { smarts: 2, stress: 6, health: -1 }); return 'You studied until 3am and aced the test.'; } },
+      { label: 'Cheat', effect: s => { const e = P(s).education; if (chance(0.3)) { e.grades = clamp(e.grades - 12, 0, 100); adjust(s, { karma: -5, happiness: -6 }); return 'You got caught cheating. Zero on the test and a call home.'; } e.grades = clamp(e.grades + 5, 0, 100); adjust(s, { karma: -3 }); return 'You copied off your neighbor and got away with it.'; } },
+      { label: 'Wing it', effect: s => { const e = P(s).education; const ok = statCheck(ST(s).smarts, 55); e.grades = clamp(e.grades + (ok ? 3 : -6), 0, 100); return ok ? 'You winged it and somehow passed.' : 'You winged it. It did not go well.'; } }
+    ]
+  },
+  {
+    id: 'new_sibling', minAge: 2, maxAge: 12, once: true,
+    cond: s => livingPeople(s, 'mother').some(m => m.age < 42),
+    title: 'A new baby in the family',
+    text: s => `Your parents bring home a new baby.`,
+    choices: [
+      { label: 'Welcome them', effect: s => { const sib = addPerson(s, 'sibling', { age: 0, last: P(s).last, closeness: 70 }); adjust(s, { happiness: 4 }); return `You welcomed your new baby sibling, ${sib.first}.`; } },
+      { label: 'Demand to stay the favorite', effect: s => { const sib = addPerson(s, 'sibling', { age: 0, last: P(s).last, closeness: 40 }); parents(s).forEach(n => adjustCloseness(n, -3)); return `${sib.first} arrived. You were not thrilled about sharing the spotlight.`; } }
+    ]
+  },
+  {
+    id: 'broken_window', minAge: 6, maxAge: 13,
+    title: 'Crash!',
+    text: "Your ball just went through the neighbor's window.",
+    choices: [
+      { label: 'Confess', effect: s => { adjust(s, { karma: 4 }); parents(s).forEach(n => adjustCloseness(n, 2)); return 'You owned up. The neighbor was annoyed but respected your honesty.'; } },
+      { label: 'Run', effect: s => { if (chance(0.5)) { adjust(s, { karma: -4, happiness: -5 }); parents(s).forEach(n => adjustCloseness(n, -5)); return 'You ran, but the neighbor saw you. You were grounded for a month.'; } adjust(s, { karma: -3 }); return 'You ran and nobody ever found out.'; } }
+    ]
+  },
+  {
+    id: 'parents_fight', minAge: 8, maxAge: 17, cond: s => livingPeople(s, 'mother').length && livingPeople(s, 'father').length,
+    title: 'Raised voices',
+    text: 'Your parents are arguing in the kitchen again.',
+    choices: [
+      { label: 'Side with mom', effect: s => { adjustCloseness(livingPeople(s, 'mother')[0], 5); adjustCloseness(livingPeople(s, 'father')[0], -6); return 'You took your mom\'s side. Dinner was very quiet.'; } },
+      { label: 'Side with dad', effect: s => { adjustCloseness(livingPeople(s, 'father')[0], 5); adjustCloseness(livingPeople(s, 'mother')[0], -6); return 'You took your dad\'s side. Your mom went for a long walk.'; } },
+      { label: 'Stay out of it', effect: s => { adjust(s, { stress: 4 }); return 'You put on headphones and waited for it to blow over.'; } }
+    ]
+  },
 
-  /* ---------------- Post-Combat Loss (6) ---------------- */
-  { id: 'cl1', category: 'post_combat_loss', text: 'It goes bad fast. Your crew pulls back, bloodied and short a few faces.' },
-  { id: 'cl2', category: 'post_combat_loss', text: 'The {gang} hits harder and smarter than expected. You retreat to lick your wounds.' },
-  { id: 'cl3', category: 'post_combat_loss', text: 'A bad read on their numbers turns the fight into a rout.' },
-  { id: 'cl4', category: 'post_combat_loss', text: 'You limp back to {district} having lost more than ground.' },
-  { id: 'cl5', category: 'post_combat_loss', text: 'The {gang} sends a clear message: not yet, not here, not like this.' },
-  { id: 'cl6', category: 'post_combat_loss', text: 'It\'s a long, quiet ride back. Nobody wants to talk about what just happened.' },
+  /* ---------- Teen (13-17) ---------- */
+  {
+    id: 'party', minAge: 14, maxAge: 19,
+    title: 'House party',
+    text: "Someone's parents are out of town and there's a party tonight.",
+    choices: [
+      { label: 'Go and drink', effect: s => { adjust(s, { happiness: 6, health: -3 }); if (chance(0.3) && parents(s).length) { parents(s).forEach(n => adjustCloseness(n, -8)); return 'The party got busted. Your parents had to pick you up.'; } return 'Best night of the year. Mostly.'; } },
+      { label: 'Go but stay sober', effect: s => { adjust(s, { happiness: 3 }); return 'You had fun and drove a few friends home safely.'; } },
+      { label: 'Stay home', effect: s => { adjust(s, { smarts: 1 }); return 'You stayed home. You heard all about it on Monday.'; } }
+    ]
+  },
+  {
+    id: 'crush', minAge: 13, maxAge: 18, cond: s => !partnerOf(s),
+    setup: () => ({ gender: pick(['male', 'female']) }),
+    title: 'A crush',
+    text: "You can't stop thinking about someone in your class.",
+    choices: [
+      { label: 'Ask them out', effect: (s, c) => { if (statCheck(ST(s).looks, 50)) { const n = addPerson(s, 'partner', { gender: c.gender, age: P(s).age, closeness: 65 }); adjust(s, { happiness: 10 }); return `${n.first} said yes! You're dating.`; } adjust(s, { happiness: -8 }); return 'They said no. Everyone found out by lunch.'; } },
+      { label: 'Write an anonymous note', effect: s => { adjust(s, { happiness: 2 }); return 'You slipped a note into their locker. They never figured out who wrote it.'; } },
+      { label: 'Keep it to yourself', effect: () => 'You kept your feelings to yourself.' }
+    ]
+  },
+  {
+    id: 'driving_test', minAge: 16, maxAge: 17, once: true,
+    title: 'Driving test',
+    text: "It's the day of your driving test.",
+    choices: [
+      { label: 'Practice first', effect: s => { P(s).flags.license = true; adjust(s, { happiness: 6 }); return 'All that practice paid off. You passed!'; } },
+      { label: 'Wing it', effect: s => { if (chance(0.5)) { P(s).flags.license = true; adjust(s, { happiness: 6 }); return 'You passed, barely.'; } adjust(s, { happiness: -5 }); return 'You failed after rolling through a stop sign.'; } }
+    ]
+  },
+  {
+    id: 'smoke', minAge: 13, maxAge: 22, once: true,
+    title: 'Peer pressure',
+    text: 'Some friends offer you a cigarette behind the gym.',
+    choices: [
+      { label: 'Try it', effect: s => { if (chance(0.5)) { P(s).flags.smoker = true; adjust(s, { happiness: 2, health: -3 }); return 'You tried it. You kind of liked it, which is the problem. You are now a smoker.'; } adjust(s, { health: -1 }); return 'You coughed for five minutes and decided never again.'; } },
+      { label: 'Say no', effect: s => { adjust(s, { karma: 2 }); return 'You said no thanks.'; } }
+    ]
+  },
+  {
+    id: 'viral', minAge: 13, maxAge: 35,
+    title: 'You went viral',
+    text: 'A video of you doing something ridiculous is blowing up online.',
+    choices: [
+      { label: 'Lean into it', effect: s => { adjust(s, { happiness: 6, money: rand(0, 1) ? rand(100, 1500) : 0 }); return 'You leaned in. For two weeks, strangers recognized you.'; } },
+      { label: 'Ask for it to be taken down', effect: s => { adjust(s, { stress: 4 }); return 'You got it taken down. The internet moved on.'; } }
+    ]
+  },
+  {
+    id: 'summer_job', minAge: 15, maxAge: 17, cond: s => !P(s).job,
+    title: 'Summer job',
+    text: 'The corner store needs help over the summer.',
+    choices: [
+      { label: 'Take it', effect: s => { adjust(s, { money: 1800, stress: 3 }); return `You worked all summer and saved ${fmtMoney(1800)}.`; } },
+      { label: 'Enjoy your summer', effect: s => { adjust(s, { happiness: 5 }); return 'You spent the summer at the lake.'; } }
+    ]
+  },
 
-  /* ---------------- Operation Raid (6) ---------------- */
-  { id: 'or1', category: 'operation_raid', text: 'Flashing lights cut through {district}. Someone tipped them off, or got sloppy. Either way, it\'s a mess now.' },
-  { id: 'or2', category: 'operation_raid', text: 'The operation goes dark fast. Whoever was on shift barely got out.' },
-  { id: 'or3', category: 'operation_raid', text: 'By the time anyone notices the surveillance van, it\'s already too late.' },
-  { id: 'or4', category: 'operation_raid', text: 'Doors get kicked in across {district}. The cleanup will take time - and money.' },
-  { id: 'or5', category: 'operation_raid', text: 'A routine patrol turns into anything but. Someone\'s going to ask hard questions.' },
-  { id: 'or6', category: 'operation_raid', text: 'The bust makes the morning news in {city}. Your name, thankfully, doesn\'t.' },
+  /* ---------- Adults ---------- */
+  {
+    id: 'roommate', minAge: 18, maxAge: 35, cond: s => P(s).housing === 'renting',
+    title: 'Roommate drama',
+    text: 'Your roommate keeps eating your food and having loud guests over.',
+    choices: [
+      { label: 'Talk it out', effect: s => { adjust(s, { stress: -2 }); return 'You had a calm talk. Things got better.'; } },
+      { label: 'Get your own place', effect: s => { adjust(s, { money: -2000, happiness: 4 }); return `You moved into your own place. Moving cost ${fmtMoney(2000)}.`; } },
+      { label: 'Ignore it', effect: s => { adjust(s, { stress: 5 }); return 'You kept quiet and quietly seethed.'; } }
+    ]
+  },
+  {
+    id: 'wedding_invite', minAge: 20, maxAge: 60,
+    title: 'Wedding invitation',
+    text: 'An old friend is getting married and invited you.',
+    choices: [
+      { label: 'Go (gift $300)', effect: s => { adjust(s, { money: -300, happiness: 5 }); return 'You danced all night at the wedding.'; } },
+      { label: 'Send regrets', effect: s => { adjust(s, { happiness: -1 }); return 'You skipped it. They were a little hurt.'; } }
+    ]
+  },
+  {
+    id: 'stock_tip', minAge: 20, maxAge: 70, cond: s => P(s).money >= 1000,
+    setup: s => ({ stake: Math.min(Math.round(P(s).money * 0.25), 20000) }),
+    title: 'A hot stock tip',
+    text: (s, c) => `A friend swears a little tech company is about to take off. You could put ${fmtMoney(c.stake)} in.`,
+    choices: [
+      { label: 'Invest', effect: (s, c) => { const r = Math.random(); if (r < 0.45) { adjust(s, { money: -c.stake, happiness: -5 }); return `The company went bust. You lost ${fmtMoney(c.stake)}.`; } const gain = Math.round(c.stake * (r < 0.85 ? 0.5 : 3)); adjust(s, { money: gain, happiness: 6 }); return `It paid off! You made ${fmtMoney(gain)}.`; } },
+      { label: 'Pass', effect: () => 'You passed on the tip.' }
+    ]
+  },
+  {
+    id: 'car_trouble', minAge: 18, maxAge: 85, cond: s => P(s).flags.license,
+    setup: () => ({ cost: rand(400, 1800) }),
+    title: 'Car trouble',
+    text: (s, c) => `Your car broke down. The mechanic quotes ${fmtMoney(c.cost)}.`,
+    choices: [
+      { label: 'Fix it', effect: (s, c) => { adjust(s, { money: -c.cost }); return `You paid ${fmtMoney(c.cost)} to get back on the road.`; } },
+      { label: 'Take the bus for a while', effect: s => { adjust(s, { stress: 5 }); return 'You took the bus. It added an hour to every day.'; } }
+    ]
+  },
+  {
+    id: 'headhunter', minAge: 24, maxAge: 62, cond: s => P(s).job && !P(s).job.partTime,
+    title: 'A better offer',
+    text: 'A rival company wants to poach you with a 20% raise, but the hours are brutal.',
+    choices: [
+      { label: 'Take it', effect: s => { const j = P(s).job; j.raise = (j.raise || 1) * 1.2; j.performance = 50; adjust(s, { stress: 8, happiness: 3 }); return `You switched companies. New salary: ${fmtMoney(jobSalary(j))}.`; } },
+      { label: 'Stay put', effect: s => { adjust(s, { stress: -2 }); return 'You stayed where you were comfortable.'; } }
+    ]
+  },
+  {
+    id: 'credit_thief', minAge: 20, maxAge: 65, cond: s => !!P(s).job,
+    title: 'Stolen credit',
+    text: 'A coworker presented your work as their own in a big meeting.',
+    choices: [
+      { label: 'Confront them', effect: s => { adjust(s, { stress: 4 }); if (chance(0.5)) { P(s).job.performance = clamp(P(s).job.performance + 8, 0, 100); return 'You called it out. Your boss noticed who really did the work.'; } return 'It turned into an awkward shouting match.'; } },
+      { label: 'Tell your boss privately', effect: s => { P(s).job.performance = clamp(P(s).job.performance + 5, 0, 100); return 'Your boss quietly made sure you got credit.'; } },
+      { label: 'Let it go', effect: s => { adjust(s, { happiness: -4 }); return 'You let it go. It still bugs you.'; } }
+    ]
+  },
+  {
+    id: 'lottery', minAge: 18, maxAge: 99, cooldown: 3,
+    title: 'Lottery fever',
+    text: 'The jackpot is huge this week. Everyone at the corner store is buying tickets.',
+    choices: [
+      { label: 'Buy a ticket ($20)', effect: s => { adjust(s, { money: -20 }); const r = Math.random(); if (r < 0.002) { adjust(s, { money: 2000000, happiness: 30 }); return 'YOU WON THE JACKPOT! $2,000,000!'; } if (r < 0.05) { adjust(s, { money: 500 }); return 'You won $500!'; } return 'Not a single matching number.'; } },
+      { label: 'Skip it', effect: () => 'You kept your $20.' }
+    ]
+  },
+  {
+    id: 'old_friend', minAge: 25, maxAge: 80,
+    title: 'A familiar name',
+    text: 'An old school friend messages you out of the blue.',
+    choices: [
+      { label: 'Meet up', effect: s => { adjust(s, { happiness: 5 }); const f = addPerson(s, 'friend', { age: P(s).age + rand(-1, 1), closeness: 55 }); return `You caught up with ${f.first} over coffee. Like no time had passed.`; } },
+      { label: 'Leave them on read', effect: () => 'You never replied.' }
+    ]
+  },
+  {
+    id: 'charity', minAge: 18, maxAge: 99, cond: s => P(s).money >= 200,
+    setup: s => ({ amount: Math.max(50, Math.min(1000, Math.round(P(s).money * 0.05))) }),
+    title: 'A good cause',
+    text: (s, c) => `A local shelter is raising money. A ${fmtMoney(c.amount)} donation would help a lot.`,
+    choices: [
+      { label: 'Donate', effect: (s, c) => { adjust(s, { money: -c.amount, karma: 6, happiness: 3 }); return `You donated ${fmtMoney(c.amount)}.`; } },
+      { label: 'Not this time', effect: () => 'You decided not to donate.' }
+    ]
+  },
+  {
+    id: 'burnout', minAge: 18, maxAge: 70, cond: s => ST(s).stress >= 65,
+    title: 'Running on empty',
+    text: "You can't remember the last time you slept well. Something has to give.",
+    choices: [
+      { label: 'See a therapist ($800)', effect: s => { adjust(s, { money: -800, stress: -25, happiness: 5 }); return 'Therapy helped more than you expected.'; } },
+      { label: 'Take a few days off', effect: s => { adjust(s, { stress: -12 }); if (P(s).job) P(s).job.performance = clamp(P(s).job.performance - 5, 0, 100); return 'You took some time off and slept for two days straight.'; } },
+      { label: 'Push through', effect: s => { adjust(s, { stress: 6, health: -4 }); return 'You pushed through. Your body is keeping score.'; } }
+    ]
+  },
+  {
+    id: 'mugging', minAge: 16, maxAge: 85,
+    setup: s => ({ cash: Math.min(Math.max(20, Math.round(P(s).money * 0.02)), 600) }),
+    title: 'Mugged',
+    text: 'Someone steps out of an alley and demands your wallet.',
+    choices: [
+      { label: 'Hand it over', effect: (s, c) => { adjust(s, { money: -c.cash, stress: 5 }); return `You handed over ${fmtMoney(c.cash)}. At least you are safe.`; } },
+      { label: 'Fight back', effect: (s, c) => { if (statCheck(ST(s).fitness, 60)) { adjust(s, { happiness: 5 }); return 'You fought them off and they ran.'; } adjust(s, { health: -12, money: -c.cash, stress: 8 }); return 'You fought back and ended up in the hospital.'; } }
+    ]
+  },
+  {
+    id: 'distant_relative', minAge: 25, maxAge: 90, once: true, weight: 0.3,
+    setup: () => ({ amount: rand(5000, 60000) }),
+    title: 'A letter from a lawyer',
+    text: (s, c) => `A great-aunt you barely knew has passed away and left you ${fmtMoney(c.amount)}.`,
+    choices: [
+      { label: 'Accept it', effect: (s, c) => { adjust(s, { money: c.amount, happiness: 5 }); return `You inherited ${fmtMoney(c.amount)}.`; } },
+      { label: 'Give it to charity', effect: (s, c) => { adjust(s, { karma: 12, happiness: 4 }); return 'You gave the whole inheritance away. The shelter named a room after your great-aunt.'; } }
+    ]
+  },
+  {
+    id: 'spontaneous_trip', minAge: 20, maxAge: 75, cond: s => P(s).money >= 1500,
+    title: 'Last-minute flight',
+    text: 'Flights to the coast are on sale this weekend.',
+    choices: [
+      { label: 'Go ($1,500)', effect: s => { adjust(s, { money: -1500, happiness: 10, stress: -12 }); return 'You spent a weekend by the ocean. Just what you needed.'; } },
+      { label: 'Stay home', effect: () => 'You stayed home and watched travel videos instead.' }
+    ]
+  },
+  {
+    id: 'side_hustle', minAge: 19, maxAge: 60, cond: s => P(s).money >= 500,
+    title: 'Side hustle idea',
+    text: 'You could start selling handmade goods online. It would take $500 to get going.',
+    choices: [
+      { label: 'Go for it', effect: s => { adjust(s, { money: -500, stress: 3 }); if (statCheck(ST(s).smarts, 50)) { const gain = rand(1500, 8000); adjust(s, { money: gain, happiness: 6 }); return `Your shop took off. You made ${fmtMoney(gain)}.`; } return 'Nobody bought anything. Lesson learned.'; } },
+      { label: 'Not now', effect: () => 'You shelved the idea.' }
+    ]
+  },
+  {
+    id: 'noisy_neighbors', minAge: 18, maxAge: 99,
+    title: 'Noisy neighbors',
+    text: 'Your neighbors throw a loud party at 2am on a weeknight.',
+    choices: [
+      { label: 'Knock politely', effect: s => { if (chance(0.6)) return 'They apologized and turned it down.'; adjust(s, { stress: 3 }); return 'They laughed and turned it up.'; } },
+      { label: 'Call in a noise complaint', effect: s => { adjust(s, { karma: -1 }); return 'Someone came by. The party ended and the neighbors glared at you for weeks.'; } },
+      { label: 'Put in earplugs', effect: s => { adjust(s, { stress: 2 }); return 'You put in earplugs and stared at the ceiling.'; } }
+    ]
+  },
+  {
+    id: 'reunion', minAge: 28, maxAge: 70, cooldown: 10,
+    title: 'Class reunion',
+    text: 'Your high school reunion is this weekend.',
+    choices: [
+      { label: 'Go', effect: s => { adjust(s, { happiness: 4 }); if (!partnerOf(s) && chance(0.25)) { const n = addPerson(s, 'partner', { age: P(s).age, closeness: 60 }); return `You reconnected with ${n.first}, an old classmate. Sparks flew.`; } return 'Everyone looked older. So did you.'; } },
+      { label: 'Skip it', effect: () => 'You skipped the reunion.' }
+    ]
+  },
 
-  /* ---------------- District Travel (8) ---------------- */
-  { id: 'dt1', category: 'district_travel', text: 'You cross into {district}. The air changes - sharper, watchful.' },
-  { id: 'dt2', category: 'district_travel', text: '{district} looks different at this hour. Quieter. Hungrier.' },
-  { id: 'dt3', category: 'district_travel', text: 'Eyes follow you through {district}, the way they always do for someone who doesn\'t quite belong - yet.' },
-  { id: 'dt4', category: 'district_travel', text: 'The streets of {district} carry the weight of whoever controls them this week.' },
-  { id: 'dt5', category: 'district_travel', text: 'You roll into {district} and feel the familiar tension settle into your shoulders.' },
-  { id: 'dt6', category: 'district_travel', text: 'In {district}, even the streetlights seem to take sides.' },
-  { id: 'dt7', category: 'district_travel', text: 'A local kid points you toward {district} like he\'s done it a hundred times for a hundred people.' },
-  { id: 'dt8', category: 'district_travel', text: '{district} smells like rain, gasoline, and old money gone bad.' },
-
-  /* ---------------- Family (10) ---------------- */
-  { id: 'fam1', category: 'family', text: '{family} corners you at the door, wanting to talk about something that has nothing to do with business - for once.' },
-  { id: 'fam2', category: 'family', text: 'You catch {family} on the phone, voice low, conversation cut short the moment they see you.' },
-  { id: 'fam3', category: 'family', text: '{family} asks for a "small favor" that sounds anything but small.' },
-  { id: 'fam4', category: 'family', text: 'Over dinner, {family} brings up the old days - back before any of this started.' },
-  { id: 'fam5', category: 'family', text: '{family} has been spending time with people you don\'t recognize. You make a note of it.' },
-  { id: 'fam6', category: 'family', text: '{family} mentions, almost casually, that they\'ve been thinking about getting out of {city} altogether.' },
-  { id: 'fam7', category: 'family', text: 'You find {family} up late, going over numbers that aren\'t theirs to go over.' },
-  { id: 'fam8', category: 'family', text: '{family} surprises you with a small gift - the kind that means more than it should, lately.' },
-  { id: 'fam9', category: 'family', text: '{family} asks, point blank, if any of this is worth it. You don\'t have a good answer.' },
-  { id: 'fam10', category: 'family', text: 'A photo of {family} from years ago turns up in a box. Different city, different life.' },
-
-  /* ---------------- Law Enforcement (6) ---------------- */
-  { id: 'le1', category: 'lawenforcement', text: 'A familiar unmarked car idles two blocks down. Same one as last week. Coincidence, probably.' },
-  { id: 'le2', category: 'lawenforcement', text: 'Someone in a cheap suit asks too many questions at the corner store. Word travels fast.' },
-  { id: 'le3', category: 'lawenforcement', text: 'A folder with your associates\' names in it gets "accidentally" left open on a desk you weren\'t supposed to see.' },
-  { id: 'le4', category: 'lawenforcement', text: 'The local precinct gets a new commander. Everyone\'s arrangements suddenly feel less certain.' },
-  { id: 'le5', category: 'lawenforcement', text: 'A wiretap rumor spreads through {city}. True or not, people start whispering instead of talking.' },
-  { id: 'le6', category: 'lawenforcement', text: 'Federal plates show up outside a building you have business in. Nobody says a word about it.' },
-
-  /* ---------------- Loyalty / Betrayal (6) ---------------- */
-  { id: 'lb1', category: 'loyalty_betrayal', text: 'Two of your crew stop talking the moment you walk into the room.' },
-  { id: 'lb2', category: 'loyalty_betrayal', text: 'A counted stack comes up short. Nobody admits to anything.' },
-  { id: 'lb3', category: 'loyalty_betrayal', text: 'Someone\'s been asking around about your schedule. Could be nothing. Could be everything.' },
-  { id: 'lb4', category: 'loyalty_betrayal', text: 'A crew member you trusted starts making excuses to be somewhere else.' },
-  { id: 'lb5', category: 'loyalty_betrayal', text: 'Loose talk at a bar gets back to you, twisted just enough to sting.' },
-  { id: 'lb6', category: 'loyalty_betrayal', text: 'You notice a face from the {gang} drinking a little too comfortably with one of your own.' },
-
-  /* ---------------- Commission (6) ---------------- */
-  { id: 'com1', category: 'commission', text: 'The Commission convenes in a back room that smells like cigars and old grudges.' },
-  { id: 'com2', category: 'commission', text: '{boss} of the {gang} arrives late, as always, and takes the seat nobody else wants.' },
-  { id: 'com3', category: 'commission', text: 'A vote is called. Every boss at the table has already decided - the discussion is just for show.' },
-  { id: 'com4', category: 'commission', text: 'The truce on the table is fragile. Everyone at the Commission knows it. Nobody says it.' },
-  { id: 'com5', category: 'commission', text: '{boss} leans back, arms crossed, and waits to see who blinks first.' },
-  { id: 'com6', category: 'commission', text: 'Old alliances and older betrayals hang over the Commission table like smoke.' },
-
-  /* ---------------- Farm/Lab Batch Maturity (6) ---------------- */
-  { id: 'fm1', category: 'farm_maturity', text: 'The {product} operation in {district} comes in heavy this cycle - a batch worth {amount} is ready to move.' },
-  { id: 'fm2', category: 'farm_maturity', text: 'Word from {district}: the latest {product} run is done, and it\'s a good one - {amount} sitting in the back room.' },
-  { id: 'fm3', category: 'farm_maturity', text: 'Your people in {district} seal up another batch of {product}, worth {amount} once it hits the street.' },
-  { id: 'fm4', category: 'farm_maturity', text: 'The {district} operation finishes its cycle. {amount} worth of {product}, ready and waiting on distribution.' },
-  { id: 'fm5', category: 'farm_maturity', text: 'Quiet night in {district} - the {product} batch comes off the line clean, valued at {amount}.' },
-  { id: 'fm6', category: 'farm_maturity', text: 'A courier slips out of {district} before sunrise, leaving behind {amount} in fresh {product} for the distributors.' },
-
-  /* ---------------- Distribution Sale (6) ---------------- */
-  { id: 'ds1', category: 'distribution_sale', text: 'Your distributors clear {amount} moving {product} through {city} tonight - no questions asked.' },
-  { id: 'ds2', category: 'distribution_sale', text: 'The {product} moves fast across {city}. By morning, {amount} has found its way back to you.' },
-  { id: 'ds3', category: 'distribution_sale', text: 'Street-level deals add up. {city}\'s {product} trade nets you {amount} this cycle.' },
-  { id: 'ds4', category: 'distribution_sale', text: 'Your network pushes {product} through every corner of {city} that\'ll have it - {amount} in returns.' },
-  { id: 'ds5', category: 'distribution_sale', text: 'The price held, the buyers showed, and {amount} worth of {product} disappeared into {city}\'s nightlife.' },
-  { id: 'ds6', category: 'distribution_sale', text: 'A quiet but steady night for the {product} trade in {city} - {amount} cleared through your distributors.' },
-
-  /* ---------------- Bonus general flavor (extra to exceed 80) ---------------- */
-  { id: 'ex1', category: 'turn_tick', text: 'A jukebox somewhere plays a song that\'s older than half the people listening to it.' },
-  { id: 'ex2', category: 'turn_tick', text: 'The {era} grinds on around you - {eraFlavor}.' },
-  { id: 'ex3', category: 'district_travel', text: 'In {district}, the {era} feels closer than it does anywhere else in {city} - {eraFlavor}.' },
-  { id: 'ex4', category: 'post_crime_success', text: 'For once, the {era} works in your favor - {eraFlavor}.' },
-  { id: 'ex5', category: 'turn_tick', text: 'You think, not for the first time, that {city} is a city that eats its own.' },
-  { id: 'ex6', category: 'family', text: '{family} laughs at something on TV, and for a second, none of this feels real.' },
-  { id: 'ex7', category: 'lawenforcement', text: 'A patrol car slows as it passes, then keeps moving. This time.' },
-  { id: 'ex8', category: 'loyalty_betrayal', text: 'Trust, in this business, has a shelf life. Yours might be running short.' }
+  /* ---------- Middle age & seniors ---------- */
+  {
+    id: 'midlife', minAge: 40, maxAge: 55, once: true,
+    title: 'Midlife crisis',
+    text: 'You woke up and wondered what you have done with your life.',
+    choices: [
+      { label: 'Buy a sports car ($30,000)', effect: s => { adjust(s, { money: -30000, happiness: 12 }); return 'You bought a bright red convertible. You feel twenty again, sort of.'; } },
+      { label: 'Train for a marathon', effect: s => { adjust(s, { fitness: 12, health: 4, happiness: 6 }); return 'You trained for months and finished your first marathon.'; } },
+      { label: 'Take a painting class', effect: s => { adjust(s, { happiness: 6, stress: -8 }); return 'You discovered you actually love painting.'; } },
+      { label: 'Shrug it off', effect: () => 'You shrugged it off and carried on.' }
+    ]
+  },
+  {
+    id: 'chest_pain', minAge: 45, maxAge: 99,
+    title: 'Chest pains',
+    text: 'You feel a sharp pain in your chest climbing the stairs.',
+    choices: [
+      { label: 'See a doctor ($500)', effect: s => { adjust(s, { money: -500, health: 6 }); return 'The doctor caught an early warning sign and put you on medication.'; } },
+      { label: 'Ignore it', effect: s => { if (chance(0.5)) { adjust(s, { health: -15 }); return 'It got worse. You ended up in the ER.'; } return 'It went away. Probably nothing. Probably.'; } }
+    ]
+  },
+  {
+    id: 'grandchild', minAge: 40, maxAge: 99, cooldown: 4,
+    cond: s => livingPeople(s, 'child').some(c => c.age >= 23 && c.age <= 42),
+    setup: s => ({ childName: pick(livingPeople(s, 'child').filter(c => c.age >= 23 && c.age <= 42)).first }),
+    title: 'A grandchild!',
+    text: (s, c) => `${c.childName} just had a baby. You are a grandparent!`,
+    choices: [
+      { label: 'Visit right away', effect: (s, c) => { adjust(s, { happiness: 12 }); return `You held your grandchild for the first time. ${c.childName} cried.`; } },
+      { label: 'Send a gift ($500)', effect: s => { adjust(s, { money: -500, happiness: 6 }); return 'You sent a gift and a card.'; } }
+    ]
+  },
+  {
+    id: 'scam_call', minAge: 55, maxAge: 99, cond: s => P(s).money >= 2000,
+    title: 'A frantic phone call',
+    text: '"Grandma? Grandpa? It\'s me... I\'m in trouble and I need $2,000 for bail. Please don\'t tell anyone."',
+    choices: [
+      { label: 'Send the money', effect: s => { adjust(s, { money: -2000, happiness: -6 }); return 'It was a scam. The money is gone.'; } },
+      { label: 'Hang up and call family', effect: s => { adjust(s, { smarts: 1 }); return 'You called your family. Everyone was fine. It was a scam.'; } }
+    ]
+  },
+  {
+    id: 'garden', minAge: 58, maxAge: 99, once: true,
+    title: 'A patch of dirt',
+    text: 'There is an empty patch of yard out back.',
+    choices: [
+      { label: 'Start a garden', effect: s => { P(s).flags.garden = true; adjust(s, { happiness: 6, stress: -6, health: 2 }); return 'You planted tomatoes and herbs. Mornings in the garden became your favorite time.'; } },
+      { label: 'Leave it', effect: () => 'You left the yard as it was.' }
+    ]
+  },
+  {
+    id: 'layoffs', minAge: 30, maxAge: 66, cond: s => P(s).job && !P(s).job.partTime,
+    title: 'Layoffs',
+    text: 'Your company is cutting staff. HR offers a buyout to anyone who leaves voluntarily.',
+    choices: [
+      { label: 'Take the buyout', effect: s => { const pay = Math.round(jobSalary(P(s).job) * 0.5); adjust(s, { money: pay }); P(s).job = null; return `You took a ${fmtMoney(pay)} buyout and left the company.`; } },
+      { label: 'Keep your head down', effect: s => { if (P(s).job.performance < 45 && chance(0.5)) { P(s).job = null; adjust(s, { happiness: -12 }); return 'You were laid off anyway.'; } adjust(s, { stress: 4 }); return 'You survived the cuts.'; } }
+    ]
+  }
 ];
 
-function fillTemplate(state, text, extra) {
-  const era = state.meta.era === 'custom' ? (state.meta.customEraText || 'this era') : (ERAS[state.meta.era] ? ERAS[state.meta.era].label : 'this era');
-  const eraFlavor = state.meta.era === 'custom' ? (state.meta.customEraText || 'a world all its own') : (ERAS[state.meta.era] ? ERAS[state.meta.era].flavor : '');
-  const district = state.districts[state.player.currentDistrict];
-  let randomGang = null;
-  const gangIds = Object.keys(state.gangs);
-  if (gangIds.length) randomGang = state.gangs[gangIds[Math.floor(Math.random() * gangIds.length)]];
+const EVENTS_BY_ID = Object.fromEntries(EVENTS.map(e => [e.id, e]));
 
-  const map = Object.assign({
-    city: state.meta.cityName,
-    district: district ? district.name : '',
-    gang: randomGang ? randomGang.name : 'rivals',
-    boss: randomGang ? randomGang.boss.name : 'the boss',
-    era,
-    eraFlavor,
-    player: state.player.name,
-    family: extra && extra.familyMember ? `${extra.familyMember.name} (your ${extra.familyMember.relation})` : 'a relative'
-  }, extra && extra.vars ? extra.vars : {});
+/* ---------------- Engine ---------------- */
 
-  return text.replace(/\{(\w+)\}/g, (m, key) => (map[key] !== undefined ? map[key] : m));
+function resolveText(v, s, ctx) {
+  return typeof v === 'function' ? v(s, ctx) : v;
 }
 
-function pickEvent(category) {
-  const pool = EVENT_POOL.filter(e => e.category === category);
-  if (!pool.length) return null;
-  return pool[Math.floor(Math.random() * pool.length)];
+function setPendingEvent(s, id) {
+  const def = EVENTS_BY_ID[id];
+  if (!def) return;
+  const ctx = def.setup ? def.setup(s) : {};
+  s.pendingEvent = {
+    id,
+    ctx,
+    title: resolveText(def.title, s, ctx),
+    text: resolveText(def.text, s, ctx),
+    choices: def.choices.map((c, idx) => ({ idx, label: resolveText(c.label, s, ctx) }))
+  };
+  s.eventHistory[id] = s.person.age;
 }
 
-// Categories considered "major" for the 'major' AI narration frequency
-// setting - the dramatic beats worth spending AI tokens on, as opposed to
-// ambient flavor (turn ticks, travel, routine sales) covered by the
-// offline pool already.
-const MAJOR_NARRATION_CATEGORIES = new Set([
-  'post_crime_success', 'post_crime_fail', 'post_combat_win', 'post_combat_loss',
-  'operation_raid', 'commission', 'loyalty_betrayal', 'family', 'lawenforcement', 'dilemma'
-]);
+function eligibleEvents(s) {
+  const age = s.person.age;
+  return EVENTS.filter(e => {
+    if (e.milestone) return false;
+    if (age < e.minAge || age > e.maxAge) return false;
+    const last = s.eventHistory[e.id];
+    if (last !== undefined) {
+      if (e.once) return false;
+      if (age - last < (e.cooldown || 5)) return false;
+    }
+    return !e.cond || e.cond(s);
+  });
+}
 
-let _narrationFlushScheduled = false;
+function rollYearEvent(s) {
+  if (s.pendingEvent) return;
+  if (s.eventQueue.length) { setPendingEvent(s, s.eventQueue.shift()); return; }
+  const odds = s.person.age < 3 ? 0.5 : YEARLY_EVENT_CHANCE;
+  if (!chance(odds)) return;
+  const ev = weightedPick(eligibleEvents(s), e => e.weight || 1);
+  if (ev) setPendingEvent(s, ev.id);
+}
 
-// Queue an event for AI flavor narration. Events are batched and sent to the
-// AI together (see flushNarrationQueue in ai.js) rather than one request per
-// event, to keep AI calls to roughly one per turn/action regardless of how
-// many narrate() calls happen along the way.
-function queueNarration(state, category, text) {
-  if (!state.settings.apiKey) return;
-  const freq = state.settings.aiNarrationFrequency || 'all';
-  if (freq === 'off') return;
-  if (freq === 'major' && !MAJOR_NARRATION_CATEGORIES.has(category)) return;
+function resolvePendingEvent(s, idx) {
+  const pe = s.pendingEvent;
+  if (!pe) return null;
+  const def = EVENTS_BY_ID[pe.id];
+  const choice = def && def.choices[idx];
+  if (!choice) return null;
+  const result = choice.effect(s, pe.ctx) || '';
+  s.pendingEvent = null;
+  if (result) log(s, result, 'event');
+  // Chained events (e.g. graduation -> pick a major) show right away.
+  if (s.eventQueue.length && s.person.alive) setPendingEvent(s, s.eventQueue.shift());
+  return { title: pe.title, text: result };
+}
 
-  if (!state._narrationQueue) state._narrationQueue = [];
-  state._narrationQueue.push({ category, text });
-  if (state._narrationQueue.length > 6) state._narrationQueue.shift();
+/* ---------------- Shared effects ---------------- */
 
-  if (!_narrationFlushScheduled) {
-    _narrationFlushScheduled = true;
-    setTimeout(() => {
-      _narrationFlushScheduled = false;
-      flushNarrationQueue(state);
-    }, 0);
+function enrollCollege(s, majorId) {
+  const p = s.person;
+  const major = MAJORS.find(m => m.id === majorId);
+  if (p.education.level === 'none') return "You need a high school diploma or GED before applying to college.";
+  if (major.minSmarts && p.stats.smarts < major.minSmarts) {
+    return `${major.label} programs turned you down. You need more Smarts (${major.minSmarts}+). You can apply again from the Career tab.`;
   }
-}
-
-// Push a narrated event into the log. Offline text shows immediately;
-// if an API key is configured, an AI flavor line may follow in a batch.
-function narrate(state, category, extra) {
-  const evt = pickEvent(category);
-  if (!evt) return;
-  const text = fillTemplate(state, evt.text, extra);
-  state.eventLog.push(logEntry(state, text, category));
-  queueNarration(state, category, text);
-}
-
-// Apply a generic minor effect for family story events (loyalty drift)
-function applyEventOutcome(state, evt, extra) {
-  const text = fillTemplate(state, evt.text, extra);
-  state.eventLog.push(logEntry(state, text, 'family'));
-  if (extra && extra.familyMember) {
-    extra.familyMember.loyalty = clamp(extra.familyMember.loyalty + (Math.random() < 0.5 ? 2 : -2), 0, 100);
+  if (p.job && !p.job.partTime) {
+    p.job = null;
   }
-  queueNarration(state, 'family', text);
+  p.education.enrolled = 'college';
+  p.education.major = majorId;
+  p.education.collegeYears = 0;
+  p.education.grades = clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95);
+  adjust(s, { happiness: 6 });
+  return `You enrolled in college to study ${major.label}.`;
 }

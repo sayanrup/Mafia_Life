@@ -1,0 +1,196 @@
+/* ============================================================
+   LIFELINES - game state: new life, people, save/load
+   ============================================================ */
+
+const SAVE_KEY = 'lifelines_save_v1';
+const SAVE_VERSION = 1;
+
+let G = null; // the live game state
+
+function firstNameFor(gender) {
+  if (gender === 'male') return pick(FIRST_NAMES.male);
+  if (gender === 'female') return pick(FIRST_NAMES.female);
+  return pick(FIRST_NAMES.neutral);
+}
+
+function makePerson(role, opts) {
+  opts = opts || {};
+  const gender = opts.gender || pick(['male', 'female']);
+  return {
+    id: uid('p'),
+    first: opts.first || firstNameFor(gender),
+    last: opts.last || pick(LAST_NAMES),
+    gender,
+    role, // mother | father | sibling | friend | partner | spouse | child | ex
+    age: opts.age || 0,
+    closeness: opts.closeness !== undefined ? opts.closeness : rand(55, 85),
+    alive: true,
+    job: opts.job || null,
+    together: 0 // years as partner/spouse
+  };
+}
+
+function addPerson(s, role, opts) {
+  const npc = makePerson(role, opts);
+  s.people.push(npc);
+  return npc;
+}
+
+function freshPlayer(opts) {
+  const gender = opts.gender || pick(['male', 'female', 'nonbinary']);
+  const bg = BACKGROUNDS[opts.background];
+  return {
+    first: opts.first || firstNameFor(gender),
+    last: opts.last,
+    gender,
+    age: opts.age || 0,
+    birthYear: opts.birthYear,
+    city: opts.city || pick(CITIES),
+    background: opts.background,
+    alive: true,
+    stats: {
+      health: rand(80, 100),
+      happiness: clamp(rand(60, 85) + bg.happiness, 0, 100),
+      smarts: rand(20, 85),
+      looks: rand(20, 85),
+      fitness: rand(40, 70),
+      stress: rand(5, 20),
+      karma: 50
+    },
+    money: 0,
+    debt: 0,
+    education: { level: 'none', enrolled: null, grades: 0, major: null, collegeYears: 0 },
+    job: null,
+    retired: false,
+    pension: 0,
+    housing: 'parents', // parents | renting
+    flags: {},
+    cause: null
+  };
+}
+
+function newLife(opts) {
+  opts = opts || {};
+  const background = opts.background || weightedPick(Object.keys(BACKGROUNDS), k => BACKGROUNDS[k].weight);
+  const bg = BACKGROUNDS[background];
+  const last = (opts.last && opts.last.trim()) || pick(LAST_NAMES);
+  const birthYear = new Date().getFullYear();
+
+  const s = {
+    version: SAVE_VERSION,
+    generation: 1,
+    year: birthYear,
+    person: freshPlayer({
+      first: opts.first && opts.first.trim(),
+      last,
+      gender: opts.gender,
+      city: opts.city,
+      background,
+      birthYear
+    }),
+    people: [],
+    log: [],
+    used: {},            // actionKey -> true, reset every year
+    pendingEvent: null,
+    eventQueue: [],
+    eventHistory: {},    // eventId -> age last seen
+    jobBoard: [],
+    lineage: [],
+    familyWealth: bg.familyWealth,
+    banner: null
+  };
+
+  // Parents (sometimes raised by one parent)
+  const single = chance(0.15);
+  const motherAge = rand(20, 40);
+  if (!single || chance(0.7)) {
+    addPerson(s, 'mother', { gender: 'female', last, age: motherAge, job: pick(bg.parentJobs), closeness: rand(65, 95) });
+  }
+  if (!single || !s.people.length) {
+    addPerson(s, 'father', { gender: 'male', last, age: motherAge + rand(-3, 6), job: pick(bg.parentJobs), closeness: rand(60, 92) });
+  }
+  // Older siblings
+  const siblings = weightedPick([0, 1, 2], n => [45, 38, 17][n]);
+  for (let i = 0; i < siblings; i++) {
+    addPerson(s, 'sibling', { last, age: rand(1, 9), closeness: rand(45, 85) });
+  }
+
+  const p = s.person;
+  log(s, `You were born in ${p.city} to a ${bg.label.toLowerCase()}. Your name is ${p.first} ${p.last}.`, 'milestone');
+  refreshJobBoard(s);
+  return s;
+}
+
+/* ---------------- Log ---------------- */
+
+function log(s, text, tag) {
+  s.log.push({ age: s.person.age, year: s.year, text, tag: tag || 'info' });
+  if (s.log.length > 600) s.log.splice(0, s.log.length - 600);
+}
+
+/* ---------------- Helpers on state ---------------- */
+
+function livingPeople(s, role) {
+  return s.people.filter(n => n.alive && (!role || n.role === role));
+}
+function parents(s) {
+  return s.people.filter(n => n.alive && (n.role === 'mother' || n.role === 'father'));
+}
+function partnerOf(s) {
+  return s.people.find(n => n.alive && (n.role === 'partner' || n.role === 'spouse')) || null;
+}
+function adjust(s, changes) {
+  const p = s.person;
+  for (const [k, v] of Object.entries(changes)) {
+    if (k === 'money') p.money += v;
+    else if (k === 'debt') p.debt = Math.max(0, p.debt + v);
+    else if (STAT_IDS.includes(k)) p.stats[k] = clamp(p.stats[k] + v, 0, 100);
+  }
+}
+function adjustCloseness(npc, amount) {
+  if (npc) npc.closeness = clamp(npc.closeness + amount, 0, 100);
+}
+function netWorth(s) {
+  return s.person.money - s.person.debt;
+}
+function fullName(n) {
+  return `${n.first} ${n.last}`;
+}
+
+/* ---------------- Save / Load ---------------- */
+
+function saveGame() {
+  if (!G) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) { console.error('Save failed', e); }
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    return migrate(JSON.parse(raw));
+  } catch (e) {
+    console.error('Load failed', e);
+    return null;
+  }
+}
+
+function hasSave() {
+  try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+}
+
+function deleteSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+}
+
+// Fill in fields added after a save was written.
+function migrate(s) {
+  if (!s || !s.person) return null;
+  s.used = s.used || {};
+  s.eventQueue = s.eventQueue || [];
+  s.eventHistory = s.eventHistory || {};
+  s.jobBoard = s.jobBoard || [];
+  s.lineage = s.lineage || [];
+  s.version = SAVE_VERSION;
+  return s;
+}
