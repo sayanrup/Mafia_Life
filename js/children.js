@@ -247,6 +247,7 @@ function yearKid(s, n) {
     if (cost && n.age >= 4) { if (p.money >= cost) p.money -= cost; else { k.school = 'public'; log(s, `You could not pay for ${n.first}'s school. They start down the road in September.`, 'family'); } }
     if (k.custody === 'away') { if (p.money >= 6000) p.money -= 6000; adjustCloseness(n, -3); }
     const spent = k.lastYear;
+    if (p.job && ['four', 'half'].includes(p.job.hours) && k.custody === 'home') k.up = clamp(k.up + (p.job.hours === 'half' ? 3 : 1), 0, 100);
     k.lastYear = false;
     if (!spent && n.age >= 1) { k.up = clamp(k.up - (p.prison ? 6 : 4), 0, 100); adjustCloseness(n, -2); }
     k.up = clamp(Math.round(k.up + (42 - k.up) * 0.05), 0, 100);
