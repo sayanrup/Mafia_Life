@@ -67,8 +67,6 @@ const ACTIVITIES = [
     run: s => { adjust(s, { happiness: 6, stress: -5, health: -2 }); if (!partnerOf(s) && chance(0.15)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-3, 3), 16, 99), closeness: 50 }); return `You met ${n.first} on the dance floor. You're seeing each other now.`; } return 'You had a wild night out.'; } },
   { id: 'vacation', group: 'Leisure', label: 'Take a vacation', desc: 'Happiness up, stress way down. $2,500.', minAge: 18, cost: () => 2500,
     run: s => { adjust(s, { happiness: 12, stress: -20 }); return `You took a trip to ${pick(['the mountains', 'a tropical island', 'a big European city', 'a quiet lake cabin', 'a desert road trip'])}.`; } },
-  { id: 'hobby', group: 'Leisure', label: 'Pick up a hobby', desc: 'Happiness up, stress down.', minAge: 8,
-    run: s => { adjust(s, { happiness: 4, stress: -4 }); return `You got into ${pick(['guitar', 'painting', 'baking', 'chess', 'photography', 'gardening', 'rock climbing', 'woodworking'])}.`; } },
   { id: 'gig', group: 'Leisure', label: 'Pick up gig work', desc: 'Quick cash, a bit of stress.', minAge: 16,
     run: s => { const pay = rand(300, 1200); adjust(s, { money: pay, stress: 3 }); return `You picked up gig work and earned ${fmtMoney(pay)}.`; } },
 

@@ -155,6 +155,11 @@ function meetsJobRequirements(s, career) {
   if (career.cleanRecord && p.crime.record > 0) return 'Needs a clean criminal record';
   if (career.minSmarts && p.stats.smarts < career.minSmarts) return `Needs Smarts ${career.minSmarts}+`;
   if (career.minFitness && p.stats.fitness < career.minFitness) return `Needs Fitness ${career.minFitness}+`;
+  if (career.minCreative && p.stats.creative < career.minCreative) return `Needs Creative ${career.minCreative}+`;
+  if (career.hobby && !(p.hobbies && p.hobbies.active.includes(career.hobby))) {
+    const h = typeof HOBBIES_BY_ID !== 'undefined' ? HOBBIES_BY_ID[career.hobby] : null;
+    return `Needs the ${h ? h.label : career.hobby} hobby`;
+  }
   return null;
 }
 

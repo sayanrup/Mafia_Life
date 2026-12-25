@@ -84,6 +84,11 @@ function uiGoStraight() {
 
 function uiActivity(id) { commit(doActivity(G, id)); }
 function uiLawLieLow() { commit(lieLow(G)); }
+function uiStartHobby(id) { commit(startHobby(G, id)); }
+function uiDropHobby(id) { commit(dropHobby(G, id)); }
+function uiCheckup() { commit(fullCheckup(G)); }
+function uiTreat(id) { commit(treatCondition(G, id)); }
+function uiInsurance(tier) { commit(setInsurance(G, tier)); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }
