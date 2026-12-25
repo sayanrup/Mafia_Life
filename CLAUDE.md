@@ -2,7 +2,7 @@
 
 ## What this is
 
-**Second Chance** (renamed from the placeholder "Lifelines"): a year-by-year life simulator (genre reference: life sims such as Life-Legacy; the owner's favorite is "Verdant Life Sim"). It's vanilla JS, HTML and CSS with no build step and no backend. It's served as a static site on GitHub Pages from `main` at https://sayanrup.github.io/Second_Chance/ (repo `sayanrup/Second_Chance`, renamed from `Mafia_Life`).
+**Second Chance** (renamed from the placeholder "Lifelines"): a year-by-year life simulator (genre reference: life sims such as Life-Legacy; the owner's favorite is "Verdant Life Sim"). It's vanilla JS, HTML and CSS with no build step and no backend. It's served as a static site on GitHub Pages from `main`. The repo is still `sayanrup/Mafia_Life` (live at https://sayanrup.github.io/Mafia_Life/). The owner chose to rename it to `Second_Chance`, which would move the site to https://sayanrup.github.io/Second_Chance/ (the README already uses that URL), but the rename hasn't happened yet.
 
 The repo started as **Underworld**, a mafia management game. It lives in `legacy/` and is now **merged in as the crime career**. The life sim's Crime tab loads `legacy/index.html?embed=1` in an iframe.
 
@@ -31,7 +31,7 @@ Scripts load in this order from `index.html`, all as globals:
 - `js/events.js`: the `EVENTS` array (`{id, minAge, maxAge, once, cooldown, weight, cond, setup, title, text, choices[{label, effect(s, ctx) -> result text}]}`, where `milestone: true` means queued by the sim only), plus the engine (`setPendingEvent`, `rollYearEvent`, `resolvePendingEvent`) and `enrollCollege`
 - `js/crime.js` (after actions.js): `MISCHIEF` activities (group "Mischief"; success builds `stats.crime` "Street Smarts", getting caught builds `crime.record`), prison (`sendToPrison`, `yearPrison`, `PRISON_ACTIVITIES` with `prisonOnly`, and activities flagged `prison` stay allowed inside), `yearCrime` (resets `monthsLeft`; a pending arrest becomes prison), `CRIME_ORIGINS`/`crime_entry` event, `startCrimeCareer`, `goStraight`, `CRIME_BRIDGE` (exposed on `window`), crime events pushed into `EVENTS`/`EVENTS_BY_ID`
 - `js/actions.js`: `ACTIVITIES`, `personActions`/`doPersonAction`, `applyForJob`, `careerAction`. Each action can be used once per year via `s.used`
-- `js/ui.js`: `render()`; tabs are Life, Activities, People, Career, Settings; event modal; death screen
+- `js/ui.js`: `render()`; tabs are Life, Activities, People, Career, Settings (Phase 1 relabels them Actions, Work, More); event modal; death screen
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
@@ -48,17 +48,41 @@ Conventions:
 - No CI is configured on the repo.
 - Keep README.md up to date with features when they change.
 
-## Revamp roadmap
+## History so far
 
-1. ~~Core loop: stages, stats, Age Up, events, activities, people, school and jobs, death, heir~~ (PR #46)
-2. Deeper school and careers
-3. Richer relationships and living NPCs (NPC goals, grudges, gossip)
-4. Many more events (target 300+) and a "this year" attention panel
-5. Legacy depth: traits, ambitions/life goals, achievements, life summary
-6. ~~Crime as an opt-in career (embedded Underworld)~~
-7. Economy cycles, houses and cars, investing
-8. Polish: themes, onboarding, optional AI narration (the legacy game has an OpenRouter narration module to reuse)
+| PR | What shipped |
+| --- | --- |
+| #46 | The life sim core loop (stages, stats, Age Up, events, activities, people, school, jobs, death, heir); the mafia game moved to `legacy/` |
+| #47 | Renamed to Second Chance; the mafia game merged in as the crime career (iframe + `embed.js`); childhood mischief, criminal record, prison |
+| #48 | `docs/DESIGN.md` and the 7 Haiku build prompts in `docs/haiku/` (docs only, no code changes) |
 
-Owner wants Verdant Life Sim style gameplay (https://verdantlifesim.com/play) folded in. That host was blocked by the session network policy at first, so its features haven't been surveyed yet.
+## The plan: docs/DESIGN.md and docs/haiku/
+
+- **`docs/DESIGN.md` is the source of truth** for the final game. It has:
+  - a feature catalog consolidated from Verdant Life Sim's wiki and changelog, plus a human tester's notes, with each feature marked Have, P1-P7 or Later
+  - the final tabs and yearly loop
+  - the merged crime path (section 5)
+  - the registry architecture (section 6)
+  - balance targets and the Later list
+- The full Verdant breakdown is in the owner's Claude Doc "Verdant Life Sim: complete feature breakdown" (https://claude.ai/artifact/AUrJMnZGgXdUYo2FoGGxTY). verdantlifesim.com is reachable from the "Mafia_Life" cloud environment; its wiki data lives at `/js/wiki-data.js` and its changelog at `/js/changelog-data.js`.
+- **`docs/haiku/`** holds 7 phase prompts for Claude Haiku (low effort), meant to be run in order, one per session, with `00_README.md` as the entry point. The phases:
+  1. Foundation: `js/registry.js` with `registerSystem`, `registerTab`, `registerStatus` and `defineActionGroup`; Actions as category tiles with yearly caps; Creative and IQ; Space to age up; story filters
+  2. 37 more actions (`js/actions_more.js`)
+  3. The law system and merged crime path (`js/law.js`): heat, an offense list, court cases, lawyers, pleas, probation, petty crime, a Law tab; mafia arrests go to court
+  4. Hobbies, health conditions, insurance, Lifestyle tab (`js/lifestyle.js`)
+  5. Partner traits, trust, passion, dates, grudges, affairs (`js/love.js`)
+  6. Bank, credit, loans, homes, mortgages, Money tab (`js/money.js`)
+  7. Life goals, will, legacy score, This Year panel (`js/legacy.js`)
+- **Status: none of the phases have been run yet.** The code on `main` is still the pre-Phase-1 game.
+- **How the prompts were made.** Each phase was implemented and tested in a scratch clone (snapshots p0 = 3d7d725, then p1-p7). A generator turned each snapshot diff into steps: whole files for new files, and FIND/REPLACE blocks widened until unique, with the line number where FIND starts at that moment. A verifier re-applied the markdown to a clean copy and checked for byte-identical output. Finally, a dress rehearsal applied all 7 prompts in sequence to a fresh copy of the repo and ran each phase's verify commands.
+- **The generator scripts and snapshots were scratch-only and are not in the repo.** If the code on `main` changes before a phase is run, its FIND blocks may stop matching. Regenerate the prompts from new snapshots then; don't hand-edit them. The method is in `docs/haiku/00_README.md` section 8.
+- **Checks.** `docs/haiku/smoke.js` takes a base URL, a fixture and an optional check file. It walks the real UI, opens every tab, runs 40 random lives and loads an old save; the phase checks are in `docs/haiku/checks/`. Its later-phase calls are guarded with `typeof`, so the same script works at every phase.
+- **When phases land, update this file.** Replace the code layout above with the registry-based layout in `docs/DESIGN.md` section 6.4.
+
+## Owner preferences (learned)
+
+- Wants depth comparable to Verdant Life Sim, with the mafia game as the deep crime path.
+- Values planning quality highly. For big work they ask for a detailed plan first, then execution. They use cheaper models (Haiku) to execute prompts written by a stronger model, and expect zero-error, fully verified instructions.
+- Plain status updates; "merge to main" (or "merge"/"live it") means squash-merge the open PR.
 
 Open questions the owner hasn't answered yet: real-world vs fictional setting, tone.

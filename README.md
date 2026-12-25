@@ -2,7 +2,7 @@
 
 A year-by-year life simulator that runs entirely in your browser. No build step, no backend. Just open `index.html`.
 
-**[Play it here](https://sayanrup.github.io/Second_Chance/)**
+**[Play it here](https://sayanrup.github.io/Mafia_Life/)** (the address becomes `/Second_Chance/` once the repository is renamed)
 
 You're born, grow up, go to school, find work, fall in love, raise a family, and eventually die. Then you can carry on as one of your children.
 
@@ -42,16 +42,31 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
 | `js/ui.js` | Rendering |
 | `js/main.js` | UI handlers and boot |
+| `docs/` | Design and build plan (see below) |
 
 Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
+## Docs
+
+| File | What it is |
+|---|---|
+| [`docs/DESIGN.md`](docs/DESIGN.md) | The final game: consolidated feature catalog (from Verdant Life Sim and a play-tester's notes), screens and yearly loop, the merged crime path, architecture, balance targets, build phases |
+| [`docs/haiku/00_README.md`](docs/haiku/00_README.md) | How to run the 7 build prompts with Claude Haiku (one phase per session), rules and troubleshooting |
+| `docs/haiku/01_foundation.md` ... `07_legacy.md` | The step-by-step build prompts: create-file steps and exact find-and-replace steps with line numbers |
+| `docs/haiku/smoke.js`, `checks/`, `fixture_old_save.json` | Automated checks each phase runs before it is committed |
+
 ## Roadmap
 
-1. ~~Core loop: life stages, stats, Age Up, death~~ (this version)
-2. Deeper school and careers
-3. Richer relationships and living NPCs
-4. Hundreds more events and a "this year" panel
-5. Fuller legacy: traits, ambitions, achievements
-6. ~~Crime as an opt-in career, using the Underworld systems~~ (done)
-7. Economy cycles, assets (houses, cars), investing
-8. Polish: themes, onboarding, optional AI narration
+The full design (consolidated from Verdant Life Sim and a play-tester's notes) is in [`docs/DESIGN.md`](docs/DESIGN.md). The next 7 build phases are scripted as step-by-step prompts in [`docs/haiku/`](docs/haiku/00_README.md). Each was tested before it was written down.
+
+1. Foundation: system registry, action categories with yearly limits, Creative stat and IQ, keyboard Age Up, story filters
+2. Verdant-style action options (study, exercise, wellbeing, socializing, self-care, chores, volunteering)
+3. Law and the merged crime path: heat, courts, lawyers, plea deals, probation, petty crime
+4. Lifestyle: hobbies, health conditions, insurance
+5. Love and memory: partner traits, dates, grudges, affairs
+6. Money: bank, credit score, loans, homes and mortgages
+7. Legacy: life goals, will, legacy score, This Year panel
+
+Status: designed and scripted, not built yet. Phases are run in order with Claude Haiku using `docs/haiku/00_README.md`.
+
+Later: hustles, businesses, stocks, vehicles, travel, fame (see `docs/DESIGN.md` section 9).
