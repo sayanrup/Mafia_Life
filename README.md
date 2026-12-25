@@ -10,8 +10,8 @@ You're born, grow up, go to school, find work, fall in love, raise a family, and
 
 ## How it plays
 
-- **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–3 choices.
-- **Activities**: study, work out, meditate, read, go on dates, party, volunteer, take vacations, pick up gig work, move out, adopt. Each one can be done once per year.
+- **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 41 life events, from your first word to grandkids, plus graduation and college-major milestones.
+- **Activities**: 19 in total, including study, work out, meditate, read, go on dates, party, volunteer, take vacations, pick up gig work, move out and adopt. Each one can be done once per year.
 - **People**: parents, siblings, friends, partners, spouses, children and exes, each with a relationship meter. Chat, spend time, give gifts, ask for money, argue, propose, try for a baby, divorce.
 - **Career**: elementary school, then high school, then college (8 majors) or a GED. There are 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension.
 - **Money**: take-home pay, rent, the cost of raising kids, student debt with interest, and inheritance from your parents.
