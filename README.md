@@ -47,11 +47,14 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 ## Roadmap
 
-1. ~~Core loop: life stages, stats, Age Up, death~~ (this version)
-2. Deeper school and careers
-3. Richer relationships and living NPCs
-4. Hundreds more events and a "this year" panel
-5. Fuller legacy: traits, ambitions, achievements
-6. ~~Crime as an opt-in career, using the Underworld systems~~ (done)
-7. Economy cycles, assets (houses, cars), investing
-8. Polish: themes, onboarding, optional AI narration
+The full design (consolidated from Verdant Life Sim and a play-tester's notes) is in [`docs/DESIGN.md`](docs/DESIGN.md). The next 7 build phases are scripted as step-by-step prompts in [`docs/haiku/`](docs/haiku/00_README.md). Each was tested before it was written down.
+
+1. Foundation: system registry, action categories with yearly limits, Creative stat and IQ, keyboard Age Up, story filters
+2. Verdant-style action options (study, exercise, wellbeing, socializing, self-care, chores, volunteering)
+3. Law and the merged crime path: heat, courts, lawyers, plea deals, probation, petty crime
+4. Lifestyle: hobbies, health conditions, insurance
+5. Love and memory: partner traits, dates, grudges, affairs
+6. Money: bank, credit score, loans, homes and mortgages
+7. Legacy: life goals, will, legacy score, This Year panel
+
+Later: hustles, businesses, stocks, vehicles, travel, fame (see `docs/DESIGN.md` section 9).
