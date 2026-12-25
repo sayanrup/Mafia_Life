@@ -118,7 +118,7 @@ function rentCost(s) {
 
 function mortgageRate(s) {
   const c = s.person.bank ? s.person.bank.credit : 650;
-  return clamp(Math.round((0.035 + (780 - c) / 280 * 0.055) * 1000) / 1000, 0.035, 0.09);
+  return clamp(Math.round((0.035 + (780 - c) / 280 * 0.055) * 1000) / 1000, 0.035, 0.09) - (onBoard(s, 'bank') ? 0.005 : 0);
 }
 // Fixed yearly payment that pays a loan off over `years`.
 function annuity(principal, rate, years) {

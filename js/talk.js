@@ -163,7 +163,9 @@ registerAct('talk_reply', (s, id, r) => {
 });
 
 // Shown at the top of a person's popup.
-function personPopupExtra(s, n) {
+// Other files add to a person's popup: PERSON_EXTRA_HOOKS.push((s, n) => html)
+function personPopupExtra(s, n) { return PERSON_EXTRA_HOOKS.map(f => f(s, n)).join('') + talkExtra(s, n); }
+function talkExtra(s, n) {
   ensureTalk(n);
   const m = n.memories[n.memories.length - 1];
   return `<div class="pills"><span class="pill">${NATURES[n.nature].label}</span><span class="pill">${MOODS[n.mood].label}</span></div>${m ? `<p class="small muted">${esc(n.first)} still talks about ${m.text}, when you were ${m.age}.</p>` : ''}<div style="height:8px"></div>`;

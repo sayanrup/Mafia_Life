@@ -25,7 +25,7 @@ function creditLabel(c) {
 // Interest on debt: 4% with perfect credit, up to 15% with the worst.
 function debtRate(s) {
   const c = s.person.bank ? s.person.bank.credit : 650;
-  return Math.round((0.04 + (850 - c) / 550 * 0.11) * 1000) / 1000;
+  return Math.round((0.04 + (850 - c) / 550 * 0.11 - (onBoard(s, 'bank') ? 0.005 : 0)) * 1000) / 1000;
 }
 
 function loanLimit(s) {
@@ -176,7 +176,7 @@ function renderMoneyTab() {
   const flowRows = flows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span class="${v < 0 ? 'debt' : ''}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div>`).join('')
     || '<div class="muted small">No money coming in or going out yet.</div>';
   const total = netWorth(G);
-  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)]];
+  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)]];
   const owned = total + p.debt;
   return `
     <div class="card">

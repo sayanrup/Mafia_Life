@@ -148,7 +148,8 @@ function timeWithEveryone(s, group) {
   return { ok: true, text };
 }
 
-function renderPeopleTools() {
+function renderPeopleTools() { return PEOPLE_TOOL_HOOKS.map(f => f(G)).join('') + everyoneCard(); }
+function everyoneCard() {
   if (G.person.age < 6) return '';
   const btn = id => usedThisYear(G, 'everyone_' + id)
     ? `<span class="muted small done">${EVERYONE_GROUPS[id].label}: done</span>`

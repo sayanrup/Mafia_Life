@@ -74,9 +74,7 @@ const ACTIVITIES = [
   { id: 'move_out', group: 'Life', label: 'Move out', desc: 'Rent what you can afford, about a third of your pay. Choose a place under Property.', minAge: 18, cond: s => s.person.housing === 'parents',
     run: s => { s.person.housing = 'renting'; adjust(s, { happiness: 6 }); return 'You moved into your own apartment.'; } },
   { id: 'move_home', group: 'Life', label: 'Move back home', desc: 'Save on rent. Pride takes a hit.', minAge: 18, cond: s => s.person.housing === 'renting' && parents(s).length > 0,
-    run: s => { s.person.housing = 'parents'; adjust(s, { happiness: -4 }); return 'You moved back in with your parents.'; } },
-  { id: 'adopt', group: 'Life', label: 'Adopt a child', desc: 'Costs $15,000.', minAge: 25, maxAge: 55, cost: () => 15000,
-    run: s => { const c = addPerson(s, 'child', { age: rand(0, 6), last: s.person.last, closeness: 70 }); adjust(s, { happiness: 12 }); return `You adopted ${c.first}, age ${c.age}. Welcome home!`; } }
+    run: s => { s.person.housing = 'parents'; adjust(s, { happiness: -4 }); return 'You moved back in with your parents.'; } }
 ];
 
 function availableActivities(s) {
@@ -202,9 +200,9 @@ function doPersonAction(s, personId, actId) {
     case 'baby':
       if (n.age > 48) return { ok: false, text: 'That ship may have sailed. You could adopt instead.' };
       if (chance(0.4)) {
-        const kid = addPerson(s, 'child', { age: 0, last: p.last, closeness: 80 });
-        adjust(s, { happiness: 12, stress: 5 });
-        text = `You and ${n.first} welcomed a baby: ${kid.first}!`;
+        p.expecting.push({ kind: 'born', left: 1, partnerId: n.id });
+        adjust(s, { happiness: 8 });
+        text = `${n.first} came out of the bathroom holding a small stick, and could not speak. There is a baby coming.`;
       } else {
         text = 'No baby this year. Maybe next year.';
       }

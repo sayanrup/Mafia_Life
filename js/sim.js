@@ -8,6 +8,7 @@ function ageUp(s) {
   const p = s.person;
   if (!p.alive || s.pendingEvent) return;
 
+  for (const fn of YEAR_END_HOOKS) fn(s);
   s.used = {};
   s.groupUsed = {};
   s.banner = null;
@@ -220,9 +221,6 @@ function yearPeople(s) {
       continue;
     }
 
-    if (n.role === 'child' && n.age === 18) {
-      log(s, `${n.first} turned 18 and moved out.`, 'family');
-    }
     if (n.role === 'partner' && n.closeness < 15 && chance(0.5)) {
       n.role = 'ex';
       log(s, `${n.first} broke up with you.`, 'love');
@@ -251,6 +249,7 @@ function divorce(s, spouse, reason) {
   spouse.role = 'ex';
   spouse.together = 0;
   log(s, `${reason} The settlement cost you ${fmtMoney(lost)}.`, 'love');
+  if (s.people.some(n => n.alive && n.role === 'child' && n.age < 18) && !s.eventQueue.includes('custody')) s.eventQueue.push('custody');
   adjust(s, { happiness: -15, stress: 10 });
 }
 

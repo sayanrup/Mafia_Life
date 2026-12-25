@@ -51,6 +51,7 @@ function legacyBreakdown(s) {
   add('Life goal reached', p.goal && p.goal.done ? 100 : 0);
   add('Legacy actions', p.legacyBonus || 0);
   add('Milestones', milestonePoints(s));
+  if (s.house) add('Standing of your House', Math.max(s.house.standing, s.house.feared) / 3);
   const w = willOf(s);
   if (w.charity) add('Left to charity', Math.min(150, Math.round(Math.max(0, netWorth(s)) * w.charity / 4000)));
   if (p.law) {
@@ -171,6 +172,7 @@ function renderThisYear() {
   const p = G.person;
   if (!p.alive || p.age < 5) return '';
   const tips = [];
+  const s2 = p.age >= 18 ? G.house : null;
   const groups = {};
   for (const a of availableActivities(G)) groups[a.group] = true;
   const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
@@ -189,6 +191,8 @@ function renderThisYear() {
   if (p.job && typeof specOf === 'function' && specOf(p.job) && !p.job.partTime && specMovesLeft(G) === SPEC_MOVES) tips.push('You have three moves to make in your career.');
   for (const h of p.hustles.list) if (!h.paused && h.work && h.work.progress >= 100) tips.push(`"${esc(h.work.name)}" is ready. Polish it, or let it go.`);
   for (const b of p.biz) if (b.cash < bizCosts(b) * 0.05) tips.push(`The till at ${esc(b.name)} is nearly empty.`);
+  if (s2 && s2.boards.some(b => !usedThisYear(G, 'house_vote_' + b.id))) tips.push('A board is waiting for your vote (Giving, under Fortune).');
+  if (s2 && !s2.feud && houseTier(G) >= 1 && SEASON.every(e => !usedThisYear(G, 'house_season_' + e[0]))) tips.push('The season has started without you (The House).');
   for (const h of p.homes) if (h.applicants && h.applicants.length && !h.tenant) tips.push(`Three people want to rent your ${h.name.toLowerCase()}. Choose one.`);
   if (p.estate) { if (p.estate.debt > 0) tips.push(`${esc(p.estate.name)} is ${fmtMoney(p.estate.debt)} behind on its bills.`); for (const d of p.estate.devs) if (!d.frozen && ((d.step === 'permission' && !d.mix) || d.step === 'money' || (d.step === 'build' && !d.builder) || (d.step === 'sell' && !d.plan))) tips.push(`${esc(d.name)} is waiting for you to decide something (Building, under Money).`); }
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
