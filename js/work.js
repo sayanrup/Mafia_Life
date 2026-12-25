@@ -129,6 +129,7 @@ function applyBlocker(s, idx) {
   const post = s.jobBoard[idx];
   if (!post) return 'That opening is gone.';
   if (p.prison) return 'Not from in here.';
+  if (isPro(s) && !post.partTime) return 'You already have a contract, in sport.';
   if (p.education.enrolled && !p.education.evening && !post.partTime) return 'You can only work part-time while you study.';
   if (usedThisYear(s, 'apply_' + post.careerId)) return "You've already applied there this year.";
   if ((s.applied || 0) >= 4) return 'Four applications a year is enough for anyone. Try again next year.';

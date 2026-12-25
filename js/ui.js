@@ -25,17 +25,17 @@ const TABS = [
 const HUBS = [
   { id: 'life', label: 'Home', icon: '⚡', tabs: ['life', 'lifestyle', 'legacy'] },
   { id: 'people', label: 'People', icon: '👪', tabs: ['people', 'love', 'tree', 'pets'] },
-  { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'fame', 'school'] },
+  { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'sport', 'fame', 'school'] },
   { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'invest', 'property', 'estate'] },
   { id: 'shop', label: 'Shop', icon: '🛒', tabs: ['mall', 'garage', 'travel'] },
   { id: 'fortune', label: 'Fortune', icon: '👑', tabs: ['house', 'giving', 'office'] },
   { id: 'law', label: 'Streets', icon: '🌃', tabs: ['inside', 'streets', 'law', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
-const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
+const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
 const EVERYTHING_GROUPS = [
   ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'love', 'tree', 'pets', 'lifestyle']],
-  ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'fame', 'school']],
+  ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'sport', 'fame', 'school']],
   ['Money and assets', '#4fa67f', ['money', 'bank', 'invest', 'property', 'estate']],
   ['Things', '#c97bb0', ['mall', 'garage', 'travel']],
   ['Fortune', '#d17c93', ['house', 'giving', 'office']],
@@ -50,7 +50,7 @@ const LOG_FILTERS = {
   money: { label: 'Money', icon: '💵', tags: ['money'] },
   people: { label: 'People', icon: '❤️', tags: ['social', 'love', 'family', 'death'] },
   health: { label: 'Health', icon: '🩺', tags: ['health'] },
-  work: { label: 'Work', icon: '💼', tags: ['career', 'school'] }
+  work: { label: 'Work', icon: '💼', tags: ['career', 'school', 'sport'] }
 };
 
 function render() {
@@ -242,7 +242,7 @@ function renderTopBar() {
   const ill = p.medical ? p.medical.conditions.filter(c => c.known && !c.treated).length : 0;
   if (ill) pills.push(['warn', '🩺', `${ill} health condition${ill > 1 ? 's' : ''}`]);
   const doing = p.prison ? ['⛓️', 'In prison', 'law'] : p.job ? ['💼', jobTitle(p.job), 'career'] : p.education.enrolled ? ['🎓', `In school, grade ${gradeLetter(p.education.grades)}`, 'school']
-    : p.retired ? ['🌴', 'Retired', 'career'] : p.age >= 16 ? ['🔎', 'Looking for work', 'career'] : ['🍼', p.age < 5 ? 'Growing up' : 'Being a child', 'life'];
+    : sportTitle(G) ? [SPORTS[p.sport.id][1], sportTitle(G), 'sport'] : p.retired ? ['🌴', 'Retired', 'career'] : p.age >= 16 ? ['🔎', 'Looking for work', 'career'] : ['🍼', p.age < 5 ? 'Growing up' : 'Being a child', 'life'];
   const size = SETTINGS.stats || 'full';
   return `<section class="panel who-panel"><div class="who"><div class="avatar">${renderAvatar(p.look, p.age)}</div>
       <div class="who-text"><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub caps">${G.year} &middot; ${stageFor(p.age).label}${G.generation > 1 ? ` &middot; Gen ${G.generation}` : ''}</div>
