@@ -6,7 +6,12 @@
    s.homeMarket = [{ id, name, tier, kind, area, price, cond, fault, deal }]
    person.homes = [{ id, name, tier, kind, area, value, mortgage, rate,
      years, rented, cond, fault, rentLevel, tenant, work, done: [],
-     paid, spent, units, sale, short (holiday let), applicants: [] }]
+     paid, spent, units, sale, short (holiday let), applicants: [],
+     co (belongs to the property company, js/estate.js),
+     flats, pool: { filled, mood } }]
+   tenant = { name, type, years, bond, owed, lease (years left), rent }
+   Buildings, and homes past your fifth letting, use `pool` instead of
+   a named tenant.
    person gains rental (where you rent), agent (letting agent id),
      landlord: { rent, years }, propertyMarks: [], projects: []
    ============================================================ */
@@ -102,10 +107,11 @@ const RENTALS = [
 function rentCost(s) {
   const p = s.person;
   const r = RENTALS.find(x => x.id === p.rental);
-  if (r) return r.cost;
+  const k = p.tenancy ? p.tenancy.factor : 1;
+  if (r) return Math.round(r.cost * k);
   // Nobody chose a place yet: people take what they can afford, up to a one-bed.
   const third = (p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0) / 3;
-  return clamp(Math.round(third / 100) * 100, RENTALS[0].cost, RENT_PER_YEAR);
+  return clamp(Math.round(third / 100) * 100, RENTALS[0].cost, RENT_PER_YEAR) * k;
 }
 
 /* ---------------- Numbers ---------------- */
@@ -131,10 +137,24 @@ function marketRent(s, h) {
   const boost = h.done.reduce((t, id) => t + (RENO_BY_ID[id] ? RENO_BY_ID[id][5] : 0), 0);
   return Math.round(h.value * base * (h.units > 1 ? 1.25 : 1) * areaPhase(s, h.area).rent * (0.55 + 0.45 * Math.min(1, h.cond / 70)) * (1 + boost / 400));
 }
-function renoCost(h, r) { return Math.round(r[3] * clamp(Math.pow(h.value / 300000, 0.5), 0.6, 6) / 100) * 100; }
+function renoCost(h, r) { return Math.round(r[3] * Math.max(0.5, Math.pow(h.value / 300000, 0.85)) / 100) * 100; }
 function depositPct(s, kind) {
   const c = s.person.bank.credit;
   return (c >= 740 ? 0.1 : c >= 640 ? 0.15 : 0.2) + (kind === 'shop' || kind === 'block' || kind === 'land' ? 0.1 : 0);
+}
+// Whose money pays for this home: yours, or the company's.
+function purseOf(s, h) { return h.co && s.person.estate ? s.person.estate : s.person; }
+function flatsOf(h) { return h.flats || (h.kind === 'block' ? (h.units > 1 ? h.units : 6) : 1); }
+function occupied(h) { return !!h.tenant || !!(h.pool && h.pool.filled > 0); }
+const NAMED_LETS = 5;
+function usesPool(s, h) { return flatsOf(h) >= 3 || s.person.homes.filter(x => x !== h && x.rented && !x.pool && !x.short).length >= NAMED_LETS; }
+// This year's rent if everybody pays, after the agent's fee.
+function homeRentNow(s, h) {
+  const fee = s.person.agent ? 1 - AGENTS[s.person.agent].fee : 1;
+  if (h.short || !h.rented) return h.short ? Math.round(marketRent(s, h)) : 0;
+  if (h.pool) return Math.round(marketRent(s, h) * h.rentLevel * h.pool.filled / flatsOf(h) * fee);
+  if (!h.tenant) return 0;
+  return Math.round((h.tenant.lease > 0 && h.tenant.rent ? h.tenant.rent : marketRent(s, h) * h.rentLevel) * fee);
 }
 function livesIn(s, h) { return s.person.housing === 'owned' && s.person.homeId === h.id; }
 function homeById(s, id) { return s.person.homes.find(h => h.id === id); }
@@ -201,7 +221,8 @@ function moveInto(s, homeId, quiet) {
   const h = homeById(s, homeId);
   if (!h) return { ok: false, text: 'You do not own that home.' };
   if (!['house', 'flat'].includes(h.kind)) return { ok: false, text: 'Nobody could live there. You checked.' };
-  if (h.tenant) return { ok: false, text: 'Someone lives there already. They pay you for it.' };
+  if (occupied(h)) return { ok: false, text: 'Someone lives there already. They pay you for it.' };
+  if (h.co) return { ok: false, text: 'It belongs to the company. Take it out of the company first.' };
   h.rented = false;
   p.housing = 'owned';
   p.homeId = homeId;
@@ -215,25 +236,30 @@ function toggleRent(s, homeId) {
   if (livesIn(s, h)) return { ok: false, text: 'You live there. Move out before letting it.' };
   h.short = false;
   h.applicants = [];
-  if (h.rented) { h.rented = false; const t = h.tenant; h.tenant = null; return { ok: true, text: t ? `${t.name} moved out of your ${h.name.toLowerCase()}.` : `Your ${h.name.toLowerCase()} is off the letting market.` }; }
+  if (h.rented) { h.rented = false; const t = h.tenant; h.tenant = null; if (h.pool) { h.pool = null; return { ok: true, text: `Your ${h.name.toLowerCase()} is empty. You can hear the pipes.` }; } return { ok: true, text: t ? `${t.name} moved out of your ${h.name.toLowerCase()}.` : `Your ${h.name.toLowerCase()} is off the letting market.` }; }
   h.rented = true;
   h.sale = null;
+  if (usesPool(s, h)) { h.pool = { filled: 0, mood: 60 }; return { ok: true, text: flatsOf(h) > 1 ? `All ${flatsOf(h)} homes are on the market. They will fill when you age up.` : 'You have enough homes now that they are run as a list, not as people. This one will fill when you age up.' }; }
   if (!s.person.agent) makeApplicants(s, h);
   return { ok: true, text: s.person.agent ? `Your agent has listed your ${h.name.toLowerCase()}. A tenant should arrive when you age up.` : `You put a card in the window. Three people have already rung about your ${h.name.toLowerCase()}. Open it again to choose.` };
 }
+function saleTax(s, h, price) { return livesIn(s, h) ? 0 : Math.max(0, Math.round((price * 0.97 - h.paid - h.spent) * 0.18)); }
 // Sell right away for `price` (default: what a buyer would pay today).
 function sellHome(s, homeId, price) {
   const p = s.person;
   const h = homeById(s, homeId);
   if (!h) return { ok: false, text: 'You do not own that home.' };
   const got = price || saleValue(h);
-  const proceeds = Math.round(got * 0.97 - h.mortgage);
-  if (proceeds >= 0) p.money += proceeds;
-  else p.debt += -proceeds;
+  // 18% tax on the profit, but never on the home you live in.
+  const tax = saleTax(s, h, got);
+  const proceeds = Math.round(got * 0.97 - h.mortgage - tax);
+  const purse = purseOf(s, h);
+  if (proceeds >= 0) purse.money += proceeds;
+  else purse.debt += -proceeds;
   p.homes = p.homes.filter(x => x.id !== homeId);
   if (p.homeId === homeId) { p.homeId = null; p.housing = parents(s).length && p.age < 25 ? 'parents' : 'renting'; }
-  const gain = Math.round(got * 0.97 - h.paid - h.spent);
-  const text = `You sold your ${h.name.toLowerCase()} for ${fmtMoney(got)}. After fees${h.mortgage ? ' and the mortgage' : ''} you have ${fmtMoney(Math.abs(proceeds))}${proceeds < 0 ? ' still to pay' : ''}. Overall ${gain >= 0 ? 'profit' : 'loss'}: ${fmtMoney(Math.abs(gain))}.`;
+  const gain = Math.round(got * 0.97 - h.paid - h.spent - tax);
+  const text = `You sold your ${h.name.toLowerCase()} for ${fmtMoney(got)}. After fees${tax ? `, ${fmtMoney(tax)} of tax` : ''}${h.mortgage ? ' and the mortgage' : ''} ${h.co ? 'the company has' : 'you have'} ${fmtMoney(Math.abs(proceeds))}${proceeds < 0 ? ' still to pay' : ''}. Overall ${gain >= 0 ? 'profit' : 'loss'}: ${fmtMoney(Math.abs(gain))}.`;
   log(s, text, 'money');
   if (gain >= 50000) markProperty(s, 'flip');
   return { ok: true, text };
@@ -313,22 +339,22 @@ registerPopup('home', (s, id) => {
   const go = (label, desc, popup, locked) => o.push({ label, desc, act: 'popup_open', args: [popup, id], locked });
   if (h.kind === 'land') { go('Build on it', 'A house, flats or shops of your own.', 'home_build', h.work ? 'Building already.' : null); }
   else {
-    if (['house', 'flat'].includes(h.kind) && !here) o.push({ label: 'Live here', act: 'home_live', args: [id], locked: h.tenant ? 'A tenant lives here.' : null });
-    if (!here) o.push({ label: h.rented ? (h.tenant ? 'End the tenancy' : 'Stop letting') : 'Let it out', desc: h.rented ? '' : `About ${fmtMoney(marketRent(s, h))} a year.`, act: 'home_let', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
-    if (['house', 'flat'].includes(h.kind) && !here && !h.tenant) o.push({ label: h.short ? 'Stop holiday lets' : 'Holiday lets', desc: h.short ? '' : `Up to ${fmtMoney(marketRent(s, h) * 1.6)} in a good year, much less in a bad one. Wears the place out, and tires you.`, act: 'home_short', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
+    if (['house', 'flat'].includes(h.kind) && !here) o.push({ label: 'Live here', act: 'home_live', args: [id], locked: occupied(h) ? 'A tenant lives here.' : h.co ? 'It belongs to the company.' : null });
+    if (!here) o.push({ label: h.rented ? (h.pool ? 'Empty the building' : h.tenant ? 'End the tenancy' : 'Stop letting') : 'Let it out', desc: h.rented ? '' : `About ${fmtMoney(marketRent(s, h))} a year.`, act: 'home_let', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
+    if (['house', 'flat'].includes(h.kind) && !here && !h.tenant && !h.pool) o.push({ label: h.short ? 'Stop holiday lets' : 'Holiday lets', desc: h.short ? '' : `Up to ${fmtMoney(marketRent(s, h) * 1.6)} in a good year, much less in a bad one. Wears the place out, and tires you.`, act: 'home_short', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
     if (h.applicants && h.applicants.length && !h.tenant) go('Choose a tenant', 'Three people want it.', 'home_applicants');
-    if (h.rented && !h.short) go('Set the rent', `Now ${Math.round(h.rentLevel * 100)}% of the going rate.`, 'home_rent');
+    if (h.rented && !h.short) go('Set the rent', `Now ${Math.round(h.rentLevel * 100)}% of the going rate.`, 'home_rent', h.tenant && h.tenant.lease > 0 ? `Fixed by the lease for ${h.tenant.lease} more year${h.tenant.lease > 1 ? 's' : ''}.` : null);
     if (h.tenant) go('Your tenant', `${esc(h.tenant.name)}, ${TENANTS.find(t => t.id === h.tenant.type).label.toLowerCase()}.`, 'home_tenant');
     go('Renovate', 'Adds value, rent and condition.', 'home_reno', h.work ? `Work under way: ${h.work.left} year${h.work.left > 1 ? 's' : ''} left.` : null);
     const fix = Math.round((100 - h.cond) * h.value * 0.0006 / 100) * 100;
     o.push({ label: 'Repairs', desc: 'Condition up by 30.', fx: [[fmtMoney(fix), 'cost']], act: 'home_repair', args: [id], locked: h.cond >= 85 ? 'It is in good shape.' : s.person.money < fix ? `Needs ${fmtMoney(fix)}. You have ${fmtMoney(s.person.money)}.` : null });
     if (f) o.push({ label: `Fix ${f.label}`, fx: [[fmtMoney(f.cost), 'cost']], act: 'home_fault', args: [id], locked: s.person.money < f.cost ? `Needs ${fmtMoney(f.cost)}. You have ${fmtMoney(s.person.money)}.` : null });
-    if (h.kind === 'house' && h.units === 1) { const c = Math.round(h.value * 0.14 / 1000) * 1000; o.push({ label: 'Split into two flats', desc: 'About 25% more rent and 12% more value.', fx: [[fmtMoney(c), 'cost']], act: 'home_split', args: [id], locked: here ? 'You live here.' : h.tenant ? 'A tenant lives here.' : s.person.money < c ? `Needs ${fmtMoney(c)}. You have ${fmtMoney(s.person.money)}.` : null }); }
+    if (h.kind === 'house' && h.units === 1) { const c = Math.round(h.value * 0.14 / 1000) * 1000; o.push({ label: 'Split into two flats', desc: 'About 25% more rent and 12% more value.', fx: [[fmtMoney(c), 'cost']], act: 'home_split', args: [id], locked: here ? 'You live here.' : occupied(h) ? 'A tenant lives here.' : s.person.money < c ? `Needs ${fmtMoney(c)}. You have ${fmtMoney(s.person.money)}.` : null }); }
   }
   if (h.mortgage > 0) go('Mortgage', `${fmtMoney(h.mortgage)} left at ${Math.round(h.rate * 1000) / 10}%.`, 'home_mortgage');
   go('Sell', `A buyer would pay about ${fmtMoney(saleValue(h))}.`, 'home_sell', h.work ? 'Finish the work first.' : null);
   return { title: `${h.name}, ${AREAS[h.area]}`, text: h.sale ? `On the market at ${fmtMoney(h.sale)}.` : '', options: o,
-    html: kvRow('Worth', fmtMoney(h.value)) + kvRow('You own', fmtMoney(h.value - h.mortgage)) + (h.kind === 'land' ? '' : kvRow('Condition', `${Math.round(h.cond)} of 100`)) + kvRow('Area', areaPhase(s, h.area).label) + kvRow('Spent so far', fmtMoney(h.paid + h.spent)) + '<div style="height:10px"></div>' };
+    html: kvRow('Worth', fmtMoney(h.value)) + kvRow('You own', fmtMoney(h.value - h.mortgage)) + (h.kind === 'land' ? '' : kvRow('Condition', `${Math.round(h.cond)} of 100`)) + (h.pool ? kvRow('Let', `${h.pool.filled} of ${flatsOf(h)}`) + kvRow('Mood inside', `${Math.round(h.pool.mood)} of 100`) : '') + (h.co ? kvRow('Owner', esc(s.person.estate ? s.person.estate.name : 'The company')) : '') + kvRow('Area', areaPhase(s, h.area).label) + kvRow('Spent so far', fmtMoney(h.paid + h.spent)) + '<div style="height:10px"></div>' };
 });
 registerAct('home_live', (s, id) => moveInto(s, id));
 registerAct('home_let', (s, id) => toggleRent(s, id));
@@ -358,13 +384,20 @@ registerPopup('home_applicants', (s, id) => {
   const h = homeById(s, id);
   if (!h || h.tenant || !h.applicants || !h.applicants.length) return null;
   return { title: 'Three people came to look', text: `For your ${h.name.toLowerCase()} in ${AREAS[h.area]}. You can only go on what you see.`,
-    options: h.applicants.map((t, i) => ({ label: `${esc(t.name)}, ${t.work}`, desc: t.hint, fx: [[`Offers ${fmtMoney(marketRent(s, h) * t.offer)} a year`]], act: 'applicant_take', args: [id, i] })), close: 'Keep looking' };
+    options: h.applicants.map((t, i) => ({ label: `${esc(t.name)}, ${t.work}`, desc: t.hint, fx: [[`Offers ${fmtMoney(marketRent(s, h) * t.offer)} a year`]], act: 'popup_open', args: ['home_lease', id, i] })), close: 'Keep looking' };
 });
-registerAct('applicant_take', (s, id, i) => {
+const LEASES = [[1, 'One year', 'You can both change your minds.'], [2, 'Two years', 'The rent is fixed. So are they.'], [3, 'Three years', 'Quiet. The rent stays where it is while the world moves.']];
+registerPopup('home_lease', (s, id, i) => {
   const h = homeById(s, id);
   const t = h && h.applicants && h.applicants[i];
   if (!t || h.tenant) return null;
-  h.tenant = { name: t.name, type: t.type, years: 0, bond: 60, owed: 0 };
+  return { title: `A lease for ${esc(t.name)}`, icon: '✍️', text: 'They will not leave before it ends, and you cannot raise the rent.', options: LEASES.map(([n, label, desc]) => ({ label, desc, fx: [[`${fmtMoney(marketRent(s, h) * t.offer)} a year`]], act: 'applicant_take', args: [id, i, n] })), close: 'Back' };
+});
+registerAct('applicant_take', (s, id, i, years) => {
+  const h = homeById(s, id);
+  const t = h && h.applicants && h.applicants[i];
+  if (!t || h.tenant) return null;
+  h.tenant = { name: t.name, type: t.type, years: 0, bond: 60 + ((years || 1) - 1) * 4, owed: 0, lease: years || 1, rent: Math.round(marketRent(s, h) * t.offer) };
   h.rentLevel = t.offer;
   h.applicants = [];
   log(s, `${t.name} moved into your ${h.name.toLowerCase()}.`, 'money');
@@ -386,6 +419,7 @@ function makeApplicants(s, h) {
 registerAct('home_short', (s, id) => {
   const h = homeById(s, id);
   if (!h || h.tenant || livesIn(s, h)) return null;
+  if (h.pool) return null;
   h.short = !h.short;
   h.rented = h.short;
   h.applicants = [];
@@ -397,15 +431,16 @@ registerPopup('home_rent', (s, id) => {
   const m = marketRent(s, h);
   return { title: 'Set the rent', text: `The going rate is ${fmtMoney(m)} a year.`, options: [[0.8, 'Below the market', 'Tenants stay, and are careful.'], [1, 'The going rate', 'Fair.'], [1.15, 'A little high', 'They may leave.'], [1.35, 'As much as you dare', 'They will leave.']].map(([v, label, desc]) => ({ label, desc: `${fmtMoney(m * v)} a year. ${desc}`, act: 'home_rent_set', args: [id, v], locked: h.rentLevel === v ? 'Set now.' : null })) };
 });
-registerAct('home_rent_set', (s, id, v) => { const h = homeById(s, id); h.rentLevel = v; if (h.tenant) h.tenant.bond = clamp(h.tenant.bond - (v - 1) * 40, 0, 100); return { popup: 'home', args: [id] }; });
+registerAct('home_rent_set', (s, id, v) => { const h = homeById(s, id); if (!h || (h.tenant && h.tenant.lease > 0)) return null; h.rentLevel = v; if (h.tenant) { if (h.tenant.lease > 0) return null; h.tenant.bond = clamp(h.tenant.bond - (v - 1) * 40, 0, 100); } if (h.pool) h.pool.mood = clamp(h.pool.mood - (v - 1) * 40, 0, 100); return { popup: 'home', args: [id] }; });
 registerPopup('home_tenant', (s, id) => {
   const h = homeById(s, id);
   const t = h && h.tenant;
   if (!t) return null;
   const used = usedThisYear(s, 'tenant_' + id) ? 'You spoke this year.' : null;
-  return { title: esc(t.name), text: `${TENANTS.find(x => x.id === t.type).label}, ${t.years} year${t.years === 1 ? '' : 's'}. On terms with you: ${Math.round(t.bond)}.`, meter: t.bond || 1, options: [
+  return { title: esc(t.name), text: `${TENANTS.find(x => x.id === t.type).label}, ${t.years} year${t.years === 1 ? '' : 's'}. ${t.lease > 0 ? `Lease: ${t.lease} more year${t.lease > 1 ? 's' : ''}.` : 'No lease.'} On terms with you: ${Math.round(t.bond)}.`, meter: t.bond || 1, options: [
     { label: 'Drop by with a plant', act: 'tenant_act', args: [id, 'visit'], locked: used }, { label: 'Chase the rent', desc: 'Gets the money. Costs the mood.', act: 'tenant_act', args: [id, 'chase'], locked: used || (t.owed ? null : 'Nothing is owed.') },
-    { label: 'Evict them', desc: 'Costs a month of rent in fees.', act: 'tenant_act', args: [id, 'evict'] }] };
+    { label: 'Offer a new lease', desc: `Two more years at ${fmtMoney(marketRent(s, h) * h.rentLevel)}.`, act: 'tenant_act', args: [id, 'renew'], locked: t.lease > 0 ? 'The lease is still running.' : t.bond < 35 ? 'They would rather not.' : null },
+    { label: 'Evict them', desc: t.lease > 0 ? 'Breaking a lease costs a quarter of a year of rent.' : 'Costs a month of rent in fees.', act: 'tenant_act', args: [id, 'evict'] }] };
 });
 registerAct('tenant_act', (s, id, what) => {
   const h = homeById(s, id);
@@ -413,7 +448,8 @@ registerAct('tenant_act', (s, id, what) => {
   if (!t) return null;
   if (what === 'visit') { markUsed(s, 'tenant_' + id); t.bond = clamp(t.bond + 12, 0, 100); return { ok: true, text: 'The plant is still alive. That says a great deal.' }; }
   if (what === 'chase') { markUsed(s, 'tenant_' + id); const got = Math.round(t.owed * rand(40, 100) / 100); s.person.money += got; t.owed = 0; t.bond = clamp(t.bond - 15, 0, 100); return { ok: true, text: `You stood on the step until the money came out: ${fmtMoney(got)}.` }; }
-  s.person.money = Math.max(0, s.person.money - Math.round(marketRent(s, h) / 12));
+  if (what === 'renew') { if (t.lease > 0 || t.bond < 35) return null; t.lease = 2; t.rent = Math.round(marketRent(s, h) * h.rentLevel); t.bond = clamp(t.bond + 6, 0, 100); return { ok: true, text: 'They signed at the kitchen table, on top of a jigsaw.' }; }
+  s.person.money = Math.max(0, s.person.money - Math.round(marketRent(s, h) / (t.lease > 0 ? 4 : 12)));
   h.tenant = null; adjust(s, { karma: t.type === 'bad' ? 0 : -5, stress: 4 });
   return { ok: true, text: t.type === 'bad' ? 'They left. So did two of the doors.' : 'They left the place cleaner than they found it, which was hard to look at.' };
 });
@@ -423,7 +459,7 @@ registerPopup('home_reno', (s, id) => {
   return { title: 'Renovate', text: `Condition ${Math.round(h.cond)}. Worth ${fmtMoney(h.value)}.`, options: RENOVATIONS.filter(r => r[8].split(' ').includes(h.kind)).map(r => {
     const c = renoCost(h, r);
     return { label: r[1], desc: `${r[2]}${r[7] ? ` Takes ${r[7]} year${r[7] > 1 ? 's' : ''}.` : ''}`, fx: [[fmtMoney(c), 'cost'], [`Value +${r[4]}%`], [`Rent +${r[5]}%`], [`Condition +${r[6]}`]], act: 'reno_do', args: [id, r[0]],
-      locked: h.done.includes(r[0]) && r[0] !== 'paint' ? 'Done.' : h.tenant && r[7] ? 'Not while someone lives there.' : s.person.money < c ? `Needs ${fmtMoney(c)}. You have ${fmtMoney(s.person.money)}.` : null };
+      locked: h.done.includes(r[0]) && r[0] !== 'paint' ? 'Done.' : occupied(h) && r[7] ? 'Not while someone lives there.' : s.person.money < c ? `Needs ${fmtMoney(c)}. You have ${fmtMoney(s.person.money)}.` : null };
   }) };
 });
 registerAct('reno_do', (s, id, rid) => {
@@ -463,7 +499,7 @@ registerPopup('home_sell', (s, id) => {
   const v = saleValue(h);
   const lost = h.value - v;
   return { title: `Sell your ${h.name.toLowerCase()}`, text: `It could be worth ${fmtMoney(h.value)}.${lost > 5000 ? ` Its condition is costing you ${fmtMoney(lost)}.` : ''}`, options: [
-    { label: `Sell now for ${fmtMoney(v * 0.97)}`, desc: 'A quick sale to a patient buyer.', act: 'home_sell', args: [id, Math.round(v * 0.97)] },
+    { label: `Sell now for ${fmtMoney(v * 0.97)}`, desc: 'A quick sale to a patient buyer.', fx: saleTax(s, h, v * 0.97) ? [[`Tax ${fmtMoney(saleTax(s, h, v * 0.97))}`, 'cost']] : [['No tax']], act: 'home_sell', args: [id, Math.round(v * 0.97)] },
     { label: `List it at ${fmtMoney(v)}`, desc: 'Usually sells within a year.', act: 'home_list', args: [id, v] },
     { label: `List it at ${fmtMoney(v * 1.12)}`, desc: 'It may take years. It may not sell.', act: 'home_list', args: [id, Math.round(v * 1.12)] },
     ...(h.sale ? [{ label: 'Take it off the market', act: 'home_list', args: [id, null] }] : [])] };
@@ -471,7 +507,7 @@ registerPopup('home_sell', (s, id) => {
 registerAct('home_sell', (s, id, price) => sellHome(s, id, price));
 registerAct('home_list', (s, id, price) => { const h = homeById(s, id); h.sale = price; if (price) { h.rented = h.rented && !!h.tenant; } return { ok: true, text: price ? 'A board went up. The neighbours came out to read it.' : 'You took the board down.' }; });
 
-const BUILDS = [['cabin', 'A cabin', 60000, 1.6, 'Small bungalow', 'house', 1], ['family', 'A family house', 190000, 1.45, 'Suburban home', 'house', 2], ['flats', 'A block of six flats', 780000, 1.55, 'Block of six flats', 'block', 2], ['shops', 'A row of shops', 420000, 1.5, 'Corner shop with flat', 'shop', 2]];
+const BUILDS = [['cabin', 'A cabin', 60000, 1.35, 'Small bungalow', 'house', 1], ['family', 'A family house', 190000, 1.3, 'Suburban home', 'house', 2], ['flats', 'A block of six flats', 780000, 1.28, 'Block of six flats', 'block', 2], ['shops', 'A row of shops', 420000, 1.28, 'Corner shop with flat', 'shop', 2]];
 registerPopup('home_build', (s, id) => ({ title: 'Build on your land', text: 'Costs run over. They always run over.', options: BUILDS.map(b => ({ label: b[1], desc: `Takes ${b[6]} year${b[6] > 1 ? 's' : ''}. Usually worth more than it costs.`, fx: [[fmtMoney(b[2]), 'cost']], act: 'build_do', args: [id, b[0]], locked: s.person.money < b[2] ? `Needs ${fmtMoney(b[2])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
 registerAct('build_do', (s, id, bid) => { const h = homeById(s, id); const b = BUILDS.find(x => x[0] === bid); if (!h || h.kind !== 'land' || h.work || s.person.money < b[2]) return null; s.person.money -= b[2]; h.spent += b[2]; h.work = { build: bid, left: b[6] }; return { ok: true, text: 'A man in a hat drew a line on the ground with a can of paint. It has begun.' }; });
 
@@ -481,17 +517,17 @@ registerAct('rental_take', (s, id) => {
   const p = s.person;
   if (!r || p.age < 18 || p.money < r.cost / 6) return null;
   p.money -= Math.round(r.cost / 6);
+  const back = p.tenancy ? endTenancy(s) : '';
+  p.tenancy = newTenancy(Math.round(r.cost / 6));
   p.housing = 'renting'; p.rental = id; p.homeId = null;
   log(s, `You moved into a ${r.label.toLowerCase()}.`, 'money');
-  return { ok: true, text: `${r.desc} The first night, you slept on a coat.` };
+  return { ok: true, text: `${r.desc} The first night, you slept on a coat.${back ? ` ${back}` : ''}` };
 });
 registerPopup('agents', s => ({ title: 'Letting agents', text: 'They find tenants, chase rent and keep every let home above a set condition. Repairs are billed to you.', options: Object.entries(AGENTS).map(([id, a]) => ({ label: a.label, desc: a.desc, fx: [[`${Math.round(a.fee * 100)}% of rent`, 'cost'], [`Condition ${a.floor}+`]], act: 'agent_set', args: [id], locked: s.person.agent === id ? 'Your agent now.' : null })).concat(s.person.agent ? [{ label: 'Do it yourself', desc: 'Cheaper. Louder phone.', act: 'agent_set', args: [null] }] : []) }));
 registerAct('agent_set', (s, id) => { s.person.agent = id; return { ok: true, text: id ? `${AGENTS[id].label} has your keys, labelled.` : 'You have your keys back in a biscuit tin.' }; });
 
-const PROJECTS = [['terrace', 'A terrace of twelve houses', 2000000, 3], ['quarter', 'A new quarter with a square', 9000000, 4], ['tower', 'A tower with your name on it', 40000000, 5]];
-registerPopup('projects', s => ({ title: 'Developments', text: 'Big money in, bigger money out, usually.', options: PROJECTS.map(p => ({ label: p[1], desc: `${p[3]} years.`, fx: [[fmtMoney(p[2]), 'cost']], act: 'project_go', args: [p[0]], locked: s.person.money < p[2] ? `Needs ${fmtMoney(p[2])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
-registerAct('project_go', (s, id) => { const p = PROJECTS.find(x => x[0] === id); if (!p || s.person.money < p[2]) return null; s.person.money -= p[2]; s.person.projects.push({ id, left: p[3], put: p[2] }); return { ok: true, text: 'You were given a hard hat and a very small spade for the photographs.' }; });
-
+// Projects started before js/estate.js replaced them still finish.
+const PROJECTS = [['terrace', 'A terrace of twelve houses'], ['quarter', 'A new quarter with a square'], ['tower', 'A tower with your name on it']];
 /* ---------------- Every year ---------------- */
 
 function newTenant(s, h) {
@@ -499,10 +535,24 @@ function newTenant(s, h) {
   const roll = rand(0, 99) + (a ? a.tenant : 0) + (h.cond - 60) / 3 - (h.rentLevel - 1) * 60;
   const t = TENANTS.find(x => roll >= x.min) || TENANTS[TENANTS.length - 1];
   const g = pick(['male', 'female']);
-  return { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, type: t.id, years: 0, bond: 55, owed: 0 };
+  return { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, type: t.id, years: 0, bond: 55, owed: 0, lease: 1, rent: Math.round(marketRent(s, h) * h.rentLevel) };
+}
+// A building, or one of many: people come and go without you meeting them.
+function yearPool(s, h, notes) {
+  const p = s.person;
+  const all = flatsOf(h);
+  const run = p.agent || (h.co && hasStaff(s, 'manager'));
+  const m = h.pool;
+  m.mood = clamp(m.mood + (56 - (h.rentLevel - 1) * 90 + (h.cond - 60) / 3 + (run ? 6 : 0) - m.mood) * 0.35 + rand(-3, 3), 0, 100);
+  const want = clamp(0.98 - Math.max(0, h.rentLevel - 1) * 1.1 - Math.max(0, 55 - m.mood) / 160 - (h.cond < 45 ? 0.15 : 0) + (run ? 0.02 : 0), 0.15, 1);
+  m.filled = clamp(all === 1 ? (chance(want) ? 1 : 0) : Math.round(m.filled + (all * want - m.filled) * 0.8), 0, all);
+  h.cond = clamp(h.cond - rand(2, 4), 0, 100);
+  if (all >= 6 && chance(0.5)) notes.push(`${h.name}: ${m.mood >= 50 ? pick(['somebody has put geraniums on every landing.', 'the residents won second prize for the courtyard.', 'two people from the third floor got married.']) : pick(['the lift has a sign on it. The sign is old.', 'somebody moved out in the night, with the radiators.', 'there is a petition about the stairs.'])}`);
+  return Math.round(marketRent(s, h) * h.rentLevel * m.filled / all * (m.mood < 35 ? 0.88 : 0.97) * (p.agent ? 1 - AGENTS[p.agent].fee : 1));
 }
 function yearHome(s, h, notes) {
   const p = s.person;
+  const purse = purseOf(s, h);
   const ph = areaPhase(s, h.area);
   h.value = Math.max(1000, Math.round(h.value * (1 + (rand(ph.grow[0], ph.grow[1]) + (economyOf(s).score - 58) / 14) / 100)));
   if (h.kind !== 'land') h.cond = clamp(h.cond - rand(1, 4), 0, 100);
@@ -521,34 +571,44 @@ function yearHome(s, h, notes) {
     h.cond = clamp(h.cond - 7, 0, 100);
     if (!p.agent) adjust(s, { stress: 3 });
     if (chance(0.3)) notes.push(pick(['A guest left a review of the kettle.', 'Somebody\'s stag party met your neighbours.', 'A couple got engaged in your spare home. They took a towel.']));
+  } else if (h.pool && h.rented && !h.work) {
+    rent = yearPool(s, h, notes);
   } else if (h.rented && !h.work) {
     if (!h.tenant) { if (chance(p.agent ? 0.95 : 0.8)) { h.tenant = newTenant(s, h); notes.push(`${h.tenant.name} moved into your ${h.name.toLowerCase()}.`); h.applicants = []; } }
     else {
       const t = h.tenant;
       const type = TENANTS.find(x => x.id === t.type);
       t.years++;
-      rent = Math.round(marketRent(s, h) * h.rentLevel * type.pay * (p.agent ? 1 - AGENTS[p.agent].fee : 1));
+      const agreed = t.lease > 0 && t.rent ? t.rent : marketRent(s, h) * h.rentLevel;
+      const bound = t.lease > 1;
+      if (t.lease > 0) t.lease--;
+      rent = Math.round(agreed * type.pay * (p.agent ? 1 - AGENTS[p.agent].fee : 1));
       if (type.pay < 1) t.owed += Math.round(marketRent(s, h) * (1 - type.pay));
       h.cond = clamp(h.cond - type.wear, 0, 100);
       t.bond = clamp(t.bond - (h.rentLevel - 1) * 30 - (h.cond < 40 ? 10 : 0) + 2, 0, 100);
       if (chance(0.25)) notes.push(`${t.name} ${pick(type.lines)}.`);
-      if (chance(0.1 + (60 - t.bond) / 200 + Math.max(0, h.rentLevel - 1) * 0.8)) { notes.push(`${t.name} moved out of your ${h.name.toLowerCase()}.`); h.tenant = null; if (!p.agent) makeApplicants(s, h); }
+      if (!bound && chance(0.1 + (60 - t.bond) / 200 + Math.max(0, h.rentLevel - 1) * 0.8)) { notes.push(`${t.name} moved out of your ${h.name.toLowerCase()}.`); h.tenant = null; if (!p.agent) makeApplicants(s, h); }
     }
-    if (p.agent && h.cond < AGENTS[p.agent].floor) { const gap = AGENTS[p.agent].floor - h.cond; const c = Math.round(gap * h.value * 0.0006); h.cond = AGENTS[p.agent].floor; rent -= c; h.spent += c; }
   }
-  p.money += rent;
+  const floor = Math.max(p.agent ? AGENTS[p.agent].floor : 0, h.co && hasStaff(s, 'manager') ? 60 : 0);
+  if (h.rented && !h.short && !h.work && h.cond < floor) { const c = Math.round((floor - h.cond) * h.value * 0.0006); h.cond = floor; rent -= c; h.spent += c; }
+  if (rent >= 0) purse.money += rent; else payOrOwe(purse, -rent);
   if (h.rented) p.landlord.rent += rent;
   // Upkeep and local tax: 1% of value.
   const upkeep = Math.round(h.value * 0.01);
-  let missed = payOrOwe(p, upkeep);
+  let missed = payOrOwe(purse, upkeep);
+  let costs = upkeep;
   if (h.mortgage > 0) {
     const pay = Math.round(annuity(h.mortgage, h.rate, h.years));
     const interest = Math.round(h.mortgage * h.rate);
-    missed = payOrOwe(p, pay) || missed;
+    missed = payOrOwe(purse, pay) || missed;
+    costs += interest;
     h.mortgage = Math.max(0, h.mortgage - (pay - interest));
     h.years = Math.max(0, h.years - 1);
     if (h.mortgage === 0) { notes.push(`You paid off the mortgage on your ${h.name.toLowerCase()}!`); markProperty(s, 'clear'); }
   }
+  // The company answers for its own bills (js/estate.js).
+  if (purse !== p) { purse.rent = (purse.rent || 0) + rent - costs; return false; }
   return missed;
 }
 // Pay from cash, or put what is missing on the debt. Returns true if you fell short.
@@ -562,6 +622,8 @@ function payOrOwe(p, amount) {
 function ensureProperty(s) {
   const p = s.person;
   p.homes = (p.homes || []).map(h => normalHome(h));
+  // Blocks used to have a single tenant.
+  for (const h of p.homes) if (h.rented && !h.pool && !h.short && flatsOf(h) >= 3) { h.pool = { filled: h.tenant ? flatsOf(h) - 1 : 0, mood: 60 }; h.tenant = null; h.applicants = []; }
   s.areas = s.areas || {};
   for (const id of Object.keys(AREAS)) if (!s.areas[id]) s.areas[id] = { phase: pick(['rising', 'settled', 'settled', 'settled', 'fancy', 'crowded', 'fading']), left: rand(2, 7) };
   s.homeMarket = (s.homeMarket || []).filter(l => l.area);
@@ -584,9 +646,9 @@ registerSystem({
     ensureProperty(ns);
     const share = Math.max(1, heirsOf(oldS).length);
     // The family home comes to you; the rest is shared out.
-    const list = (op.homes || []).slice().sort((a, b) => (b.id === op.homeId) - (a.id === op.homeId)).filter((_, i) => i % share === 0);
+    const list = (op.homes || []).slice().sort((a, b) => (b.id === op.homeId) - (a.id === op.homeId)).filter(h => !h.co).filter((_, i) => i % share === 0).concat((op.homes || []).filter(h => h.co));
     for (const h of list) { np.homes.push(Object.assign({}, h, { sale: null })); log(ns, `You inherited the ${h.id === op.homeId ? 'family ' : ''}${h.name.toLowerCase()} in ${AREAS[h.area]}.`, 'money'); }
-    const home = np.homes.find(h => ['house', 'flat'].includes(h.kind) && !h.tenant);
+    const home = np.homes.find(h => ['house', 'flat'].includes(h.kind) && !occupied(h) && !h.co);
     if (home && np.age >= 18) { home.rented = false; np.housing = 'owned'; np.homeId = home.id; }
   },
   year(s) {
@@ -627,16 +689,16 @@ function renderProperty() {
   if (p.age >= 18 && !G.homeMarket.length) refreshHomeMarket(G);
   const where = p.prison ? 'Prison cell' : p.age < 18 || p.housing === 'parents' ? 'With your parents' : p.housing === 'owned' ? `Your own ${homeById(G, p.homeId) ? homeById(G, p.homeId).name.toLowerCase() : 'home'}` : `${(RENTALS.find(r => r.id === p.rental) || { label: 'Rented flat' }).label}, ${fmtMoney(rentCost(G))} a year`;
   const homes = p.homes.map(h => {
-    const state = livesIn(G, h) ? 'You live here' : h.work ? `Builders in, ${h.work.left} yr left` : h.tenant ? `Let to ${esc(h.tenant.name)}` : h.short ? 'Holiday lets' : h.applicants && h.applicants.length ? 'Three people want it' : h.rented ? 'Looking for a tenant' : h.sale ? `For sale at ${fmtMoney(h.sale)}` : 'Empty';
+    const state = livesIn(G, h) ? 'You live here' : h.work ? `Builders in, ${h.work.left} yr left` : h.pool ? `${h.pool.filled} of ${flatsOf(h)} let` : h.tenant ? `Let to ${esc(h.tenant.name)}` : h.short ? 'Holiday lets' : h.applicants && h.applicants.length ? 'Three people want it' : h.rented ? 'Looking for a tenant' : h.sale ? `For sale at ${fmtMoney(h.sale)}` : 'Empty';
     return optionButton({ label: `${h.name}, ${AREAS[h.area]}`, desc: `${state}. Worth ${fmtMoney(h.value)}${h.mortgage ? `, ${fmtMoney(h.mortgage)} owed` : ''}.`, act: 'popup_open', args: ['home', h.id], fx: h.kind === 'land' ? [] : [[`Condition ${Math.round(h.cond)}`, h.cond < 45 ? 'down' : '']].concat(h.fault ? [['Has a fault', 'down']] : []) });
   }).join('') || '<div class="muted">You don\'t own any property yet.</div>';
   const tiers = ['all', 'Starter', 'Family', 'Luxury', 'Business', 'Land'];
   const list = G.homeMarket.filter(l => MARKET_TIER === 'all' || l.tier === MARKET_TIER).sort((a, b) => a.price - b.price);
   const reach = G.homeMarket.filter(l => !mortgageBlocker(G, l, l.price) || p.money >= l.price * 1.03).length;
   const next = Object.entries(PROPERTY_MARKS).filter(([id]) => !p.propertyMarks.includes(id)).slice(0, 3);
-  return `<div class="card"><h2>Where you live</h2><div>${where}</div><div class="row wrap">${p.age >= 18 && !p.prison ? actBtn('Places to rent', 'popup_open', ['rentals']) : ''}</div></div>
+  return `<div class="card"><h2>Where you live</h2><div>${where}</div><div class="row wrap">${p.age >= 18 && !p.prison ? actBtn('Places to rent', 'popup_open', ['rentals']) : ''}${p.tenancy && p.housing === 'renting' ? actBtn('Your landlord', 'popup_open', ['my_landlord']) : ''}</div></div>
     <div class="card"><h2>Your property (${p.homes.length})</h2>${p.homes.length ? kvRow('Equity', fmtMoney(homeEquity(G))) + kvRow('Rent last year', fmtMoney(p.landlord.rent)) + kvRow('Letting agent', p.agent ? AGENTS[p.agent].label : 'None') : ''}<div class="opts" style="margin-top:10px">${homes}</div>
-      <div class="row wrap">${p.homes.length ? actBtn('Letting agents', 'popup_open', ['agents']) : ''}${netWorth(G) >= 5000000 ? actBtn('Developments', 'popup_open', ['projects']) : ''}</div>
+      <div class="row wrap">${p.homes.length ? actBtn('Letting agents', 'popup_open', ['agents']) : ''}${p.homes.some(h => h.rented) ? actBtn('Your year as a landlord', 'popup_open', ['landlord']) + actBtn('Rent roll', 'popup_open', ['rent_roll']) : ''}</div>
       ${p.projects.map(d => kvRow(PROJECTS.find(x => x[0] === d.id)[1], `${d.left} yr left`)).join('')}</div>
     <div class="card"><h2>For sale this year</h2>${p.age < 18 ? '<div class="muted">You can buy from 18.</div>' : `<div class="muted small">${G.homeMarket.length} listings, ${reach} within reach. Your rate today is ${Math.round(mortgageRate(G) * 1000) / 10}%.</div>
       <div class="chips" style="margin:8px 0">${tiers.map(t => `<button class="chip ${MARKET_OPEN && MARKET_TIER === t ? 'on' : ''}" onclick="uiMarket('${t}')">${t === 'all' ? 'Everything' : t}</button>`).join('')}</div>

@@ -37,6 +37,7 @@ function legacyBreakdown(s) {
   add('College degree', p.education.level === 'college' ? 60 : 0);
   add('Married', s.people.some(n => n.role === 'spouse') ? 40 : 0);
   add('Owned a home', (p.homes || []).length ? 30 : 0);
+  add('Homes you built (1 for 5, up to 100)', Math.min(100, Math.round((p.estate ? p.estate.built : []).concat(p.oldBuilt || []).reduce((t, b) => t + b.homes, 0) / 5)));
   add('Property (50 each, up to 6)', Math.min(6, (p.homes || []).length) * 50);
   add('Postgraduate degree', (p.education.postgrad || []).length ? 40 : 0);
   add('Top of a career', p.topJob ? 80 : 0);
@@ -198,6 +199,7 @@ function renderThisYear() {
   for (const h of p.hustles.list) if (!h.paused && h.work && h.work.progress >= 100) tips.push(`"${esc(h.work.name)}" is ready. Polish it, or let it go.`);
   for (const b of p.biz) if (b.cash < bizCosts(b) * 0.05) tips.push(`The till at ${esc(b.name)} is nearly empty.`);
   for (const h of p.homes) if (h.applicants && h.applicants.length && !h.tenant) tips.push(`Three people want to rent your ${h.name.toLowerCase()}. Choose one.`);
+  if (p.estate) { if (p.estate.debt > 0) tips.push(`${esc(p.estate.name)} is ${fmtMoney(p.estate.debt)} behind on its bills.`); for (const d of p.estate.devs) if (!d.frozen && ((d.step === 'permission' && !d.mix) || d.step === 'money' || (d.step === 'build' && !d.builder) || (d.step === 'sell' && !d.plan))) tips.push(`${esc(d.name)} is waiting for you to decide something (Building, under Money).`); }
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
   for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
   if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (Settings).');
