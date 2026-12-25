@@ -68,3 +68,9 @@ function groupOrder(name) {
   const g = ACTION_GROUPS[name];
   return g ? g.order : 50;
 }
+
+/* ---------------- Small hooks ---------------- */
+
+const PERSON_EXTRA_HOOKS = []; // (s, person) => html, at the top of a person's popup
+const PEOPLE_TOOL_HOOKS = [];  // s => html, above the list of people
+const YEAR_END_HOOKS = [];     // s => nothing, before the yearly limits are cleared

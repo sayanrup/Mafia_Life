@@ -240,6 +240,12 @@ textarea { font: 16px/1.6 var(--mono); border-radius: 8px; margin-bottom: 12px; 
 .line > div { display: flex; gap: 12px; padding: 8px 0 8px 12px; border-left: 2px solid var(--sage-edge); margin-left: 6px; font: 14px/1.45 var(--serif); } .line b { color: var(--brand); min-width: 22px; } .line { margin-top: 10px; }
 .quote { font: italic 15px/1.4 var(--serif); }
 
+/* ---------- Fortune ---------- */
+.house-card { text-align: center; } .crest { position: relative; margin: 4px auto 10px; } .crest .px { position: absolute; left: 50%; top: 24%; width: 46%; height: 40%; margin-left: -23%; }
+.kv.you { background: var(--brand-soft); margin: 0 -8px; padding: 10px 8px; border-radius: 6px; font-weight: 650; }
+.tree-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; padding: 4px 0 16px; border-bottom: 1px dashed var(--edge); margin-bottom: 14px; } .tree > .tree-row:last-child { border: 0; margin: 0; padding-bottom: 0; }
+.card .kin { background: none; border: 0; box-shadow: none; padding: 0; width: 72px; min-height: 0; text-align: center; font-weight: 400; opacity: 1; } .kin .avatar { width: 48px; height: 48px; margin: 3px auto 7px; } .kin b { display: block; font: 550 13px/1.2 var(--serif); overflow: hidden; text-overflow: ellipsis; } .kin small { font-size: 11px; color: var(--ink-2); } .card .kin.deceased { opacity: .5; }
+
 /* ---------- Development ---------- */
 .track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 12px 0 0; }
 .track span { position: relative; text-align: center; font-size: 10.5px; color: var(--ink-3); padding-top: 18px; }

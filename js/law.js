@@ -109,7 +109,7 @@ function courtFight(s) {
   const c = law.case;
   if (!c) return 'The case was dropped.';
   const lw = LAWYERS[law.lawyer] || LAWYERS.none;
-  const odds = clamp(lw.acquit + (p.stats.karma - 50) / 500 - (c.tier - 1) * 0.05, 0.05, 0.85);
+  const odds = clamp(lw.acquit + (p.stats.karma - 50) / 500 - (c.tier - 1) * 0.05 + (fearTier(s) >= 3 ? 0.15 : 0), 0.05, 0.88);
   if (chance(odds)) {
     law.case = null;
     law.lawyer = 'public';

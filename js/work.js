@@ -167,6 +167,7 @@ function startLevel(s, c) {
   for (const [from, need, to, level] of CAREER_PATHS) if (to === c.id && (years[from] || 0) >= need) offer(level, `your ${Math.floor(years[from])} years as a ${CAREERS_BY_ID[from].name.toLowerCase()} count`);
   if (c.course && c.course.includes(p.education.major) && p.education.level === 'college') offer(1, 'your course counts as the apprenticeship');
   if (c.fast && p.education.level === 'college') offer(c.fast, 'graduates start higher');
+  if (p.flags.houseFriend) offer(1, 'somebody made a telephone call');
   if (!c.postgrad && ((p.experience || {})[c.field] || 0) >= 6) offer(1, `you know ${JOB_FIELDS[c.field].toLowerCase()} work`);
   return best;
 }

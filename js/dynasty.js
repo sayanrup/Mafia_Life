@@ -45,7 +45,7 @@ function inheritance(s, n) {
     }
   }
   cut *= (1 - w.charity) * (HEIR_KINDS[n.role] || ['', 1])[1];
-  const value = Math.max(0, netWorth(s)) * cut;
+  const value = Math.max(0, netWorth(s) - officeWorth(s)) * cut;
   return { cut, value, tax: Math.round(Math.max(0, value - DEATH_FREE) * DEATH_TAX), contested };
 }
 // Used by the other systems while an heir takes over (set in continueAsHeir).
@@ -78,7 +78,10 @@ function continueAsHeir(s, id) {
   p.iq = clamp(Math.round((p.iq + (old.iq || 100)) / 2 + rand(-8, 8)), 70, 145);
   if (p.age >= 8) p.flags.iqKnown = true;
   for (const k of ['smarts', 'looks', 'creative']) p.stats[k] = clamp(Math.round((p.stats[k] + (old.stats[k] || 30)) / 2 + rand(-8, 8)), 5, 95);
-  if (heir.role === 'child') p.stats.happiness = clamp(Math.round(p.stats.happiness + (heir.closeness - 50) / 4), 20, 100);
+  // A child you raised brings what you gave them.
+  const kid = heir.role === 'child' ? heir.kid : null;
+  if (kid) { for (const k of ['smarts', 'creative', 'fitness', 'looks']) p.stats[k] = clamp(kid.st[k], 5, 97); p.stats.crime = kid.st.street; p.stats.karma = clamp(35 + Math.round(kid.up / 3), 5, 95); p.stats.happiness = kid.st.joy; }
+  else if (heir.role === 'child') p.stats.happiness = clamp(Math.round(p.stats.happiness + (heir.closeness - 50) / 4), 20, 100);
   p.money = Math.round(Math.max(0, old.money - old.debt) * plan.cut);
 
   if (old.crime && old.crime.state) {
@@ -108,7 +111,7 @@ function continueAsHeir(s, id) {
       else if (n.role === heir.role && n.parentId === heir.parentId) add(n, 'sibling', 45, 85);
     }
   }
-  adultStart(ns);
+  adultStart(ns, kid);
   const word = { child: `child of ${old.first}`, grandchild: `${old.first}'s grandchild`, sibling: `${old.first}'s ${roleLabel(heir).toLowerCase()}`, nibling: `${old.first}'s ${roleLabel(heir).toLowerCase()}` }[heir.role];
   log(ns, `You are ${fullName(heir)}, ${word}. Generation ${ns.generation} begins at age ${heir.age}.`, 'milestone');
   if (p.money > 0) log(ns, `You inherited ${fmtMoney(p.money)} from ${old.first}.`, 'money');
@@ -135,29 +138,32 @@ function continueAsHeir(s, id) {
     const g = s.people.find(n => n.id === w.guardianId && n.alive);
     if (g && !ns.people.some(n => ['mother', 'father'].includes(n.role))) { const x = ns.people.find(n => n.id === g.id); if (x) x.closeness = clamp(x.closeness + 20, 0, 100); else ns.people.push(Object.assign({}, g, { role: asParent(g), closeness: 70 })); adjust(ns, { happiness: 6 }); log(ns, `${g.first} took you in, as ${old.first} had asked.`, 'family'); }
   }
-  adultJob(ns);
+  // Unspent family money is not taxed: it was never yours alone.
+  adultJob(ns, kid);
+  p.look = lookFor(heir);
   refreshJobBoard(ns);
   return ns;
 }
 
 // Grown heirs have already lived: school, perhaps a degree, a home, a job.
-function adultStart(ns) {
+function adultStart(ns, kid) {
   const p = ns.person;
   const e = p.education;
   if (p.age >= 18) p.housing = p.age < 24 && parents(ns).length ? 'parents' : 'renting';
   if (p.age >= 5 && p.age < 18) { e.enrolled = p.age >= 14 ? 'high' : 'primary'; e.grades = clamp(Math.round(p.stats.smarts * 0.8 + 10), 5, 95); }
   if (p.age >= 18) { e.level = 'highschool'; e.grades = clamp(Math.round(p.stats.smarts * 0.7 + 20), 20, 95); }
-  if (p.age >= 22 && p.stats.smarts >= 45 && chance(0.6)) { e.level = 'college'; e.major = pick(MAJORS.filter(m => !['electrics', 'building', 'motor', 'culinary'].includes(m.id))).id; e.degreeGrade = clamp(p.stats.smarts + rand(-12, 12), 45, 98); e.place = p.stats.smarts > 75 ? 'city' : 'state'; }
+  if (kid && p.age < 18 && p.age >= 5) e.grades = kid.grades;
+  if (p.age >= 22 && (kid ? kid.college : p.stats.smarts >= 45 && chance(0.6))) { e.level = 'college'; const want = kid && kid.careerId ? CAREERS_BY_ID[kid.careerId].majors : null; e.major = want ? pick(want) : pick(MAJORS.filter(m => !['electrics', 'building', 'motor', 'culinary'].includes(m.id))).id; e.degreeGrade = clamp(p.stats.smarts + rand(-12, 12), 45, 98); e.place = p.stats.smarts > 75 ? 'city' : 'state'; }
 }
-function adultJob(ns) {
+function adultJob(ns, kid) {
   const p = ns.person;
   if (p.age < 20 || p.job || p.retired || !chance(0.85)) return;
   const fits = CAREERS.filter(c => !jobBlockers(ns, c).length && !(c.oldest && p.age > c.oldest));
   const mine = fits.filter(c => (c.majors || []).includes(p.education.major));
-  const c = pick(mine.length ? mine : fits.length ? fits : [CAREERS_BY_ID.retail]);
+  const c = kid && kid.careerId ? CAREERS_BY_ID[kid.careerId] : pick(mine.length ? mine : fits.length ? fits : [CAREERS_BY_ID.retail]);
   const years = Math.max(0, p.age - (p.education.level === 'college' ? 22 : 18));
   if (p.age >= 68) { p.retired = true; p.pension = 18000; return; }
-  p.job = freshJob(c, { level: clamp(Math.floor(years / 6), 0, 3), years: Math.min(years, 8) });
+  p.job = freshJob(c, { level: kid ? Math.min(kid.level, 4) : clamp(Math.floor(years / 6), 0, 3), years: Math.min(years, 8) });
   p.careerYears = { [c.id]: years };
   p.workYears = years;
   notePeak(p);

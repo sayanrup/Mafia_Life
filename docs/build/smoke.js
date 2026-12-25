@@ -86,6 +86,8 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
           if (typeof renderHustles === 'function' && G.person.age >= 14) starts.push(['hustle_new', HUSTLES[Math.floor(r() * HUSTLES.length)].id, 0, {}]);
           if (typeof confirmCourse === 'function' && G.person.age >= 18) starts.push(['certificates'], ...(G.person.education.level === 'highschool' && !G.person.education.enrolled ? [['college_place']] : []), ['postgrad']);
           if (typeof renderEstate === 'function' && G.person.age >= 20) { if (r() < 0.02) G.person.money += 4000000; if (G.person.estate) { starts.push(['co_money'], ['co_homes'], ['co_staff'], ['dev_land']); for (const d of G.person.estate.devs) starts.push(['dev', d.id], ['dev', d.id], ['dev', d.id], ['dev', d.id]); } else starts.push(['co_new']); starts.push(['landlord'], ['rent_roll'], ['my_landlord']); }
+          if (typeof renderHouse === 'function' && G.person.age >= 20) { if (G.house) { for (const q of ['house_season', 'house_dark', 'house_perks', 'house_office', 'house_look']) starts.push([q]); starts.push(['house_give', pick(Object.keys(GIVING))], ['house_board', pick(Object.keys(BOARDS))]); } else if (!houseBlocker(G)) starts.push(['house_new']); starts.push(['will'], ['trust']); }
+          if (typeof RAISING === 'object' && G.person.age >= 18) { for (const n of G.people.filter(x => x.alive && x.role === 'child')) { ensureKid(G, n); starts.push(n.age < 18 ? ['kid_year', n.id] : ['kid_grown', n.id]); } for (const n of parents(G)) if (n.age >= 72) starts.push(['old_parent', n.id]); if (r() < 0.15) starts.push(['kid_paths']); G.nextPopup = null; }
           for (const st of starts) {
             if (r() > 0.18 || !POPUPS[st[0]]) continue; // skips popups from later phases
             let v = st;
