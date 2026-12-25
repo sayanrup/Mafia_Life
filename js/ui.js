@@ -457,7 +457,9 @@ const PEOPLE_GROUPS = [
   { label: 'Family', roles: ['mother', 'father', 'sibling'] },
   { label: 'Love', roles: ['spouse', 'partner'] },
   { label: 'Children', roles: ['child'] },
+  { label: 'Grandchildren', roles: ['grandchild'] },
   { label: 'Friends', roles: ['friend'] },
+  { label: 'Nieces and nephews', roles: ['nibling'] },
   { label: 'Exes', roles: ['ex'] }
 ];
 
@@ -537,7 +539,7 @@ function epitaph(p) {
 
 function renderDeath() {
   const p = G.person;
-  const heirs = heirsOf(G);
+  const heirs = heirCandidates(G);
   const kids = G.people.filter(n => n.role === 'child');
   const rows = [
     ['Born', `${p.birthYear} in ${esc(p.city)}`],
@@ -550,9 +552,9 @@ function renderDeath() {
   ].map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join('');
 
   const heirButtons = heirs.length
-    ? `<h3>Continue your legacy</h3><div class="muted small">Play as one of your children. They inherit part of your estate.</div>
-       <div class="choices">${heirs.map(h => `<button class="btn-primary" onclick="uiHeir('${h.id}')">Continue as ${esc(h.first)} (age ${h.age})</button>`).join('')}</div>`
-    : '<div class="muted small">You had no children to carry on your legacy.</div>';
+    ? `<h3>Continue your legacy</h3><div class="muted small">Play on as somebody in the family. Closer relatives inherit more.</div>
+       <div class="opts choices" style="margin-top:10px">${heirs.map((h, i) => { const x = inheritance(G, h); return `${i === 5 ? `<details><summary>${heirs.length - 5} more in the family</summary>` : ''}<button class="person" onclick="uiHeir('${h.id}')"><span class="avatar">${renderAvatar(lookFor(h), h.age, hashId(h.id) % 6)}</span><span class="person-info"><span class="item-title">Continue as ${esc(h.first)} (age ${h.age})</span><span class="muted small" style="display:block">${roleLabel(h)}. Inherits about ${shortMoney(x.value - x.tax)}${x.tax ? ` after ${shortMoney(x.tax)} of tax` : ''}.</span></span></button>${i > 4 && i === heirs.length - 1 ? '</details>' : ''}`; }).join('')}</div>`
+    : '<div class="muted small">There is nobody left to carry on the name.</div>';
 
   return `
     <div class="start-screen">
@@ -562,8 +564,9 @@ function renderDeath() {
         <p class="epitaph">${epitaph(p)}</p>
         ${rows}
       </div>
-      ${typeof renderLegacySummary === 'function' ? renderLegacySummary() : ''}
       <div class="card">${heirButtons}</div>
+      ${renderFuneral()}${renderTimeline()}
+      ${typeof renderLegacySummary === 'function' ? renderLegacySummary() : ''}
       <div class="card">
         <div class="row wrap"><button onclick="uiNewLife(true)">Start a new life</button><button onclick="uiToggleLog()">${LOG_EXPANDED ? 'Hide' : 'Read'} your story</button></div>
       </div>

@@ -23,7 +23,7 @@ function hashId(id) {
 }
 function lookFor(n) {
   const h = hashId(n.id + n.first);
-  const family = ['mother', 'father', 'sibling', 'child'].includes(n.role);
+  const family = ['mother', 'father', 'sibling', 'child', 'grandchild', 'nibling'].includes(n.role);
   const mine = G && G.person.look;
   return { skin: family && mine ? mine.skin : h % 6, hair: (h >> 3) % 6, style: (h >> 6) % 6 };
 }

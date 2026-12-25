@@ -74,7 +74,7 @@ Seven builds, in this order. Each ends in a playable game, its own checks, and a
 | Build | What | Waits for |
 | --- | --- | --- |
 | 1 | **Built.** Property company and housing development | 6, 7, 8 |
-| 2 | Legacy: milestones, timeline, will, trust | 2, 3 |
+| 2 | **Built.** Legacy: milestones, timeline, will, trust | 2, 3 |
 | 3 | Fortune: the House | 1, 4, 5 |
 | 4 | Raising children and family life | 11 |
 | 5 | Careers, third pass | 9, 10, 11 |

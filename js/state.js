@@ -156,7 +156,8 @@ function newLife(opts) {
 
 function log(s, text, tag) {
   s.log.push({ age: s.person.age, year: s.year, text, tag: tag || 'info' });
-  if (s.log.length > 600) s.log.splice(0, s.log.length - 600);
+  // Forget small things first: the big moments make the timeline.
+  while (s.log.length > 600) { const i = s.log.findIndex(e => e.tag !== 'milestone'); s.log.splice(i < 0 ? 0 : i, 1); }
 }
 
 /* ---------------- Helpers on state ---------------- */

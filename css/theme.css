@@ -234,6 +234,12 @@ textarea { font: 16px/1.6 var(--mono); border-radius: 8px; margin-bottom: 12px; 
 .grade-A, .grade-B { color: var(--good); } .grade-C { color: var(--warn); } .grade-D, .grade-F { color: var(--bad); }
 .prison-tag { color: var(--bad); font-weight: 650; }
 
+/* ---------- Legacy ---------- */
+.mile { padding: 9px 0; border-bottom: 1px solid var(--line); } .mile:last-child { border-bottom: 0; } .mile b { color: var(--warn); } .mile.got .item-title { color: var(--good); }
+.faces { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0 12px; text-align: center; font-size: 12px; color: var(--ink-2); } .faces .avatar { width: 48px; height: 48px; margin-bottom: 6px; }
+.line > div { display: flex; gap: 12px; padding: 8px 0 8px 12px; border-left: 2px solid var(--sage-edge); margin-left: 6px; font: 14px/1.45 var(--serif); } .line b { color: var(--brand); min-width: 22px; } .line { margin-top: 10px; }
+.quote { font: italic 15px/1.4 var(--serif); }
+
 /* ---------- Development ---------- */
 .track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 12px 0 0; }
 .track span { position: relative; text-align: center; font-size: 10.5px; color: var(--ink-3); padding-top: 18px; }
@@ -278,3 +284,5 @@ textarea { font: 16px/1.6 var(--mono); border-radius: 8px; margin-bottom: 12px; 
   .toast { top: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .party > i { display: none; } .party-card { animation: none; } }
+
+summary { cursor: pointer; padding: 12px 4px; font: 500 14.5px var(--serif); color: var(--brand); }

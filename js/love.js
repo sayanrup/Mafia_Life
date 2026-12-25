@@ -126,7 +126,7 @@ PERSON_ACTION_HANDLERS.apologize = (s, n) => {
 /* ---------------- Time with everyone ---------------- */
 
 const EVERYONE_GROUPS = {
-  family: { label: 'Family time', roles: ['mother', 'father', 'sibling', 'child', 'spouse', 'partner'] },
+  family: { label: 'Family time', roles: ['mother', 'father', 'sibling', 'child', 'grandchild', 'spouse', 'partner'] },
   friends: { label: 'Friends night', roles: ['friend'] }
 };
 

@@ -134,7 +134,7 @@ function livingCost(s) {
   const income = p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0;
   const base = p.housing === 'parents' ? 3500 : 9500;
   const shared = partnerOf(s) && p.housing !== 'parents' ? 0.85 : 1;
-  return Math.round((base + Math.max(0, income - 15000) * 0.64) * shared);
+  return Math.round((base + Math.max(0, income - 15000) * 0.71) * shared);
 }
 
 const EDUCATION_LABELS = { none: 'No diploma', highschool: 'High school diploma', college: 'College degree' };
