@@ -26,15 +26,15 @@ const HUBS = [
   { id: 'life', label: 'Home', icon: '⚡', tabs: ['life', 'lifestyle', 'legacy'] },
   { id: 'people', label: 'People', icon: '👪', tabs: ['people'] },
   { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'school'] },
-  { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'property'] },
+  { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'property', 'estate'] },
   { id: 'law', label: 'Law', icon: '⚖️', tabs: ['law', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
-const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', property: '🏠', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
+const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
 const EVERYTHING_GROUPS = [
   ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'lifestyle']],
   ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'school']],
-  ['Money and assets', '#4fa67f', ['money', 'bank', 'property']],
+  ['Money and assets', '#4fa67f', ['money', 'bank', 'property', 'estate']],
   ['Law and streets', '#cf6b4a', ['law', 'crime']],
   ['Game', '#9280c9', ['settings']]
 ];
@@ -93,6 +93,10 @@ function render() {
   const story = document.querySelector('.story');
   if (story) story.scrollTop = storyY === null ? story.scrollHeight : storyY;
   document.querySelector('.sheet-scroll').scrollTop = sheetY;
+  // Keep the open tab in sight when the row is wider than the phone.
+  const row = document.querySelector('.subtabs');
+  const now = row && row.querySelector('.on');
+  if (now && now.offsetLeft + now.offsetWidth > row.offsetLeft + row.clientWidth) row.scrollLeft = now.offsetLeft - row.offsetLeft - 40;
   celebrateNew();
   if (G.pendingEvent) document.body.insertAdjacentHTML('beforeend', renderEventModal());
   else if (G.banner) document.body.insertAdjacentHTML('beforeend', renderBanner());

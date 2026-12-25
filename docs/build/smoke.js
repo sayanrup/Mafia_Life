@@ -85,6 +85,7 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
           if (typeof renderCorporate === 'function' && G.person.age >= 30 && G.person.money > 300000) { const c = corpOf(G).companies; starts.push(['company', c[Math.floor(r() * c.length)].id], ['corp_float']); }
           if (typeof renderHustles === 'function' && G.person.age >= 14) starts.push(['hustle_new', HUSTLES[Math.floor(r() * HUSTLES.length)].id, 0, {}]);
           if (typeof confirmCourse === 'function' && G.person.age >= 18) starts.push(['certificates'], ...(G.person.education.level === 'highschool' && !G.person.education.enrolled ? [['college_place']] : []), ['postgrad']);
+          if (typeof renderEstate === 'function' && G.person.age >= 20) { if (r() < 0.02) G.person.money += 4000000; if (G.person.estate) { starts.push(['co_money'], ['co_homes'], ['co_staff'], ['dev_land']); for (const d of G.person.estate.devs) starts.push(['dev', d.id], ['dev', d.id], ['dev', d.id], ['dev', d.id]); } else starts.push(['co_new']); starts.push(['landlord'], ['rent_roll'], ['my_landlord']); }
           for (const st of starts) {
             if (r() > 0.18 || !POPUPS[st[0]]) continue; // skips popups from later phases
             let v = st;

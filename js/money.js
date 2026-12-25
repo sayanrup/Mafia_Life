@@ -118,7 +118,8 @@ function yearlyFlows(s) {
   if (p.retired) rows.push(['Pension', p.pension]);
   if (p.bank.savings > 0) rows.push(['Savings interest', Math.round(p.bank.savings * SAVINGS_RATE)]);
   for (const h of p.homes) {
-    if (h.tenant) rows.push([`Rent from ${h.name.toLowerCase()}`, Math.round(marketRent(s, h) * h.rentLevel * (p.agent ? 1 - AGENTS[p.agent].fee : 1))]);
+    if (h.co) continue; // the company pays and earns for these
+    if (occupied(h)) rows.push([`Rent from ${h.name.toLowerCase()}`, homeRentNow(s, h)]);
     if (h.mortgage > 0) rows.push([`Mortgage on ${h.name.toLowerCase()}`, -Math.round(annuity(h.mortgage, h.rate, h.years))]);
     rows.push([`Upkeep of ${h.name.toLowerCase()}`, -Math.round(h.value * 0.01)]);
   }
@@ -139,7 +140,7 @@ function renderMoneyTab() {
   const flowRows = flows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span class="${v < 0 ? 'debt' : ''}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div>`).join('')
     || '<div class="muted small">No money coming in or going out yet.</div>';
   const total = netWorth(G);
-  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)]];
+  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)]];
   const owned = total + p.debt;
   return `
     <div class="card">
