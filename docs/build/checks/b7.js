@@ -24,7 +24,7 @@ module.exports = async (page, fail) => {
       earned.sort((a, b) => a - b); out.rate[d.id] = [Math.round(tier2 / N * 100), Math.round(top / N * 100), Math.round(earned[N >> 1] / 1000), Math.round(earned[Math.floor(N * 0.95)] / 1000)];
     }
     // Limits.
-    able(); for (const id of ['author', 'music', 'creator', 'gems']) startHustle(G, id, {}); out.fifth = startHustle(G, 'actor', {}).ok === true; G.person.hustles.list.pop(); out.hours = weekHours(G) === 67;
+    able(); for (const id of ['author', 'music', 'creator', 'gems']) startHustle(G, id, {}); out.fifth = startHustle(G, 'actor', {}).ok === true; out.one = G.person.hustles.list.filter(h => !h.paused).length === 1; G.person.hustles.list.pop(); G.person.hustles.list.forEach(h => { h.paused = false; }); out.hours = weekHours(G) === 67;
     const s0 = G.person.stats.stress; SYSTEMS.find(x => x.id === 'hustles').year(G); out.tired = G.person.stats.stress >= s0;
     G.person.prison = { yearsLeft: 2, total: 2, reason: 'x' }; SYSTEMS.find(x => x.id === 'hustles').year(G); out.prison = hustleOf(G, 'music').paused && !hustleOf(G, 'author').paused;
     able(); startHustle(G, 'startup', { field: 'ai', money: 'angel' }); const h = hustleOf(G, 'startup'); out.angel = h.stake === 88; h.crowd = 5000; const m = G.person.money; ACTS.hustle_exit(G, 'startup'); out.exit = G.person.money > m && !hustleOf(G, 'startup');
@@ -33,8 +33,8 @@ module.exports = async (page, fail) => {
   });
   console.log('B7:', JSON.stringify(r));
   if (r.bad.length) fail([...new Set(r.bad)].slice(0, 8).join(', '));
-  if (r.count !== 13) fail('13 hustles');
-  for (const k of ['fifth', 'hours', 'tired', 'prison', 'angel', 'exit', 'old']) if (!r[k]) fail(k);
+  if (r.count !== 14) fail('14 hustles');
+  for (const k of ['one', 'fifth', 'hours', 'tired', 'prison', 'angel', 'exit', 'old']) if (!r[k]) fail(k);
   for (const [k, v] of Object.entries(r.rate)) { if (v[1] > 12) fail(`${k}: ${v[1]}% reach the top in ten years`); if (v[2] > 140) fail(`${k}: median ${v[2]}k a year is too easy`); if (v[0] < 5) fail(`${k}: only ${v[0]}% get anywhere`); }
   await page.click('.opt:has-text("Author")');
   await page.click('#popup-root .opt:has-text("Crime")');

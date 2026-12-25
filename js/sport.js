@@ -67,7 +67,7 @@ const TRAIN_CAP = 3;
 
 const sportOf = s => s.person.sport;
 const isPro = s => { const x = sportOf(s); return !!x && ((x.role === 'player' && x.tier >= 2) || x.role !== 'player'); };
-function sportPay(s) { const x = sportOf(s); return x && x.pay && !s.person.prison ? Math.round(takeHome(x.pay) * (x.role === 'player' && x.tier >= 2 ? 0.9 : 1)) : 0; }
+function sportPay(s) { const x = sportOf(s); return x && x.pay && !s.person.prison ? Math.round(takeHome(x.pay) * (x.role === 'player' && x.agent ? 0.92 : 1)) : 0; }
 function sportFame(s) { const x = sportOf(s); return x ? Math.round(x.fans * [0.05, 0.15, 0.4, 0.8, 1][Math.max(x.tier, (x.peak || 0) - 1)]) : 0; }
 function sportTitle(s) {
   const x = sportOf(s);
@@ -98,7 +98,7 @@ registerAct('sport_join', (s, id) => {
   log(s, `You took up ${SPORTS[id][0].toLowerCase()}.`, 'sport');
   return { ok: true, title: SPORTS[id][0], text: `They gave you a shirt that came down to your knees. ${talentLine(p.sport)}`, stay: true };
 });
-function freshSport(id, talent, skill) { return { id, role: 'player', talent, skill, form: 50, tired: 15, fans: 0, tier: 0, club: isTeam({ id }) ? `${pick(CITIES)} Juniors` : null, pay: 0, left: 0, out: 0, offer: null, play: null, seasons: [], titles: 0, caps: 0, cup: 0, peak: 0, mate: firstNameFor(pick(['male', 'female'])) }; }
+function freshSport(id, talent, skill) { return { id, role: 'player', talent, skill, form: 50, tired: 15, fans: 0, tier: 0, bond: 55, agent: false, market: [], seen: [], club: isTeam({ id }) ? `${pick(CITIES)} Juniors` : null, pay: 0, left: 0, out: 0, offer: null, play: null, seasons: [], titles: 0, caps: 0, cup: 0, peak: 0, mate: firstNameFor(pick(['male', 'female'])) }; }
 
 /* ---------------- Training ---------------- */
 
@@ -132,7 +132,7 @@ function seasonBlock(s) { const x = sportOf(s); return !x || x.role !== 'player'
 registerAct('sport_season', s => {
   if (seasonBlock(s)) return null;
   const x = sportOf(s);
-  if (!x.play) { const n = SPORT_MOMENTS[SPORTS[x.id][3]].length; const order = []; while (order.length < 3) { const i = rand(0, n - 1); if (!order.includes(i)) order.push(i); } x.play = { order, step: 0, edge: 0, line: null }; }
+  if (!x.play) x.play = { order: newMoments(x), step: 0, edge: 0, line: null };
   return { popup: 'season' };
 });
 registerPopup('season', s => {
@@ -171,10 +171,11 @@ function settleSeason(s, edge) {
   x.form = clamp(Math.round(x.form * 0.6 + [78, 64, 48, 28][r] * 0.4), 5, 95);
   x.fans = clamp(x.fans + [11, 5, 0, -4][r] * (x.tier ? 1 : 0.3), 0, 100);
   x.tired = clamp(x.tired + 12, 0, 100);
-  x.seasons.push([p.age, x.club, x.tier, r]);
+  const pos = finishTable(s, x, r);
+  x.seasons.push([p.age, x.club, x.tier, r, pos, x.table.of]);
   if (x.seasons.length > 30) x.seasons.shift();
   adjust(s, { happiness: [10, 5, 1, -5][r], fitness: 2, stress: x.tier >= 2 ? 3 : 0 });
-  let extra = '';
+  let extra = `You finished ${nth(pos)} of ${x.table.of}, with ${x.table.pts} points.`;
   if (r === 0) { if (x.tier) x.titles++; log(s, x.tier >= 2 ? `You won ${isTeam(x) ? `the league with ${x.club}` : `it all, at ${SPORTS[x.id][0].toLowerCase()}`}. There was a bus with no roof.` : `You won a cup, for ${SPORTS[x.id][0].toLowerCase()}. It is the size of an egg.`, x.tier >= 2 ? 'milestone' : 'sport'); }
   // Prize money for people who play alone.
   if (!isTeam(x) && x.tier) x.pay = Math.round(TIER_PAY[x.tier] * SPORTS[x.id][7] * [1.7, 1.1, 0.7, 0.35][r]);
@@ -185,7 +186,7 @@ function settleSeason(s, edge) {
     x.skill = clamp(x.skill - (bad ? 7 : 2), 0, 100);
     if (bad) x.talent = clamp(x.talent - 8, 10, 99);
     adjust(s, { health: bad ? -12 : -5, happiness: -8 });
-    extra = bad ? 'In the last week something went, with a sound like a cupboard. Two years, they think.' : 'In the last week you landed badly. You will miss the next one.';
+    extra += bad ? ' In the last week something went, with a sound like a cupboard. Two years, they think.' : ' In the last week you landed badly. You will miss the next one.';
     log(s, bad ? 'A bad injury. They do not know. They have drawn you a picture of a knee.' : 'You are injured, and will miss a season.', 'health');
   }
   // Somebody has been watching.
@@ -334,13 +335,14 @@ function renderSport() {
   if (!x) return `<div class="card"><h2>Sport</h2><p class="small muted">${p.age <= 24 ? 'Six of them. Most people do it for fun. One or two in a town are paid for it.' : 'You watch it now, and know better.'}</p><div class="opts">${optionButton({ label: 'Take up a sport', icon: '🏅', act: 'popup_open', args: ['sport_new'], locked: p.prison ? 'You are inside.' : p.age > 24 ? 'They start at nine. You are welcome to watch.' : null })}</div></div>${past}`;
   const d = SPORTS[x.id];
   const head = `<div class="card"><h2>${d[0]}</h2><div class="dev-name">${esc(x.club || d[8][x.tier])}</div>`;
-  const history = x.seasons.length ? `<div class="card"><h2>Seasons</h2>${x.seasons.slice(-8).reverse().map(q => kvRow(`Age ${q[0]}${q[1] ? `, ${esc(q[1])}` : ''}`, SEASON_END[q[3]][0])).join('')}</div>` : '';
+  const history = x.seasons.length ? `<div class="card"><h2>Seasons</h2>${x.seasons.slice(-8).reverse().map(q => kvRow(`Age ${q[0]}${q[1] ? `, ${esc(q[1])}` : ''}`, `${q[4] ? `${nth(q[4])} of ${q[5]}` : ''}${q[4] ? '. ' : ''}${SEASON_END[q[3]][0]}`)).join('')}${x.table ? `<div class="row">${actBtn('Last season\'s table', 'popup_open', ['sport_table'])}</div>` : ''}</div>` : '';
   if (x.role === 'talk') return `${head}<p class="small muted">${AFTER.talk[2]}</p>${statBar('Remembered', x.fans)}${kvRow('Pay', `${fmtMoney(x.pay)} a year`)}</div>${history}`;
   if (x.role === 'coach') return `${head}<p class="small muted">${d[8][x.tier]}. You are the coach.</p>${statBar('They trust you', x.trust)}${kvRow('Pay', `${fmtMoney(x.pay)} a year`)}${kvRow('Titles', x.titles)}</div><div class="card"><h2>This year</h2><div class="opts">${Object.entries(COACH_WAYS).map(([k, c]) => optionButton({ label: c[0], icon: c[1], fx: [[cap(c[2])]], act: 'coach_year', args: [k], locked: usedThisYear(G, 'coach') ? 'One plan a year. Then you stand there.' : null })).join('')}</div></div>${history}`;
   const last = p.age >= d[5] ? `<p class="small muted">You are ${p.age}. The young ones call you "sir".</p>` : `<p class="small muted">${talentLine(x)}</p>`;
   return `${head}<div class="small muted">${d[8][x.tier]}${x.tier < 4 ? `. Next: ${d[8][x.tier + 1].toLowerCase()}, at about ${TIER_NEED[x.tier + 1]}` : ''}</div>${last}${statBar('Skill', x.skill)}${statBar('Form', x.form)}${statBar('Tired', x.tired, true)}${x.tier ? statBar('Fans', x.fans) : ''}${x.pay ? kvRow(isTeam(x) ? 'Pay' : 'Last year', fmtMoney(x.pay)) : ''}${isTeam(x) && x.tier ? kvRow('Contract', `${x.left} more year${x.left === 1 ? '' : 's'}`) : ''}${kvRow('Titles', x.titles)}${x.cup ? kvRow('For the country', x.cup) : ''}</div>
     ${x.offer ? `<div class="card"><h2>An offer</h2><div class="opts">${optionButton({ label: esc(x.offer.club || d[8][x.offer.tier]), icon: '✍️', desc: `${d[8][x.offer.tier]}. It will not wait for ever.`, act: 'popup_open', args: ['sport_offer'] })}</div></div>` : ''}
     <div class="card"><h2>The season</h2><div class="opts">${optionButton({ label: x.play ? 'Go on' : 'Play the season', icon: d[1], desc: 'Three moments. The rest is running about.', act: 'sport_season', locked: seasonBlock(G) })}${x.tier >= 3 ? optionButton({ label: 'Play for the country', icon: '🏟️', desc: 'Every four years, and only the best.', act: 'popup_open', args: ['cup'], locked: cupBlock(G) }) : ''}</div></div>
+    ${renderSportTalks(x)}
     <div class="card"><h2>Training: ${TRAIN_CAP - (G.used.training || 0)} left</h2><div class="opts">${Object.entries(TRAIN_ACTS).filter(([k]) => k !== 'shoe' || x.tier >= 2).map(([k, t]) => optionButton({ label: t[0], icon: t[1], desc: t[2], fx: [[t[3]]], act: 'sport_train', args: [k], locked: trainBlock(G, k) })).join('')}</div></div>${history}
     <div class="card"><h2>Something else</h2><div class="opts">${x.tier < 2 && p.age <= 24 ? optionButton({ label: 'Try another sport', icon: '🏅', act: 'popup_open', args: ['sport_new'] }) : ''}${optionButton({ label: 'Stop playing', icon: '🌅', act: 'popup_open', args: ['sport_end'] })}</div></div>`;
 }

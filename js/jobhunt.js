@@ -2,7 +2,7 @@
    SECOND CHANCE - one Career screen, evening work, and changing jobs
 
    CAREER_TAB: now | full | part | hustle (a screen setting, not saved)
-   person.gigs   = [{ id, years, pay }]     up to two, beside a job or studies
+   person.gigs   = [{ id, years, pay }]     at most one, beside a job or studies
    person.offers = [{ kind, careerId, employer, level, raise, hours, stress, shaky }]
    Experience carries: carryLevel() says at what level somebody with your
    past would be hired, in your own field or one close to it.
@@ -58,11 +58,11 @@ const GIGS = {
   rides: ['Driving people home', '🚕', 'They tell you everything, and then they get out.', 21, 11500, 15, 1, {}], riders: ['Delivering food by bicycle', '🚲', 'It is always the top floor.', 16, 8200, 14, 1, { fitness: 2 }], fix: ['Fixing things for neighbours', '🔧', 'A drawer. A door. A marriage, once.', 18, 8800, 9, 0, { karma: 1 }, ['smarts', 40]],
   model: ['Life model', '🪑', 'You sit extremely still. You keep your coat on, in this class.', 18, 5200, 5, -1, { looks: 1 }, ['looks', 50]], typing: ['Typing up interviews', '⌨️', 'At home, in your socks.', 16, 7000, 10, 1, { smarts: 1 }, ['smarts', 45]], choirboy: ['Weddings, with a keyboard', '🎹', 'You have played that song four hundred times.', 16, 7600, 7, 0, { creative: 1 }, ['creative', 50]]
 };
-const MAX_GIGS = 2;
+const MAX_GIGS = 1;
 function gigBlock(s, id) {
   const p = s.person;
   const g = GIGS[id];
-  return p.prison ? 'Not from in here.' : p.age < g[3] ? `From age ${g[3]}.` : (p.gigs || []).some(x => x.id === id) ? 'You do this.' : (p.gigs || []).length >= MAX_GIGS ? 'Two is all the evenings there are.' : g[8] && p.stats[g[8][0]] < g[8][1] ? `Needs ${cap(g[8][0])} ${g[8][1]}. You have ${Math.round(p.stats[g[8][0]])}.` : id === 'rides' && !(p.licences || []).includes('car') ? 'Needs a driving licence.' : null;
+  return p.prison ? 'Not from in here.' : p.age < g[3] ? `From age ${g[3]}.` : (p.gigs || []).some(x => x.id === id) ? 'You do this.' : (p.gigs || []).length >= MAX_GIGS ? 'One part-time job at a time. Stop the other one first.' : g[8] && p.stats[g[8][0]] < g[8][1] ? `Needs ${cap(g[8][0])} ${g[8][1]}. You have ${Math.round(p.stats[g[8][0]])}.` : id === 'rides' && !(p.licences || []).includes('car') ? 'Needs a driving licence.' : null;
 }
 const gigPay = s => (s.person.gigs || []).reduce((t, g) => t + g.pay, 0);
 registerAct('gig_start', (s, id) => { if (!GIGS[id] || gigBlock(s, id)) return null; const g = GIGS[id]; s.person.gigs.push({ id, years: 0, pay: g[4] }); log(s, `You took on evening work: ${g[0].toLowerCase()}.`, 'career'); return { ok: true, title: g[0], text: `${fmtMoney(g[4])} a year, for about ${g[5]} hours a week. ${g[2]}` }; });
@@ -224,5 +224,5 @@ function renderFullTime() {
 function renderPartTime() {
   const p = G.person;
   const mine = p.gigs.length ? `<div class="card"><h2>Your evenings</h2>${p.gigs.map(g => `<div class="item"><div class="item-info"><div class="item-title">${GIGS[g.id][0]}</div><div class="muted small">${fmtMoney(g.pay)} a year, ${GIGS[g.id][5]} hours a week</div></div>${actBtn('Stop', 'gig_stop', [g.id])}</div>`).join('')}</div>` : '';
-  return `${mine}<div class="card"><h2>Evenings and weekends</h2><p class="small muted">Beside a job, a hustle or school. Two at most.</p>${kvRow('Your week', `<span class="${weekHours(G) > 60 ? 'debt' : ''}">${weekHours(G)} of 60 hours</span>`)}<div class="opts" style="margin-top:10px">${Object.entries(GIGS).filter(([id]) => !p.gigs.some(g => g.id === id)).map(([id, g]) => optionButton({ label: g[0], icon: g[1], desc: g[2], fx: [[`${fmtMoney(g[4])} a year`], [`${g[5]} hours`]], act: 'gig_start', args: [id], locked: gigBlock(G, id) })).join('')}</div></div>${p.age >= 15 && p.age < 18 ? renderJobBoard() : ''}`;
+  return `${mine}<div class="card"><h2>Evenings and weekends</h2><p class="small muted">Beside a full-time job or a contract, a hustle, or school. One at a time.</p>${kvRow('Your week', `<span class="${weekHours(G) > 60 ? 'debt' : ''}">${weekHours(G)} of 60 hours</span>`)}<div class="opts" style="margin-top:10px">${Object.entries(GIGS).filter(([id]) => !p.gigs.some(g => g.id === id)).map(([id, g]) => optionButton({ label: g[0], icon: g[1], desc: g[2], fx: [[`${fmtMoney(g[4])} a year`], [`${g[5]} hours`]], act: 'gig_start', args: [id], locked: gigBlock(G, id) })).join('')}</div></div>${p.age >= 15 && p.age < 18 ? renderJobBoard() : ''}`;
 }

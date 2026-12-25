@@ -83,8 +83,8 @@ registerAct('club_audition', (s, id) => {
 });
 
 // What a childhood in a club is worth later on.
-const CLUB_START = { actor: ['drama', ['craft', 'camera']], music: ['orchestra', ['writing', 'stage']], politics: ['debate', ['speech', 'policy']], games: ['science', ['code', 'design']], author: ['drama', ['voice', 'plot']] };
-const HOBBY_START = { actor: ['acting', 'craft'], music: ['singing', 'stage'], author: ['writing', 'voice'], games: ['gaming', 'design'], comics: ['painting', 'line'], creator: ['gaming', 'charm'] };
+const CLUB_START = { esports: ['sports', ['team', 'hands']], actor: ['drama', ['craft', 'camera']], music: ['orchestra', ['writing', 'stage']], politics: ['debate', ['speech', 'policy']], games: ['science', ['code', 'design']], author: ['drama', ['voice', 'plot']] };
+const HOBBY_START = { actor: ['acting', 'craft'], music: ['singing', 'stage'], author: ['writing', 'voice'], games: ['gaming', 'design'], comics: ['painting', 'line'], creator: ['gaming', 'charm'], esports: ['gaming', 'hands'] };
 function headStart(s, h) {
   const c = CLUB_START[h.id];
   if (c) for (const k of c[1]) if (h.skills[k] !== undefined) h.skills[k] = clamp(h.skills[k] + clubXp(s, c[0]), 0, 60);

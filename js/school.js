@@ -337,7 +337,8 @@ function renderSchoolTab() {
   const reports = sc.reports.length ? `<div class="card"><h2>Report cards</h2>${sc.reports.slice().reverse().map(r =>
     kv(`Age ${r.age}`, `${r.grade} &middot; best in ${SUBJECTS_BY_ID[r.best].label}`)).join('')}</div>` : '';
 
-  return `<div class="card"><h2>Academic record</h2>${record}</div>${actHtml}${subjects}${clubs}${reports}`;
+  const how = p.education.enrolled === 'college' && !p.education.evening ? `<div class="row">${actBtn('Change to nights or online', 'popup_open', ['study_switch'])}</div>` : '';
+  return `<div class="card"><h2>Academic record</h2>${record}${how}</div>${actHtml}${subjects}${clubs}${reports}`;
 }
 
 registerTab({ id: 'school', label: 'School', order: 15, show: s => s.person.age >= 5, render: () => renderSchoolTab() });
