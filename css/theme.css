@@ -313,3 +313,6 @@ button.pills { background: none; border: 0; padding: 0; text-align: left; font: 
   .stats.full .stat .k { font-size: 11px; gap: 3px; } .stats.full .stat .k .px { width: 12px; height: 12px; } .stats.full .stat .v { font-size: 13.5px; }
   .age-btn { min-height: 0; padding-top: 12px; padding-bottom: 12px; }
 }
+
+/* Locked screens on the menu. */
+.tile.shut, .chip.shut { opacity: .62; box-shadow: none; background: var(--paper-2); } .tile.shut .px.lg { filter: grayscale(1); } .tile.shut small .px { width: 12px; height: 12px; }

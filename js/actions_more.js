@@ -24,9 +24,15 @@ const MORE_ACTIVITIES = [
     run: s => { const p = s.person; p.flags.languages = (p.flags.languages || 0) + 1; adjust(s, { smarts: rand(3, 5), happiness: 2 }); return `You took a ${pick(['Spanish', 'Japanese', 'French', 'Arabic', 'Portuguese', 'Mandarin'])} class.`; } },
 
   /* ---------- Exercise ---------- */
+  { id: 'playground', group: 'Exercise', label: 'Climb everything in the park', desc: 'Free. Fitness and happiness.', minAge: 3, maxAge: 12,
+    run: s => { adjust(s, { fitness: rand(2, 3), happiness: 3 }); return 'You got to the top. Getting down took a grown-up, and a ladder.'; } },
+  { id: 'dance', group: 'Exercise', label: 'Dance in the kitchen', desc: 'Free. Happiness, and a little Fitness.', minAge: 3,
+    run: s => { adjust(s, { fitness: 1, happiness: 4, stress: -3 }); return 'Somebody was watching from the door. They joined in.'; } },
+  { id: 'bike', group: 'Exercise', label: 'Ride your bike', desc: 'Free. Fitness, and somewhere to go.', minAge: 5,
+    run: s => { adjust(s, { fitness: rand(2, 3), happiness: 2, health: 1 }); return 'You went right to the edge of the map, and had a sandwich, and came back.'; } },
   { id: 'gym', group: 'Exercise', label: 'Gym membership', desc: 'Heavy weights. Best Fitness gain. $500.', minAge: 14, cost: () => 500,
     run: s => { adjust(s, { fitness: rand(3, 6), health: 2, looks: 1 }); return 'You hit the gym all year.'; } },
-  { id: 'run', group: 'Exercise', label: 'Morning runs', desc: 'Free cardio and a mood boost.', minAge: 10,
+  { id: 'run', group: 'Exercise', label: 'Morning runs', desc: 'Free cardio and a mood boost.', minAge: 7,
     run: s => { adjust(s, { fitness: rand(2, 4), happiness: 2, health: 1 }); return 'You ran most mornings.'; } },
   { id: 'climbing', group: 'Exercise', label: 'Rock climbing', desc: 'Fitness and looks. $400.', minAge: 12, cost: () => 400,
     run: s => { adjust(s, { fitness: 3, looks: 2, health: 1 }); return 'You spent weekends at the climbing wall.'; } },
@@ -40,7 +46,7 @@ const MORE_ACTIVITIES = [
     run: s => { adjust(s, { fitness: 3, happiness: 3 }); if (chance(0.3)) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 6, 99), closeness: 50 }); return `You played ${pick(['football', 'basketball', 'volleyball', 'cricket'])} and became friends with ${f.first}, a teammate.`; } return `You played ${pick(['football', 'basketball', 'volleyball', 'cricket'])} on a local team.`; } },
   { id: 'boxing', group: 'Exercise', label: 'Boxing class', desc: 'Great stress outlet. $500.', minAge: 14, cost: () => 500,
     run: s => { adjust(s, { fitness: 3, stress: -8 }); return 'You learned to throw a proper punch.'; } },
-  { id: 'hiking', group: 'Exercise', label: 'Hiking', desc: 'Free. A mental and physical reset.', minAge: 8,
+  { id: 'hiking', group: 'Exercise', label: 'Hiking', desc: 'Free. A mental and physical reset.', minAge: 6,
     run: s => { adjust(s, { stress: -5, health: 2, happiness: 2 }); return 'You hiked the trails outside town.'; } },
 
   /* ---------- Mind & Wellbeing ---------- */

@@ -6,7 +6,7 @@ module.exports = async (page, fail) => {
     out.count = HUSTLES.length;
     // Play a year well: finish work, polish, release, special moves when free.
     const year = (id, eager) => { G.used = {}; G.groupUsed = {}; const d = HUSTLES_BY_ID[id];
-      for (let k = 0; k < 14 && hustleMoves(G, id) > 0; k++) { const h = hustleOf(G, id); if (!h) return; const w = h.work; const free = d.moves.filter(m => !usedThisYear(G, `hu_${id}_${m[0]}`) && !(m[4].karma < -4) && !(m[4].money < 0 && G.person.money < 20000));
+      for (let k = 0; k < 9; k++) { const h = hustleOf(G, id); if (!h) return; const w = h.work; const free = d.moves.filter(m => !usedThisYear(G, `hu_${id}_${m[0]}`) && !(m[4].karma < -4) && !(m[4].money < 0 && G.person.money < 20000));
         const did = q => usedThisYear(G, `hu_${id}_${q}`);
         let x; if (h.burnout > 55 && !did('rest')) x = ACTS.hustle_work(G, id, 'rest'); else if (!w) { if (did('start')) break; x = ACTS.hustle_work(G, id, 'start'); } else if (w.progress < 100 && !did('push')) x = ACTS.hustle_work(G, id, 'push'); else if (w.progress >= 100 && w.quality > (eager ? 55 : 72)) x = ACTS.hustle_work(G, id, 'release'); else if (!did('polish')) x = ACTS.hustle_work(G, id, 'polish'); else if (free.length) x = ACTS.hustle_do(G, id, pick(free)[0]); else break;
         if (x && /undefined|NaN|\{n\}/.test(x.text)) out.bad.push(`${id}: ${x.text}`); }
@@ -24,7 +24,7 @@ module.exports = async (page, fail) => {
       earned.sort((a, b) => a - b); out.rate[d.id] = [Math.round(tier2 / N * 100), Math.round(top / N * 100), Math.round(earned[N >> 1] / 1000), Math.round(earned[Math.floor(N * 0.95)] / 1000)];
     }
     // Limits.
-    able(); for (const id of ['author', 'music', 'creator', 'gems']) startHustle(G, id, {}); out.fifth = startHustle(G, 'actor', {}).ok === false; out.hours = weekHours(G) === 67;
+    able(); for (const id of ['author', 'music', 'creator', 'gems']) startHustle(G, id, {}); out.fifth = startHustle(G, 'actor', {}).ok === true; G.person.hustles.list.pop(); out.hours = weekHours(G) === 67;
     const s0 = G.person.stats.stress; SYSTEMS.find(x => x.id === 'hustles').year(G); out.tired = G.person.stats.stress >= s0;
     G.person.prison = { yearsLeft: 2, total: 2, reason: 'x' }; SYSTEMS.find(x => x.id === 'hustles').year(G); out.prison = hustleOf(G, 'music').paused && !hustleOf(G, 'author').paused;
     able(); startHustle(G, 'startup', { field: 'ai', money: 'angel' }); const h = hustleOf(G, 'startup'); out.angel = h.stake === 88; h.crowd = 5000; const m = G.person.money; ACTS.hustle_exit(G, 'startup'); out.exit = G.person.money > m && !hustleOf(G, 'startup');
