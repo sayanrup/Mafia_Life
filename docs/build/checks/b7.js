@@ -7,7 +7,8 @@ module.exports = async (page, fail) => {
     // Play a year well: finish work, polish, release, special moves when free.
     const year = (id, eager) => { G.used = {}; G.groupUsed = {}; const d = HUSTLES_BY_ID[id];
       for (let k = 0; k < 14 && hustleMoves(G, id) > 0; k++) { const h = hustleOf(G, id); if (!h) return; const w = h.work; const free = d.moves.filter(m => !usedThisYear(G, `hu_${id}_${m[0]}`) && !(m[4].karma < -4) && !(m[4].money < 0 && G.person.money < 20000));
-        let x; if (h.burnout > 65) x = ACTS.hustle_work(G, id, 'rest'); else if (!w) x = ACTS.hustle_work(G, id, 'start') ; else if (w.progress < 100 && Math.random() < 0.6) x = ACTS.hustle_work(G, id, 'push'); else if (w.progress >= 100 && w.quality > (eager ? 55 : 72)) x = ACTS.hustle_work(G, id, 'release'); else if (free.length && Math.random() < 0.6) x = ACTS.hustle_do(G, id, pick(free)[0]); else x = ACTS.hustle_work(G, id, 'polish');
+        const did = q => usedThisYear(G, `hu_${id}_${q}`);
+        let x; if (h.burnout > 55 && !did('rest')) x = ACTS.hustle_work(G, id, 'rest'); else if (!w) { if (did('start')) break; x = ACTS.hustle_work(G, id, 'start'); } else if (w.progress < 100 && !did('push')) x = ACTS.hustle_work(G, id, 'push'); else if (w.progress >= 100 && w.quality > (eager ? 55 : 72)) x = ACTS.hustle_work(G, id, 'release'); else if (!did('polish')) x = ACTS.hustle_work(G, id, 'polish'); else if (free.length) x = ACTS.hustle_do(G, id, pick(free)[0]); else break;
         if (x && /undefined|NaN|\{n\}/.test(x.text)) out.bad.push(`${id}: ${x.text}`); }
       const h = hustleOf(G, id); if (h) yearHustle(G, h); G.person.age++; };
     for (const d of HUSTLES) {

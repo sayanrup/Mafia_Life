@@ -159,4 +159,11 @@ biz('airline', '✈️', 'Airline', 'Transport', 90000000, 60000000, { age: 35, 
   ['fuel', 'Buy fuel ahead', 'Bet on the weather and three presidents.', 5, 0.5, { cash: 21 }, 'You were right, and everyone else was grounded.', 'You own a lake of it, at last year\'s price.']],
   [['fleet', 'New planes', 'They whisper.', 20, { c: -11, q: 9 }], ['lounge', 'A lounge', 'Olives, silence, contempt.', 4, { q: 10, b: 5 }], ['cargo', 'Carry cargo', 'Roses, horses, one tank.', 9, { b: 16 }]]);
 
+// What a shop can stock up on: five lines, each bought once a year.
+const BIZ_GOODS = {
+  stall: ['Fruit', 'Flowers', 'Candles', 'Socks', 'Honey'], foodtruck: ['Bread', 'Meat', 'Vegetables', 'Hot sauce', 'Cold drinks'], cafe: ['Coffee beans', 'Milk', 'Pastries', 'Tea', 'Cups to take away'],
+  bookshop: ['New novels', 'Children\'s books', 'Cookbooks', 'Notebooks', 'Second-hand crime'], pawn: ['Watches', 'Guitars', 'Gold rings', 'Cameras', 'Tools'], petshop: ['Dog food', 'Fish tanks', 'Hay', 'Toys', 'Collars'],
+  garage: ['Tyres', 'Brakes', 'Batteries', 'Oil', 'Wipers'], bar: ['Beer', 'Gin', 'Wine', 'Crisps', 'Things without alcohol'], clothing: ['Coats', 'T-shirts', 'Dresses', 'Trainers', 'Hats'],
+  dealer: ['Small cars', 'Family cars', 'Electric cars', 'Vans', 'Old sports cars'], grocery: ['Fresh food', 'Frozen food', 'Tins', 'Cleaning things', 'Party food']
+};
 const BIZ_BY_ID = Object.fromEntries(BIZ_TYPES.map(b => [b.id, b]));

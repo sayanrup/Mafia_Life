@@ -3,7 +3,8 @@
 
    person.biz = [{ id, type, name, level, cash, quality, fame, morale,
      price, ads, manager, boost, cost, now (sales this year %), done: [],
-     years, last: { sales, costs, profit, why }, invested, own (%) }]
+     years, last: { sales, costs, profit, why }, invested, own (%),
+     want: which of the five BIZ_GOODS lines people are asking for }]
    ============================================================ */
 
 const BIZ_MOVES = 4; // type actions per business per year
@@ -171,6 +172,30 @@ registerAct('biz_staff', (s, id, what) => {
   b.quality = clamp(b.quality + 7, 0, 100); b.morale = clamp(b.morale + 4, 0, 100);
   return { ok: true, text: 'They came back with folders and a new way of folding things. Quality +7. Morale +4.' };
 });
+/* Stocking up: five lines, one press each. The one people are asking for
+   sells best. An empty shop sells less. */
+function stockCost(b) { return Math.round(bizCosts(b) * 0.012 / 10) * 10; }
+function stockedLines(s, b) { return (BIZ_GOODS[b.type] || []).filter((_, i) => usedThisYear(s, `stock_${b.id}_${i}`)).length; }
+registerPopup('biz_stock', (s, id) => {
+  const b = bizById(s, id);
+  const goods = b && BIZ_GOODS[b.type];
+  if (!goods) return null;
+  const cost = stockCost(b);
+  return { title: `Stock up ${b.name}`, text: `${stockedLines(s, b)} of ${goods.length} lines in. People keep asking for <b>${goods[b.want || 0].toLowerCase()}</b>. The till holds ${fmtMoney(b.cash)}.`,
+    options: goods.map((g, i) => ({ label: g, desc: i === (b.want || 0) ? 'What everyone wants this year.' : 'Always useful.', fx: [[fmtMoney(cost), 'cost'], [`Sales this year +${i === (b.want || 0) ? 6 : 2}%`]], act: 'biz_stock_buy', args: [id, i], locked: usedThisYear(s, `stock_${id}_${i}`) ? 'On the shelves.' : b.cash < cost ? `Needs ${fmtMoney(cost)} in the till.` : null })), close: 'Done' };
+});
+registerAct('biz_stock_buy', (s, id, i) => {
+  const b = bizById(s, id);
+  const goods = b && BIZ_GOODS[b.type];
+  if (!goods || !goods[i] || usedThisYear(s, `stock_${id}_${i}`)) return null;
+  const cost = stockCost(b);
+  if (b.cash < cost) return { ok: false, text: `Needs ${fmtMoney(cost)} in the till.` };
+  markUsed(s, `stock_${id}_${i}`);
+  b.cash -= cost;
+  b.now += i === (b.want || 0) ? 6 : 2;
+  b.stocked = (b.stocked || 0) + 1;
+  return { popup: 'biz_stock', args: [id] };
+});
 function sellBusiness(s, id, pct) {
   const b = bizById(s, id);
   if (!b) return { ok: false, text: 'You do not own that.' };
@@ -260,6 +285,14 @@ const BIZ_EVENTS = [
 ];
 function yearBusiness(s, b) {
   const p = s.person;
+  // `b.stocked` is what you had in when the year turned (s.used is already cleared).
+  const goods = BIZ_GOODS[b.type];
+  if (goods) {
+    const lines = b.stocked || 0;
+    if (!lines && !b.manager) { b.now -= 6; log(s, `${b.name} had half-empty shelves for most of the year.`, 'career'); }
+    b.stocked = 0;
+    b.want = rand(0, goods.length - 1);
+  }
   b.years++;
   if (chance(0.55)) { const e = pick(BIZ_EVENTS); applyBizFx(s, b, e[1]); log(s, `${b.name}: ${e[0]}`, 'career'); }
   const sales = bizSales(s, b, rand(88, 113) / 100);
@@ -320,7 +353,7 @@ function renderBizCard(b) {
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));
   return `${head}${b.last ? `<div class="small muted">Sales ${fmtMoney(b.last.sales)}, costs ${fmtMoney(b.last.costs)}. ${b.last.why}</div>` : '<div class="small muted">Your first year. It usually loses a little money.</div>'}
     ${statBar('Quality', b.quality)}${statBar('Fame', b.fame)}${statBar('Staff morale', b.morale)}
-    <div class="row wrap">${actBtn('Run it', 'popup_open', ['biz_run', b.id])}${actBtn('Money', 'popup_open', ['biz_money', b.id])}${actBtn('Leave', 'popup_open', ['biz_exit', b.id])}</div>
+    <div class="row wrap">${actBtn('Run it', 'popup_open', ['biz_run', b.id])}${BIZ_GOODS[b.type] ? actBtn(`Stock up (${stockedLines(G, b)}/5)`, 'popup_open', ['biz_stock', b.id]) : ''}${actBtn('Money', 'popup_open', ['biz_money', b.id])}${actBtn('Leave', 'popup_open', ['biz_exit', b.id])}</div>
     <p class="eyebrow" style="margin-top:14px">${left > 0 ? `${left} of ${BIZ_MOVES} moves left this year` : 'No moves left this year'}</p>
     <div class="opts">${t.actions.map(a => optionButton({ label: a[1], desc: `${a[2]} ${oddsWord(a[4])}.`, fx: (a[3] ? [[fmtMoney(cost(a[3])), 'cost']] : []).concat(bizFxTags(a[5])), act: 'biz_do', args: [b.id, a[0]], locked: usedThisYear(G, `biz_${b.id}_${a[0]}`) ? 'Done this year.' : left <= 0 ? 'No moves left this year.' : b.cash < cost(a[3]) ? `Needs ${fmtMoney(cost(a[3]))} in the till.` : null })).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Build it up</p>

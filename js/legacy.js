@@ -197,6 +197,7 @@ function renderThisYear() {
   if (p.job && typeof specOf === 'function' && specOf(p.job) && !p.job.partTime && specMovesLeft(G) === SPEC_MOVES) tips.push('You have three moves to make in your career.');
   for (const h of p.hustles.list) if (!h.paused && h.work && h.work.progress >= 100) tips.push(`"${esc(h.work.name)}" is ready. Polish it, or let it go.`);
   for (const b of p.biz) if (b.cash < bizCosts(b) * 0.05) tips.push(`The till at ${esc(b.name)} is nearly empty.`);
+  for (const h of p.homes) if (h.applicants && h.applicants.length && !h.tenant) tips.push(`Three people want to rent your ${h.name.toLowerCase()}. Choose one.`);
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
   for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
   if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (Settings).');

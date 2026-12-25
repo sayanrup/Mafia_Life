@@ -12,7 +12,7 @@
 const COLLEGE_PLACES = [
   { id: 'community', label: 'Community college', years: 2, cost: 4000, entry: 0, bonus: 0, tier: 1, desc: 'Close to home, open to all.' },
   { id: 'trade', label: 'Trade school', years: 2, cost: 6000, entry: 0, bonus: 4, tier: 1, fields: ['trades'], desc: 'Tools in your hands from week one.' },
-  { id: 'online', label: 'Online college', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, desc: 'Study in slippers. Nobody can tell.' },
+  { id: 'online', label: 'Online college', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, evening: true, desc: 'Study in slippers, after work. You can keep your job.' },
   { id: 'state', label: 'State university', years: 4, cost: 14000, entry: 50, bonus: 5, tier: 2, desc: 'Big, solid and respected.' },
   { id: 'city', label: 'City university', years: 4, cost: 24000, entry: 68, bonus: 10, tier: 3, desc: 'Strong departments, busy streets.' },
   { id: 'oldquad', label: 'Old Quad University', years: 4, cost: 46000, entry: 85, bonus: 20, tier: 4, desc: 'Ivy on the walls and doors that open.' }
@@ -31,10 +31,12 @@ const STUDY_FIELDS = {
 };
 
 const POSTGRAD = [
-  { id: 'masters', label: "Master's degree", years: 1, cost: 22000, grade: 60, desc: 'Deeper knowledge, better odds in any interview.' },
-  { id: 'mba', label: 'MBA', years: 2, cost: 40000, grade: 55, work: 3, desc: 'For people who want to run things.' },
+  { id: 'masters', label: "Master's degree", years: 1, cost: 22000, grade: 60, evening: true, desc: 'Better odds in any interview. You can keep your job.' },
+  { id: 'mba', label: 'MBA', years: 2, cost: 40000, grade: 55, work: 3, evening: true, desc: 'For people who want to run things. You can keep your job.' },
   { id: 'law_school', label: 'Law school', years: 3, cost: 38000, grade: 70, desc: 'The only road to being a lawyer.' },
   { id: 'med_school', label: 'Medical school', years: 4, cost: 45000, grade: 78, major: 'medicine', desc: 'The only road to being a doctor.' },
+  { id: 'vet_school', label: 'Veterinary school', years: 4, cost: 38000, grade: 72, major: 'biology', desc: 'The only road to being a vet.' },
+  { id: 'dental_school', label: 'Dental school', years: 4, cost: 44000, grade: 74, major: ['biology', 'medicine'], desc: 'The only road to being a dentist.' },
   { id: 'doctorate', label: 'Doctorate', years: 4, cost: -24000, grade: 80, desc: 'They pay you a little. You read a lot.' }
 ];
 const POSTGRAD_BY_ID = Object.fromEntries(POSTGRAD.map(x => [x.id, x]));
@@ -47,6 +49,10 @@ const CERTIFICATES = [
   { id: 'realty', label: 'Real estate licence', cost: 700, smarts: 35, fields: ['property'] },
   { id: 'heavy', label: 'Heavy vehicle licence', cost: 1500, smarts: 20, fields: ['service', 'trades'] },
   { id: 'firstaid', label: 'Advanced first aid', cost: 400, smarts: 30, fields: ['health', 'public'] },
+  { id: 'kitchen', label: 'Food safety', cost: 300, smarts: 20, fields: ['kitchen'] },
+  { id: 'design', label: 'Design software', cost: 900, smarts: 35, fields: ['creative', 'media'] },
+  { id: 'labsafe', label: 'Laboratory practice', cost: 800, smarts: 45, fields: ['science', 'health'] },
+  { id: 'legal', label: 'Legal studies', cost: 1400, smarts: 45, fields: ['law', 'public'] },
   { id: 'pilot', label: 'Pilot licence', cost: 28000, smarts: 55, fields: ['aviation'] }
 ];
 const CERTS_BY_ID = Object.fromEntries(CERTIFICATES.map(x => [x.id, x]));
@@ -164,7 +170,7 @@ function majorsAt(placeId) {
   return MAJORS.filter(m => pl.fields ? pl.fields.includes(m.field) : m.field !== 'trades' && (pl.tier > 1 || !['medicine', 'law', 'aerospace'].includes(m.id)));
 }
 function jobsFor(majorId) {
-  return CAREERS.filter(c => (c.majors || [c.major]).includes(majorId)).slice(0, 4);
+  return CAREERS.filter(c => (c.majors || c.course || []).includes(majorId)).slice(0, 4);
 }
 
 registerPopup('college_place', s => ({
@@ -229,7 +235,7 @@ registerPopup('college_confirm', (s, place, aid, major) => {
   const f = fundingFor(s, pl.cost, aid);
   return {
     title: 'Ready to enrol?',
-    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${s.person.job && !s.person.job.partTime ? ' You will have to leave your full-time job.' : ''}`,
+    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${s.person.job && !s.person.job.partTime && !pl.evening ? ' You will have to leave your full-time job.' : ''}`,
     options: [{ label: 'Enrol', act: 'college_enrol', args: [place, aid, major] }, { label: 'Go back', act: 'popup_open', args: ['college_field', place, aid] }], close: 'Not now'
   };
 });
@@ -243,9 +249,9 @@ function confirmCourse(s, place, aid, major) {
   if (e.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
   if (e.enrolled) return { ok: false, text: "You're already enrolled." };
   if (!pl || !m || placeBlocker(s, pl) || majorBlocker(s, m)) return { ok: false, text: 'They turned you down.' };
-  if (p.job && !p.job.partTime) p.job = null;
+  if (p.job && !p.job.partTime && !pl.evening) endJob(s, 'went back to study');
   const f = fundingFor(s, pl.cost, aid);
-  Object.assign(e, { enrolled: 'college', program: null, place, major, collegeYears: 0, courseYears: pl.years, yearCost: f.loan, grades: clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95) });
+  Object.assign(e, { enrolled: 'college', evening: !!pl.evening, program: null, place, major, collegeYears: 0, courseYears: pl.years, yearCost: f.loan, grades: clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95) });
   adjust(s, { happiness: 6 });
   const text = `You enrolled at ${pl.label} to study ${m.label}.`;
   log(s, text, 'milestone');
@@ -259,7 +265,8 @@ function postgradBlocker(s, g) {
   const e = p.education;
   if (e.level !== 'college') return 'Needs a degree.';
   if (e.postgrad.includes(g.id)) return 'You already have this.';
-  if (g.major && e.major !== g.major) return `Needs a degree in ${MAJORS.find(m => m.id === g.major).label}.`;
+  const majors = g.major ? [].concat(g.major) : null;
+  if (majors && !majors.includes(e.major)) return `Needs a degree in ${majors.map(id => MAJORS.find(m => m.id === id).label).join(' or ')}.`;
   if (g.work && (p.workYears || 0) < g.work) return `Needs ${g.work} years of work. You have ${p.workYears || 0}.`;
   if (e.degreeGrade < g.grade) return `Needs a degree average of ${g.grade}. Yours is ${e.degreeGrade}.`;
   return null;
@@ -273,8 +280,8 @@ registerAct('postgrad_enrol', (s, id) => {
   const e = p.education;
   const g = POSTGRAD_BY_ID[id];
   if (!g || e.enrolled || postgradBlocker(s, g)) return { ok: false, text: 'Not open to you right now.' };
-  if (p.job && !p.job.partTime) p.job = null;
-  Object.assign(e, { enrolled: 'college', program: id, collegeYears: 0, courseYears: g.years, yearCost: g.cost, grades: clamp(e.degreeGrade, 40, 95) });
+  if (p.job && !p.job.partTime && !g.evening) endJob(s, 'went back to study');
+  Object.assign(e, { enrolled: 'college', evening: !!g.evening, program: id, collegeYears: 0, courseYears: g.years, yearCost: g.cost, grades: clamp(e.degreeGrade, 40, 95) });
   const text = `You started your ${g.label.toLowerCase()}.`;
   log(s, text, 'milestone');
   return { ok: true, text };
@@ -308,7 +315,7 @@ function yearCollege(s) {
   if (cost >= 0) p.debt += cost;
   else p.money -= cost;
   driftGrades(p, 4);
-  adjust(s, { smarts: rand(1, 3), stress: 3 });
+  adjust(s, { smarts: rand(1, 3), stress: e.evening && p.job && !p.job.partTime ? 8 : 3 });
   if (e.collegeYears < (e.courseYears || COLLEGE_YEARS)) return;
   e.enrolled = null;
   const g = e.program ? POSTGRAD_BY_ID[e.program] : null;

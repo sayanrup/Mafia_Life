@@ -71,7 +71,7 @@ const ACTIVITIES = [
     run: s => { const pay = rand(300, 1200); adjust(s, { money: pay, stress: 3 }); return `You picked up gig work and earned ${fmtMoney(pay)}.`; } },
 
   // Life
-  { id: 'move_out', group: 'Life', label: 'Move out', desc: `Rent your own place (${fmtMoney(RENT_PER_YEAR)}/yr).`, minAge: 18, cond: s => s.person.housing === 'parents',
+  { id: 'move_out', group: 'Life', label: 'Move out', desc: 'Rent what you can afford, about a third of your pay. Choose a place under Property.', minAge: 18, cond: s => s.person.housing === 'parents',
     run: s => { s.person.housing = 'renting'; adjust(s, { happiness: 6 }); return 'You moved into your own apartment.'; } },
   { id: 'move_home', group: 'Life', label: 'Move back home', desc: 'Save on rent. Pride takes a hit.', minAge: 18, cond: s => s.person.housing === 'renting' && parents(s).length > 0,
     run: s => { s.person.housing = 'parents'; adjust(s, { happiness: -4 }); return 'You moved back in with your parents.'; } },

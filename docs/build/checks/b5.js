@@ -21,7 +21,7 @@ module.exports = async (page, fail) => {
     // A careful owner usually makes it; a careless one usually does not.
     const play = (id, careful, years) => { const t = BIZ_BY_ID[id]; rich(t); G.person.money = t.price * 1.6; const b = foundBusiness(G, id, 'X').biz; ACTS.biz_money(G, b.id, 'in', Math.round(t.price * 0.3)); let total = 0;
       for (let y = 0; y < years && G.person.biz.length; y++) { G.used = {}; G.groupUsed = {}; eco.year(G);
-        if (careful) { b.ads = 'small'; for (const a of t.actions.slice().sort((x, z) => z[4] - x[4])) ACTS.biz_do(G, b.id, a[0]); ACTS.biz_staff(G, b.id, 'train'); for (const u of t.upgrades) if (b.cash > bizCosts(b) * 0.25) ACTS.biz_upgrade(G, b.id, u[0]); }
+        if (careful) { b.ads = 'small'; for (const a of t.actions.slice().sort((x, z) => z[4] - x[4])) ACTS.biz_do(G, b.id, a[0]); ACTS.biz_staff(G, b.id, 'train'); for (let g = 0; g < 5; g++) ACTS.biz_stock_buy(G, b.id, g); for (const u of t.upgrades) if (b.cash > bizCosts(b) * 0.25) ACTS.biz_upgrade(G, b.id, u[0]); }
         else { b.price = 'cheap'; G.person.money = Math.min(G.person.money, t.price * 0.2); }
         yearBusiness(G, b); total += b.last.profit; }
       return { alive: G.person.biz.length > 0, total, last: b.last.profit }; };

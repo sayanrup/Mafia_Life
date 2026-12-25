@@ -15,10 +15,10 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **Actions**: category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more), each with a yearly limit. IQ sets how fast you learn. Every action shows what it changed.
 - **People**: parents, siblings, friends, partners, spouses, children and exes. Conversations depend on their mood and nature. You can also spend time, give gifts, argue, propose, try for a baby or divorce.
 - **School and college**: choose schools, clubs and a focus subject; pick finals subjects at 14 and sit finals. College is a choice of place, funding, field and degree (6 places, 28 degrees, scholarships), with law and medical school, doctorates and certificates later.
-- **Careers**: 81 careers in 16 fields with six levels each, an economy that turns, interviews, internships, promotions, colleagues, pensions, layoffs, and ten specialisms with their own meters and moves.
-- **Business and companies**: 23 kinds of business you run yourself, and a corporate world where you can buy, run or break up companies, or float your own.
+- **Careers**: 81 careers in 16 fields with six levels each, an economy that turns, interviews, internships, promotions, colleagues, pensions and layoffs. Every career has its own moves and pace, 71 links show where a job can lead, and the top job has to be earned. Online college, master's degrees and MBAs can be done alongside work.
+- **Business and companies**: 23 kinds of business you run yourself (shops stock up on five lines a year), and a corporate world where you can buy, run or break up companies, or float your own.
 - **Hustles**: 13 side callings (author, musician, actor, game maker, creator, comics, restaurant, start-up, politics, gems, farm, practice, guru), up to four in a life.
-- **Property**: a yearly market, surveys and faults, mortgages, renovations, tenants and letting agents, land and developments.
+- **Property**: a yearly market, surveys and faults, mortgages, renovations, tenants you choose or an agent finds, holiday lets, land and developments.
 - **Lifestyle**: hobbies, health conditions that check-ups can catch, treatment, and health insurance.
 - **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and mafia arrests go to court too.
 - **Money**: a bank account, credit score and loans, with income tax and living costs.
@@ -74,6 +74,7 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 | File | What it is |
 |---|---|
+| [`docs/next/PLAN.md`](docs/next/PLAN.md) | **What comes next**: decisions waiting for the owner, and the next seven builds |
 | [`docs/build/00_START_HERE.md`](docs/build/00_START_HERE.md) | The eight build prompts that made the current game (all applied), with their play tests and tools |
 | [`docs/v2/00_START_HERE.md`](docs/v2/00_START_HERE.md) | The wider plan: Verdant teardown, feature matrix, and specs for what comes after |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | The final game: consolidated feature catalog (from Verdant Life Sim and a play-tester's notes), screens and yearly loop, the merged crime path, architecture, balance targets, build phases |
@@ -95,4 +96,4 @@ The full design (consolidated from Verdant Life Sim and a play-tester's notes) i
 
 Status: all 7 phases applied in order, each committed, and the full check (`docs/haiku/checks/all.js`) passes with 0 console errors.
 
-**v2 build:** the eight prompts in [`docs/build/`](docs/build/00_START_HERE.md) are applied and pass their checks. Still to come, specified in [`docs/v2/`](docs/v2/00_START_HERE.md): raising children, fame, investing, vehicles, pets, travel, sports and a deeper crime path.
+**v2 build:** the eight prompts in [`docs/build/`](docs/build/00_START_HERE.md) are applied and pass their checks. What comes next (housing development, legacy, Fortune, raising children, investing, fame, travel, a deeper crime path) is in [`docs/next/PLAN.md`](docs/next/PLAN.md).
