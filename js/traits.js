@@ -93,7 +93,7 @@ const GUIDE = [
 function guideHint(s) { if (SETTINGS.guide === 'off' || s.generation > 1) return null; const done = SETTINGS.hints || []; const g = GUIDE.find(x => !done.includes(x[0]) && x[1](s)); return g ? { id: g[0], text: g[2] } : null; }
 function uiHint(id) { uiSetting('hints', (SETTINGS.hints || []).concat(id)); }
 function uiGuideOff() { uiSetting('guide', 'off'); }
-function renderGuide() { const g = guideHint(G); return g ? `<div class="guide" role="note"><span>${px('💡')} ${g.text}</span><div><button class="mini" onclick="uiHint('${g.id}')">Got it</button><button class="link-btn" onclick="uiGuideOff()">No more hints</button></div></div>` : ''; }
+function renderGuide() { const g = POPUP || G.pendingEvent ? null : guideHint(G); return g ? `<div class="guide" role="note"><span>${px('💡')} ${g.text}</span><div><button class="mini" onclick="uiHint('${g.id}')">Got it</button><button class="link-btn" onclick="uiGuideOff()">No more hints</button></div></div>` : ''; }
 
 /* ---------------- Small sounds, off until asked for ---------------- */
 

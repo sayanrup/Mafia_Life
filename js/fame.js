@@ -22,7 +22,7 @@ const POST_ACTS = {
 };
 const socialOf = s => s.person.social;
 function followersOf(s) { const a = socialOf(s); return a ? Object.values(a.accounts).reduce((t, x) => t + x.followers, 0) : 0; }
-function fameNow(s) { return Math.round(clamp(Math.max(fameOf(s), socialOf(s) ? socialOf(s).fame : 0), 0, 100)); }
+function fameNow(s) { return Math.round(clamp(Math.max(fameOf(s), sportFame(s), socialOf(s) ? socialOf(s).fame : 0), 0, 100)); }
 function fameWord(v) { return v >= 85 ? 'Known everywhere' : v >= 65 ? 'Famous' : v >= 45 ? 'Known, by many' : v >= 25 ? 'Known, by some' : v >= 10 ? 'Somebody waved once' : 'Nobody in particular'; }
 const count = n => n >= 1e6 ? `${Math.round(n / 1e5) / 10}M` : n >= 1e4 ? `${Math.round(n / 1000)}k` : Math.round(n).toLocaleString('en-US');
 

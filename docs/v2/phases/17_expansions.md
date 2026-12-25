@@ -4,7 +4,7 @@
 
 | Expansion | Core loop | Needs decided first |
 | --- | --- | --- |
-| **Sports careers** | Youth team at 10, trials at 15, contracts, seasons, form, injuries, transfers, national team, coaching. Matches are three to five key moments with a choice each. Start with football, then basketball, tennis, boxing, motor racing on the same engine. | Which sport first |
+| **Sports careers** (built, `js/sport.js`) | Youth team at 10, trials at 15, contracts, seasons, form, injuries, transfers, national team, coaching. Matches are three to five key moments with a choice each. Start with football, then basketball, tennis, boxing, motor racing on the same engine. | Which sport first |
 | **Royalty** | Born into, marry into, or fall into an invented royal house. Duties, approval, succession, scandal, abdication. | One invented country or several |
 | **Secret society** | An invitation at reputation 70 or crime rung 6. Ranks, favours, tasks with a cost, a truth at the end. Ours should tie into the mafia's Commission. | How strange it gets |
 | **Farm** | Land from phase 10, crops by season, animals, weather, a village. | Monthly turns or yearly |
