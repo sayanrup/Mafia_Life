@@ -24,7 +24,7 @@ const TABS = [
 // always the same; the other slots are the player's own (js/shell.js).
 const HUBS = [
   { id: 'life', label: 'Home', icon: '⚡', tabs: ['life', 'lifestyle', 'legacy'] },
-  { id: 'people', label: 'People', icon: '👪', tabs: ['people', 'tree', 'pets'] },
+  { id: 'people', label: 'People', icon: '👪', tabs: ['people', 'love', 'tree', 'pets'] },
   { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'school'] },
   { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'invest', 'property', 'estate'] },
   { id: 'shop', label: 'Shop', icon: '🛒', tabs: ['mall', 'garage'] },
@@ -32,9 +32,9 @@ const HUBS = [
   { id: 'law', label: 'Law', icon: '⚖️', tabs: ['law', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
-const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
+const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
 const EVERYTHING_GROUPS = [
-  ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'tree', 'pets', 'lifestyle']],
+  ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'love', 'tree', 'pets', 'lifestyle']],
   ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'school']],
   ['Money and assets', '#4fa67f', ['money', 'bank', 'invest', 'property', 'estate']],
   ['Things', '#c97bb0', ['mall', 'garage']],

@@ -59,12 +59,12 @@ const ACTIVITIES = [
   // Social
   { id: 'make_friend', group: 'Socialise', label: 'Make a friend', desc: 'Put yourself out there.', minAge: 4,
     run: s => { if (statCheck((s.person.stats.happiness + s.person.stats.looks) / 2, 45)) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 4, 99), closeness: 55 }); adjust(s, { happiness: 4 }); return `You met ${f.first} and hit it off.`; } return "You tried to make a friend, but it didn't click."; } },
-  { id: 'date', group: 'Socialise', label: 'Go on a date', desc: 'Find a partner.', minAge: 16, cond: s => !partnerOf(s),
-    run: s => { if (statCheck(s.person.stats.looks, 50)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-4, 4), 16, 99), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
+  { id: 'date', group: 'Socialise', label: 'Go on a date', desc: 'Somebody from school.', minAge: 16, maxAge: 17, cond: s => !partnerOf(s),
+    run: s => { if (statCheck(s.person.stats.looks, 50)) { const n = addPerson(s, 'partner', { gender: dateGender(s) === 'female' ? 'female' : 'male', age: dateAge(s), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
 
   // Leisure
   { id: 'party', group: 'Socialise', label: 'Go out partying', desc: 'Fun now, regret later.', minAge: 16, maxAge: 45,
-    run: s => { adjust(s, { happiness: 6, stress: -5, health: -2 }); if (!partnerOf(s) && chance(0.15)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-3, 3), 16, 99), closeness: 50 }); return `You met ${n.first} on the dance floor. You're seeing each other now.`; } return 'You had a wild night out.'; } },
+    run: s => { adjust(s, { happiness: 6, stress: -5, health: -2 }); if (s.person.age >= 18 && !courtBlocker(s) && s.person.prospects.length < MAX_PROSPECTS && chance(0.3)) { const q = newProspect(s, 'on a dance floor'); s.person.prospects.push(q); return `You met ${q.first} on the dance floor, and then again, on purpose, by the coats. Look under Love.`; } return 'You had a wild night out.'; } },
   { id: 'vacation', group: 'Leisure', label: 'Take a vacation', desc: 'Happiness up, stress way down. $2,500.', minAge: 18, cost: () => 2500,
     run: s => { adjust(s, { happiness: 12, stress: -20 }); return `You took a trip to ${pick(['the mountains', 'a tropical island', 'a big European city', 'a quiet lake cabin', 'a desert road trip'])}.`; } },
   { id: 'gig', group: 'Leisure', label: 'Pick up gig work', desc: 'Quick cash, a bit of stress.', minAge: 16,
@@ -178,6 +178,7 @@ function doPersonAction(s, personId, actId) {
       text = `You got into a heated argument with ${n.first}.`;
       break;
     case 'propose':
+      if (p.age < 18 || n.age < 18) return { ok: false, text: 'You are both too young for that.' };
       if (n.together < 1) return { ok: false, text: "It's a bit soon. Give it at least a year." };
       if (n.closeness >= 60 && chance(0.85)) {
         n.role = 'spouse';
@@ -198,6 +199,7 @@ function doPersonAction(s, personId, actId) {
       text = `You broke up with ${n.first}.`;
       break;
     case 'baby':
+      if (p.age < 18 || n.age < 18) return { ok: false, text: 'You are both too young for that.' };
       if (n.age > 48) return { ok: false, text: 'That ship may have sailed. You could adopt instead.' };
       if (chance(0.4)) {
         p.expecting.push({ kind: 'born', left: 1, partnerId: n.id });

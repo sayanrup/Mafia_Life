@@ -174,7 +174,7 @@ const EVENTS = [
     ]
   },
   {
-    id: 'crush', minAge: 13, maxAge: 18, cond: s => !partnerOf(s),
+    id: 'crush', minAge: 13, maxAge: 17, cond: s => !partnerOf(s),
     setup: () => ({ gender: pick(['male', 'female']) }),
     title: 'A crush',
     text: "You can't stop thinking about someone in your class.",
@@ -189,8 +189,8 @@ const EVENTS = [
     title: 'Driving test',
     text: "It's the day of your driving test.",
     choices: [
-      { label: 'Practice first', effect: s => { P(s).flags.license = true; adjust(s, { happiness: 6 }); return 'All that practice paid off. You passed!'; } },
-      { label: 'Wing it', effect: s => { if (chance(0.5)) { P(s).flags.license = true; adjust(s, { happiness: 6 }); return 'You passed, barely.'; } adjust(s, { happiness: -5 }); return 'You failed after rolling through a stop sign.'; } }
+      { label: 'Practice first', effect: s => { P(s).flags.license = true; if (!P(s).licences.includes('car')) P(s).licences.push('car'); adjust(s, { happiness: 6 }); return 'All that practice paid off. You passed!'; } },
+      { label: 'Wing it', effect: s => { if (chance(0.5)) { P(s).flags.license = true; if (!P(s).licences.includes('car')) P(s).licences.push('car'); adjust(s, { happiness: 6 }); return 'You passed, barely.'; } adjust(s, { happiness: -5 }); return 'You failed after rolling through a stop sign.'; } }
     ]
   },
   {
@@ -371,7 +371,7 @@ const EVENTS = [
     title: 'Class reunion',
     text: 'Your high school reunion is this weekend.',
     choices: [
-      { label: 'Go', effect: s => { adjust(s, { happiness: 4 }); if (!partnerOf(s) && chance(0.25)) { const n = addPerson(s, 'partner', { age: P(s).age, closeness: 60 }); return `You reconnected with ${n.first}, an old classmate. Sparks flew.`; } return 'Everyone looked older. So did you.'; } },
+      { label: 'Go', effect: s => { adjust(s, { happiness: 4 }); if (!partnerOf(s) && chance(0.25)) { const n = addPerson(s, 'partner', { age: Math.max(18, P(s).age), closeness: 60 }); return `You reconnected with ${n.first}, an old classmate. Sparks flew.`; } return 'Everyone looked older. So did you.'; } },
       { label: 'Skip it', effect: () => 'You skipped the reunion.' }
     ]
   },

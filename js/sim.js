@@ -176,6 +176,7 @@ function yearBody(s) {
 /* ---------------- People ---------------- */
 
 function deathChance(age, health) {
+  if (age < 16 && health >= 20) return 0; // a life should at least begin
   let p = 0.0004;
   if (age >= 55) p += Math.pow(age - 55, 2) / 6000;
   if (health < 35) p += (35 - health) / 250;
@@ -244,7 +245,7 @@ function yearPeople(s) {
 
 function divorce(s, spouse, reason) {
   const p = s.person;
-  const lost = Math.round(Math.max(0, p.money) * 0.5);
+  const lost = spouse.prenup ? 0 : Math.round(Math.max(0, p.money) * 0.5);
   p.money -= lost;
   spouse.role = 'ex';
   spouse.together = 0;

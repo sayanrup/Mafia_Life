@@ -57,7 +57,7 @@ const MORE_ACTIVITIES = [
   { id: 'house_party', group: 'Socialise', label: 'Throw a house party', desc: 'Great time or total disaster.', minAge: 13, maxAge: 17,
     run: s => { if (chance(0.6)) { adjust(s, { happiness: 8 }); return 'You threw a legendary party while your parents were away.'; } parents(s).forEach(n => adjustCloseness(n, -6)); adjust(s, { health: -3, stress: 4 }); return 'The party got out of hand. Your parents came home early.'; } },
   { id: 'night_out', group: 'Socialise', label: 'Night out', desc: 'Bars and clubs. Maybe romance. $100.', minAge: 18, cost: () => 100,
-    run: s => { adjust(s, { happiness: 5, stress: -3 }); if (!partnerOf(s) && chance(0.2)) { const n = addPerson(s, 'partner', { age: clamp(s.person.age + rand(-4, 4), 18, 99), closeness: 50 }); return `You met ${n.first} at a bar. You're seeing each other now.`; } return 'You had a great night out on the town.'; } },
+    run: s => { adjust(s, { happiness: 5, stress: -3 }); if (!courtBlocker(s) && s.person.prospects.length < MAX_PROSPECTS && chance(0.35)) { const q = newProspect(s, 'at a bar'); s.person.prospects.push(q); return `You met ${q.first} at a bar, and talked until the chairs were on the tables. Look under Love.`; } return 'You had a great night out on the town.'; } },
   { id: 'concert', group: 'Socialise', label: 'Go to a concert', desc: 'Happiness and stress relief. $150.', minAge: 13, cost: () => 150,
     run: s => { adjust(s, { happiness: 6, stress: -4 }); return `You saw ${pick(['a huge pop star', 'a local punk band', 'an orchestra', 'a jazz trio', 'a rap legend'])} live.`; } },
   { id: 'gaming', group: 'Socialise', label: 'Gaming session', desc: 'Fun with friends. A little Smarts.', minAge: 8,

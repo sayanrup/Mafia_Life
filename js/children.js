@@ -33,7 +33,7 @@ function upWord(v) { return v >= 80 ? 'A happy childhood' : v >= 60 ? 'Doing wel
 
 /* ---------------- Having children ---------------- */
 
-const canConceive = (s, n) => !!n && ((n.gender !== s.person.gender) || n.gender === 'nonbinary' || s.person.gender === 'nonbinary') && n.age <= 47 && s.person.age <= 50;
+const canConceive = (s, n) => !!n && n.age >= 18 && s.person.age >= 18 && ((n.gender !== s.person.gender) || n.gender === 'nonbinary' || s.person.gender === 'nonbinary') && n.age <= 47 && s.person.age <= 50;
 const PATHS = {
   ivf: ['With a doctor\'s help', '🧪', 21000, [1, 2], 'A year or two of clinics. It does not always work.', 0.62],
   carry: ['Somebody carries the child for you', '🤰', 74000, [1, 2], 'A kind stranger, a great many forms.', 0.95],
