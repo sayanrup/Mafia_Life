@@ -26,7 +26,7 @@ module.exports = async (page, fail) => {
     const ns = continueAsHeir(G, kids[1].id);
     out.primaryShare = ns.person.money; // 0.8 * estate * 0.6
     out.dynasty = ns.legacyTotal - totalBefore === out.score;
-    G = ns; TAB = 'settings'; render();
+    G = ns; TAB = 'legacy'; render();
     out.moreTab = document.querySelector('.content').textContent.includes('Dynasty total');
     TAB = 'life'; G.person.age = Math.max(G.person.age, 10); render();
     out.thisYear = !!document.querySelector('.this-year');

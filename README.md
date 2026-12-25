@@ -70,6 +70,14 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 
 Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
+## The interface
+
+- **Home** stays on screen: portrait, stats (three sizes, can be pinned to the top), your story from oldest to newest, and Age Up.
+- **The sheet** under it shows one screen at a time, with full screen, size, Back and Close.
+- **The bar** has fixed keys and free slots. Tap an empty slot, or hold a tile under More, to pin a screen.
+- **Also:** autoplay until something happens, three save slots, a journal, text size, light and dark.
+- Icons are drawn from the device's own emoji and portraits are generated, so there is no artwork to download. Fonts in `fonts/` are under the SIL Open Font License.
+
 ## Docs
 
 | File | What it is |

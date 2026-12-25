@@ -138,28 +138,40 @@ function renderMoneyTab() {
   const net = flows.filter(r => !r[0].startsWith('Debt interest')).reduce((t, r) => t + r[1], 0);
   const flowRows = flows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span class="${v < 0 ? 'debt' : ''}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div>`).join('')
     || '<div class="muted small">No money coming in or going out yet.</div>';
-  const adult = p.age >= 18;
-  const loanBtns = [5000, 20000, 50000].map(a => `<button ${!adult || a > loanLimit(G) || usedThisYear(G, 'loan') ? 'disabled' : ''} onclick="uiLoan(${a})">Borrow ${fmtMoney(a)}</button>`).join('');
+  const total = netWorth(G);
+  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)]];
+  const owned = total + p.debt;
   return `
     <div class="card">
-      <h2>Net worth</h2>
-      <div class="kv"><span class="muted">Cash</span><span>${fmtMoney(p.money)}</span></div>
-      <div class="kv"><span class="muted">Savings</span><span>${fmtMoney(p.bank.savings)}</span></div>
-      <div class="kv"><span class="muted">Home equity</span><span>${fmtMoney(homeEquity(G))}</span></div>
-      ${p.biz && p.biz.length ? `<div class="kv"><span class="muted">Businesses</span><span>${fmtMoney(bizWorth(G))}</span></div>` : ''}
-      ${corpWorth(G) ? `<div class="kv"><span class="muted">Shares and companies</span><span>${fmtMoney(corpWorth(G))}</span></div>` : ''}
-      <div class="kv"><span class="muted">Debt</span><span class="${p.debt ? 'debt' : ''}">${fmtMoney(p.debt)}</span></div>
-      <div class="kv"><span class="muted"><b>Total</b></span><span><b>${fmtMoney(netWorth(G))}</b></span></div>
+      <h2>Age ${p.age} &middot; Net worth</h2>
+      <div class="networth ${total < 0 ? 'debt' : ''}">${fmtMoney(total)}</div>
+      <div class="trio"><div><small>Total assets</small><b class="gain">${shortMoney(owned)}</b></div><div><small>Total debts</small><b class="debt">${shortMoney(p.debt)}</b></div><div><small>Cash flow/yr</small><b class="${net < 0 ? 'debt' : 'gain'}">${net < 0 ? '' : '+'}${shortMoney(net)}</b></div></div>
+    </div>
+    <div class="card">
+      <h2>Assets</h2>
+      ${assets.filter((a, i) => i < 2 || a[2]).map(a => `<div class="kv"><span class="muted">${px(a[0])} ${a[1]}</span><span class="gain">${fmtMoney(a[2])}</span></div>`).join('')}
+      <div class="kv"><span><b>Total assets</b></span><span class="gain">${fmtMoney(owned)}</span></div>
     </div>
     <div class="card">
       <h2>This year's money</h2>
       ${flowRows}
       <div class="kv"><span class="muted"><b>Cash flow</b></span><span class="${net < 0 ? 'debt' : ''}"><b>${net < 0 ? '-' : '+'}${fmtMoney(Math.abs(net))}</b></span></div>
     </div>
+  `;
+}
+
+function renderBankTab() {
+  const p = G.person;
+  const adult = p.age >= 18;
+  const loanBtns = [5000, 20000, 50000].map(a => `<button ${!adult || a > loanLimit(G) || usedThisYear(G, 'loan') ? 'disabled' : ''} onclick="uiLoan(${a})">Borrow ${fmtMoney(a)}</button>`).join('');
+  const span = p.bank.credit;
+  return `
+    ${adult ? `<div class="card"><h2>Credit score</h2><div class="kv"><span class="muted">${creditLabel(span)}</span><span>${span} / 850</span></div>
+      <span class="meter fill-${span >= 700 ? 'good' : span >= 600 ? 'mid' : 'bad'}" style="display:block"><i style="width:${clamp((span - 300) / 5.5, 0, 100)}%"></i></span></div>` : ''}
     <div class="card">
       <h2>Bank</h2>
-      ${adult ? `<div class="kv"><span class="muted">Credit score</span><span>${p.bank.credit} (${creditLabel(p.bank.credit)})</span></div>
-      <div class="kv"><span class="muted">Debt interest</span><span>${Math.round(debtRate(G) * 1000) / 10}% a year</span></div>` : ''}
+      <div class="kv"><span class="muted">In savings</span><span>${fmtMoney(p.bank.savings)}</span></div>
+      ${adult ? `<div class="kv"><span class="muted">Debt interest</span><span>${Math.round(debtRate(G) * 1000) / 10}% a year</span></div>` : ''}
       <div class="kv"><span class="muted">Savings interest</span><span>${SAVINGS_RATE * 100}% a year</span></div>
       <div class="row wrap">
         <button onclick="uiDeposit(0.5)">Deposit half</button>
@@ -172,7 +184,8 @@ function renderMoneyTab() {
   `;
 }
 
-registerTab({ id: 'money', label: 'Bank', order: 50, show: s => s.person.age >= 16, render: () => renderMoneyTab() });
+registerTab({ id: 'money', label: 'Finance', order: 50, render: () => renderMoneyTab() });
+registerTab({ id: 'bank', label: 'Bank', order: 50.5, show: s => s.person.age >= 16, render: () => renderBankTab() });
 
 registerStatus(s => {
   const p = s.person;

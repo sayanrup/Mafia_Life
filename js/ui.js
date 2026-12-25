@@ -13,40 +13,40 @@ let LAST_STATS = null; // stats before the last Age Up, for the +/- marks
 
 const TABS = [
   { id: 'life', label: 'Life', order: 10 },
+  { id: 'legacy', label: 'Legacy', order: 12 },
   { id: 'people', label: 'People', order: 30 },
   { id: 'career', label: 'Career', order: 40 },
   { id: 'more', label: 'Everything', order: 90 },
   { id: 'settings', label: 'Settings', order: 95 }
 ];
 
-// Bottom bar. `tabs` lists the screens of a hub in order; a hub shows
-// while at least one of its screens does.
+// Bottom bar. `tabs` lists the screens of a hub in order. The first keys are
+// always the same; the other slots are the player's own (js/shell.js).
 const HUBS = [
-  { id: 'life', label: 'Life', icon: '⚡', tabs: ['life', 'lifestyle'] },
+  { id: 'life', label: 'Home', icon: '⚡', tabs: ['life', 'lifestyle', 'legacy'] },
   { id: 'people', label: 'People', icon: '👪', tabs: ['people'] },
-  { id: 'school', label: 'School', icon: '🎓', tabs: ['school', 'hustles'], show: s => s.person.age < 16 },
-  { id: 'work', label: 'Work', icon: '💼', tabs: ['school', 'career', 'hustles', 'business', 'corporate'], show: s => s.person.age >= 16 },
-  { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'property'] },
+  { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'school'] },
+  { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'property'] },
   { id: 'law', label: 'Law', icon: '⚖️', tabs: ['law', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
-const TAB_ICONS = { life: '⚡', lifestyle: '🎨', people: '👪', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '🏦', property: '🏠', law: '⚖️', crime: '🕶️', settings: '⚙️' };
+const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', property: '🏠', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
 const EVERYTHING_GROUPS = [
-  ['Life and people', ['life', 'lifestyle', 'people']],
-  ['Work and school', ['school', 'career', 'hustles', 'business', 'corporate']],
-  ['Money', ['money', 'property']],
-  ['Law and streets', ['law', 'crime']],
-  ['Game', ['settings']]
+  ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'lifestyle']],
+  ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'school']],
+  ['Money and assets', '#4fa67f', ['money', 'bank', 'property']],
+  ['Law and streets', '#cf6b4a', ['law', 'crime']],
+  ['Game', '#9280c9', ['settings']]
 ];
 
 // Which log tags each filter chip shows.
 const LOG_FILTERS = {
-  all: { label: 'All', tags: null },
-  important: { label: 'Important', tags: ['milestone', 'death', 'event', 'crime', 'love'] },
-  money: { label: 'Money', tags: ['money'] },
-  people: { label: 'People', tags: ['social', 'love', 'family', 'death'] },
-  health: { label: 'Health', tags: ['health'] },
-  work: { label: 'Work', tags: ['career', 'school'] }
+  all: { label: 'All', icon: '', tags: null },
+  important: { label: 'Important', icon: '⭐', tags: ['milestone', 'death', 'event', 'crime', 'love'] },
+  money: { label: 'Money', icon: '💵', tags: ['money'] },
+  people: { label: 'People', icon: '❤️', tags: ['social', 'love', 'family', 'death'] },
+  health: { label: 'Health', icon: '🩺', tags: ['health'] },
+  work: { label: 'Work', icon: '💼', tags: ['career', 'school'] }
 };
 
 function render() {
@@ -57,6 +57,7 @@ function render() {
     if (el) el.remove();
   }
   applySettings();
+  document.documentElement.classList.remove('has-pin');
   if (!G) { POPUP = null; app.innerHTML = renderStart(); return; }
   if (!G.person.alive) { POPUP = null; app.innerHTML = renderDeath(); window.scrollTo(0, 0); return; }
 
@@ -72,16 +73,27 @@ function render() {
 
   const y = window.scrollY;
   const oldStory = document.querySelector('.story');
-  const storyY = oldStory ? oldStory.scrollTop : 0;
+  const storyY = oldStory ? oldStory.scrollTop : null;
+  const oldSheet = document.querySelector('.sheet-scroll');
+  const sheetY = oldSheet && oldSheet.dataset.tab === TAB ? oldSheet.scrollTop : 0;
   const body = renderTab(); // may correct TAB, so it runs before the nav
-  app.innerHTML = `<div class="app">
+  const all = TAB === 'more';
+  const size = all ? 'full everything' : SETTINGS.sheet === 'full' ? 'full' : SETTINGS.sheet === 'tall' ? 'tall' : '';
+  document.documentElement.classList.toggle('has-pin', !!SETTINGS.pinStats);
+  app.innerHTML = `${SETTINGS.pinStats ? renderPinnedBar() : ''}<div class="app">
     ${renderNav()}
     <main class="col-main">${renderTopBar()}${renderStory()}${renderAgeUp()}</main>
-    <section class="panel sheet" aria-label="${sheetTitle()}"><div class="sheet-head"><h2>${sheetTitle()}</h2></div>${renderSubtabs()}<div class="content">${body}</div></section>
+    <section class="panel sheet ${size}" aria-label="${sheetTitle()}"><div class="sheet-head"><h2>${sheetTitle()}</h2>
+      <button class="mini hide" onclick="uiSheet('full')" aria-label="Full screen">${SETTINGS.sheet === 'full' ? '⤡' : '⤢'}</button>
+      <button class="mini size hide" onclick="uiSheet('tall')" aria-label="Sheet size">⇕ ${SETTINGS.sheet === 'tall' ? 'Tall' : 'Normal'}</button>
+      <button class="mini hide" onclick="uiBack()">‹ Back</button><button class="round" onclick="uiCloseSheet()" aria-label="Close">✕</button></div>
+      ${renderSubtabs()}<div class="sheet-scroll" data-tab="${TAB}"><div class="content">${body}</div></div></section>
   </div>`;
   window.scrollTo(0, y);
   const story = document.querySelector('.story');
-  if (story) story.scrollTop = storyY;
+  if (story) story.scrollTop = storyY === null ? story.scrollHeight : storyY;
+  document.querySelector('.sheet-scroll').scrollTop = sheetY;
+  celebrateNew();
   if (G.pendingEvent) document.body.insertAdjacentHTML('beforeend', renderEventModal());
   else if (G.banner) document.body.insertAdjacentHTML('beforeend', renderBanner());
   else {
@@ -95,13 +107,14 @@ function render() {
 
 const SETTINGS_KEY = 'secondchance_settings';
 function loadSettings() {
-  try { return Object.assign({ theme: 'auto', text: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return { theme: 'auto', text: 'normal' }; }
+  try { return Object.assign({ theme: 'light', text: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return { theme: 'light', text: 'normal' }; }
 }
 let SETTINGS = loadSettings();
 function applySettings() {
   const dark = SETTINGS.theme === 'dark' || (SETTINGS.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.text = SETTINGS.text;
+  document.documentElement.dataset.bar = SETTINGS.bar || 'two';
 }
 function uiSetting(key, value) {
   SETTINGS[key] = value;
@@ -116,38 +129,47 @@ function renderStart() {
   return `
     <div class="start-screen">
       <h1 class="title">${GAME_TITLE}</h1>
-      <p class="tagline">One life. Every choice counts. Then your kids pick up where you left off.</p>
+      <p class="strap">A life, year by year</p>
+      <p class="tagline">One life. Every choice counts.<br>Then your children pick up where you left off.</p>
       <div class="start-buttons">
-        ${hasSave() ? `<button class="btn-primary big" onclick="uiContinue()">Continue</button>` : ''}
-        <button class="${hasSave() ? '' : 'btn-primary '}big" onclick="uiStartRandom()">Start a random life</button>
-        <button class="big" onclick="uiShowCustom()">Create a custom life</button>
+        ${hasSave() ? '<button class="btn-primary" onclick="uiContinue()">Continue</button>' : ''}
+        <button class="${hasSave() ? '' : 'btn-primary'}" onclick="uiShowCustom()">Create a new life</button>
+        <button onclick="uiStartRandom()">Start a random life</button>
       </div>
+      <p class="strap" style="margin-top:22px">Be born. Live. Leave something.</p>
     </div>
   `;
 }
 
+// What has been picked so far on the creation screen. '' means random.
+let MAKE = null;
+function makeDefaults() { return { first: '', last: '', gender: pick(['female', 'male', 'nonbinary']), city: '', bg: '', look: randomLook() }; }
+function segRow(key, n, opts, value) {
+  return `<div class="segs" style="--n:${n}">${opts.map(([v, l, extra]) => `<button type="button" class="seg ${String(value) === String(v) ? 'on' : ''}" onclick="uiMake('${key}','${v}')">${extra || ''}${l}</button>`).join('')}</div>`;
+}
 function renderCustomLife() {
-  const opt = (v, l) => `<option value="${v}">${l}</option>`;
+  if (!MAKE) MAKE = makeDefaults();
+  const m = MAKE;
+  const sw = c => `<i class="sw" style="background:${c}"></i>`;
+  const opt = (v, l) => `<option value="${v}" ${m.city === v ? 'selected' : ''}>${l}</option>`;
   return `
-    <div class="start-screen">
-      <h1 class="title">New Life</h1>
+    <div class="start-screen make">
+      <section class="panel hero"><h1 class="title">${GAME_TITLE}</h1><p class="strap" style="margin-bottom:14px">Begin a new life</p><div class="avatar face-big">${renderAvatar(m.look, 25)}</div></section>
+      <p class="ask">Who will you be?</p>
       <div class="card form">
-        <label>First name <input id="cl-first" maxlength="20" placeholder="Random" /></label>
-        <label>Last name <input id="cl-last" maxlength="20" placeholder="Random" /></label>
-        <label>Gender
-          <select id="cl-gender">${opt('', 'Random')}${opt('female', 'Female')}${opt('male', 'Male')}${opt('nonbinary', 'Non-binary')}</select>
-        </label>
-        <label>Hometown
-          <select id="cl-city">${opt('', 'Random')}${CITIES.map(c => opt(c, c)).join('')}</select>
-        </label>
-        <label>Family
-          <select id="cl-bg">${opt('', 'Random')}${Object.entries(BACKGROUNDS).map(([k, b]) => opt(k, b.label)).join('')}</select>
-        </label>
-        <div class="row">
-          <button onclick="uiBackToMenu()">Back</button>
-          <button class="btn-primary" onclick="uiStartCustom()">Be born</button>
-        </div>
+        <label class="lbl" for="cl-first">First name</label><input id="cl-first" maxlength="20" placeholder="Leave empty for a surprise" value="${esc(m.first)}" oninput="MAKE.first=this.value" />
+        <label class="lbl" for="cl-last">Last name</label><input id="cl-last" maxlength="20" placeholder="Leave empty for a surprise" value="${esc(m.last)}" oninput="MAKE.last=this.value" />
+        <div class="row"><button type="button" style="width:100%" onclick="uiMakeName()">${px('🎲')} Random name</button></div>
+        <span class="lbl">Gender</span>${segRow('gender', 3, [['male', 'Male', px('♂️')], ['female', 'Female', px('♀️')], ['nonbinary', 'Non-binary', px('⚧️')]], m.gender)}
+        <span class="lbl">Skin</span>${segRow('skin', 3, SKIN_TONES.map((c, i) => [i, SKIN_NAMES[i], sw(c)]), m.look.skin)}
+        <span class="lbl">Hair colour</span>${segRow('hair', 4, HAIR_COLORS.map((c, i) => [i, HAIR_NAMES[i], sw(c)]), m.look.hair)}
+        <span class="lbl">Hair style</span>${segRow('style', 3, STYLE_NAMES.map((n, i) => [i, n]), m.look.style)}
+        <label class="lbl" for="cl-city">Hometown</label><select id="cl-city" onchange="MAKE.city=this.value">${opt('', 'Anywhere')}${CITIES.map(c => opt(c, c)).join('')}</select>
+        <span class="lbl">Family</span>${segRow('bg', 2, [['', 'Leave it to luck', px('🎲')]].concat(Object.entries(BACKGROUNDS).map(([k, b]) => [k, b.label])), m.bg)}
       </div>
+      <button class="big btn-primary" onclick="uiStartCustom()">Be born</button>
+      <button class="link-btn" onclick="uiMakeRandom()">Randomise everything</button>
+      <button class="link-btn" onclick="uiBackToMenu()">Back</button>
     </div>
   `;
 }
@@ -174,34 +196,56 @@ function statBar(label, value, inverse) {
     <span class="meter fill-${cls}" style="display:block"><i style="width:${clamp(v, 0, 100)}%"></i></span></div>`;
 }
 
+const STAT_ICONS = { health: '❤️', happiness: '😊', smarts: '🧠', looks: '✨', stress: '😤', karma: '💜', creative: '🎨', fitness: '🏃', crime: '🕶️', cash: '💵', heat: '🔥' };
+const STAT_SHORT = { health: 'HP', happiness: 'Joy', fitness: 'Fit' };
+function shortMoney(v) {
+  const a = Math.abs(v);
+  const n = a >= 1e9 ? [a / 1e9, 'B'] : a >= 1e6 ? [a / 1e6, 'M'] : a >= 1e4 ? [a / 1e3, 'k'] : null;
+  return n ? `${v < 0 ? '-' : ''}$${n[0] >= 100 ? Math.round(n[0]) : Math.round(n[0] * 10) / 10}${n[1]}` : fmtMoney(v);
+}
+function statBox(id, label, value, bar, mark) {
+  return `<button class="stat" ${actAttr('popup_open', 'stats')} aria-label="${label}"><span class="k">${px(STAT_ICONS[id])}${label}</span><span class="v">${value}${mark || ''}</span>
+    <span class="meter" style="display:block"><i style="width:${clamp(bar, 0, 100)}%;--c:var(--s-${id === 'heat' ? 'stress' : id === 'cash' ? 'happiness' : id})"></i></span></button>`;
+}
 function statTile(id) {
-  const v = Math.round(G.person.stats[id]);
+  const p = G.person;
+  if (id === 'cash') return statBox('cash', '$', shortMoney(p.money), p.money > 0 ? Math.log10(p.money + 1) * 14 : 0);
+  if (id === 'heat') return statBox('heat', 'Heat', Math.round(p.law.heat), p.law.heat);
+  const v = Math.round(p.stats[id]);
   const before = LAST_STATS && LAST_STATS[id] !== undefined ? v - Math.round(LAST_STATS[id]) : 0;
   const good = id === 'stress' ? before < 0 : before > 0;
-  const mark = before ? `<span class="d ${good ? 'up' : 'dn'}">${before > 0 ? '+' : ''}${before}</span>` : '';
-  return `<button class="stat" ${actAttr('popup_open', 'stats')}><span class="k">${STAT_META[id][0]}</span><span class="v">${v}${mark}</span>
-    <span class="meter" style="display:block"><i style="width:${clamp(v, 0, 100)}%;--c:var(--s-${id})"></i></span></button>`;
+  return statBox(id, STAT_SHORT[id] || STAT_META[id][0], v, v, before ? `<span class="d ${good ? 'up' : 'dn'}">${before > 0 ? '+' : ''}${before}</span>` : '');
+}
+function renderPinnedBar() {
+  const p = G.person;
+  return `<div class="pinned-bar">${['health', 'happiness', 'smarts', 'looks', 'stress'].map(id => `<span>${px(STAT_ICONS[id])}${Math.round(p.stats[id])}</span>`).join('')}<span>${px('💵')}${shortMoney(p.money)}</span></div>`;
 }
 
 function renderTopBar() {
   const p = G.person;
-  const stats = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'creative', 'stress', 'karma'];
+  const stats = ['health', 'happiness', 'smarts', 'looks', 'cash', 'karma', 'stress', 'creative', 'fitness'];
+  if (p.law && p.law.heat > 0) stats.push('heat');
   if (p.stats.crime > 0) stats.push('crime');
-  const pills = [];
-  if (p.prison) pills.push(['bad', `In prison, ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left`]);
-  if (p.education.enrolled) pills.push(['', `Grade ${gradeLetter(p.education.grades)}`]);
-  if (p.job) pills.push(['', jobTitle(p.job)]);
-  if (p.debt > 0) pills.push(['bad', `Debt ${fmtMoney(p.debt)}`]);
-  if (p.crime.state && p.crime.state.player.cash.dirty > 0) pills.push(['warn', `Dirty ${fmtMoney(p.crime.state.player.cash.dirty)}`]);
+  const pills = [['', '📍', p.city]];
+  if (p.prison) pills.push(['bad', '⛓️', `In prison, ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left`]);
+  if (p.debt > 0) pills.push(['bad', '💸', `Debt ${shortMoney(p.debt)}`]);
+  if (p.crime.state && p.crime.state.player.cash.dirty > 0) pills.push(['warn', '🧺', `Dirty ${shortMoney(p.crime.state.player.cash.dirty)}`]);
   const ill = p.medical ? p.medical.conditions.filter(c => c.known && !c.treated).length : 0;
-  if (ill) pills.push(['warn', `${ill} health condition${ill > 1 ? 's' : ''}`]);
-  return `<section class="panel"><div class="who"><div class="avatar">${renderAvatar(p.look, p.age)}</div>
-      <div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${stageFor(p.age).label}, ${G.year}${G.generation > 1 ? `, generation ${G.generation}` : ''}</div>
-      <div class="sub money">${fmtMoney(p.money)} in cash</div></div>
-      <div class="age-badge">${p.age}<small>years old</small></div></div>
-    <div class="stats ${stats.length > 8 ? 'nine' : ''}">${stats.map(statTile).join('')}</div>
-    <div class="pillrow"><div class="pills">${pills.map(x => `<span class="pill ${x[0]}">${esc(x[1])}</span>`).join('')}</div>
-      <button class="stats-btn" ${actAttr('popup_open', 'stats')}>Details</button></div></section>`;
+  if (ill) pills.push(['warn', '🩺', `${ill} health condition${ill > 1 ? 's' : ''}`]);
+  const doing = p.prison ? ['⛓️', 'In prison', 'law'] : p.job ? ['💼', jobTitle(p.job), 'career'] : p.education.enrolled ? ['🎓', `In school, grade ${gradeLetter(p.education.grades)}`, 'school']
+    : p.retired ? ['🌴', 'Retired', 'career'] : p.age >= 16 ? ['🔎', 'Looking for work', 'career'] : ['🍼', p.age < 5 ? 'Growing up' : 'Being a child', 'life'];
+  const size = SETTINGS.stats || 'full';
+  return `<section class="panel who-panel"><div class="who"><div class="avatar">${renderAvatar(p.look, p.age)}</div>
+      <div class="who-text"><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub caps">${G.year} &middot; ${stageFor(p.age).label}${G.generation > 1 ? ` &middot; Gen ${G.generation}` : ''}</div>
+      <div class="sub">${SKIN_NAMES[p.look.skin]} skin &middot; ${HAIR_NAMES[p.look.hair]} hair</div>
+      <button class="who-pill" ${actAttr('goto', doing[2])}>${px(doing[0])}<span>${esc(doing[1])}</span></button></div>
+      <div class="age-badge">${p.age}<small>years</small></div>
+      <div class="who-tools"><button class="sq" onclick="uiTextSize(1)" aria-label="Bigger text">A+</button><button class="sq" onclick="uiTextSize(-1)" aria-label="Smaller text">A&minus;</button></div></div>
+    <div class="det-row"><button class="det" ${actAttr('popup_open', 'stats')}>Details &#9662;</button>
+      <button class="mini wide" onclick="uiStatSize()">⇕ ${{ full: 'Full', compact: 'Small', bars: 'Bars' }[size]}</button>
+      <button class="mini ${SETTINGS.pinStats ? 'on' : ''}" onclick="uiSetting('pinStats', ${!SETTINGS.pinStats})" aria-label="Keep stats in view">${px('📌')}</button></div>
+    <div class="stats ${size}">${stats.map(statTile).join('')}</div>
+    <div class="pills">${pills.map(x => `<span class="pill ${x[0]}">${px(x[1])}${esc(x[2])}</span>`).join('')}</div></section>`;
 }
 
 registerPopup('stats', s => {
@@ -217,32 +261,24 @@ registerPopup('stats', s => {
 
 function renderStory() {
   return `<div class="chips log-filters">${Object.entries(LOG_FILTERS).map(([id, f]) =>
-    `<button class="chip ${LOG_FILTER === id ? 'on' : ''}" onclick="uiLogFilter('${id}')">${f.label}</button>`).join('')}</div>
-    <section class="panel story" aria-label="Your story" tabindex="0">${renderLog()}</section>`;
+    `<button class="chip ${LOG_FILTER === id ? 'on' : ''}" onclick="uiLogFilter('${id}')">${px(f.icon)}${f.label}</button>`).join('')}</div>
+    <div class="story-wrap"><section class="panel story ${SETTINGS.story === 'tall' ? 'tall' : ''}" aria-label="Your story" tabindex="0">${renderLog()}</section>
+      <button class="sq grip" onclick="uiSetting('story', '${SETTINGS.story === 'tall' ? '' : 'tall'}')" aria-label="Story size">⇕</button>
+      <button class="sq auto ${AUTO ? 'on' : ''}" onclick="uiAutoplay()" aria-label="${AUTO ? 'Stop' : 'Age up on its own until something happens'}">${AUTO ? '❚❚' : '▸▸'}</button></div>`;
 }
 
+// Oldest first, newest at the bottom, like turning pages.
 function renderLog() {
-  const byAge = new Map();
   const tags = (LOG_FILTERS[LOG_FILTER] || LOG_FILTERS.all).tags;
-  for (const entry of G.log) {
-    if (tags && !tags.includes(entry.tag)) continue;
-    if (!byAge.has(entry.age)) byAge.set(entry.age, []);
-    byAge.get(entry.age).push(entry);
-  }
-  const ages = [...byAge.keys()].sort((a, b) => b - a);
-  const shown = LOG_EXPANDED ? ages : ages.slice(0, 8);
-  const cls = e => e.tag === 'death' ? 'bad' : e.tag === 'milestone' ? 'big' : '';
-  const html = shown.map(age => `<h3>Age ${age}</h3>${byAge.get(age).map(e => `<p class="${cls(e)}">${esc(e.text)}</p>`).join('')}`).join('');
-  const more = ages.length > 8 ? `<button class="link-btn" onclick="uiToggleLog()">${LOG_EXPANDED ? 'Show less' : `Show all ${ages.length} years`}</button>` : '';
-  return (html || '<p class="muted">Nothing here yet.</p>') + more;
+  const list = G.log.filter(e => !tags || tags.includes(e.tag));
+  const shown = LOG_EXPANDED ? list : list.slice(-24);
+  const bad = e => e.tag === 'death' || /\b(died|fired|arrested|sentenced|lost|stole|caught|divorce|went under|collapsed)\b/i.test(e.text);
+  const more = list.length > 24 ? `<button class="link-btn" onclick="uiToggleLog()">${LOG_EXPANDED ? 'Show less' : `Show all ${list.length} entries`}</button>` : '';
+  return more + (shown.map(e => `<div class="entry ${bad(e) ? 'bad' : ''} ${e.tag === 'milestone' ? 'big' : ''}"><h3>Age ${e.age}</h3><p>${px(iconFor(e.text, TAG_ICONS[e.tag]))} ${esc(e.text)}</p></div>`).join('') || '<div class="entry"><p class="muted">Nothing here yet.</p></div>');
 }
 
 function renderAgeUp() {
-  const p = G.person;
-  const open = p.age >= 5 ? Object.keys(ACTION_GROUPS).filter(g => groupCap(g) && availableActivities(G).some(a => a.group === g)) : [];
-  const unused = open.filter(g => !groupUsedCount(G, g)).length;
-  const hint = open.length && unused > open.length / 2 ? '<p class="small muted age-hint">You still have things to do this year.</p>' : '';
-  return `<div><button class="age-up age-btn" onclick="uiAgeUp()">Age Up to ${p.age + 1}</button>${hint}</div>`;
+  return `<div><button class="age-up age-btn" onclick="uiAgeUp()">Age Up &rarr;</button></div>`;
 }
 
 /* ---------------- Hubs and navigation ---------------- */
@@ -275,21 +311,27 @@ function sheetTitle() {
 
 function renderNav() {
   const hub = currentHub();
-  return `<nav class="nav bottom-nav" aria-label="Main">${visibleHubs().map(h =>
-    `<button class="nav-btn ${hub.id === h.id ? 'on active' : ''}" onclick="uiHub('${h.id}')"><span class="ic" aria-hidden="true">${h.icon}</span><span class="nav-label">${h.label}</span></button>`).join('')}</nav>`;
+  const hubs = visibleHubs();
+  const keys = hubs.filter(h => h.id !== 'more').map(h => `<button class="nav-btn slot ${hub.id === h.id ? 'on active' : ''}" onclick="uiHub('${h.id}')">${px(h.icon)}<span class="nav-label">${h.label}</span></button>`);
+  for (const t of pinnedTabs()) keys.push(`<button class="slot pinned ${TAB === t.id ? 'on' : ''}" data-pin="${t.id}" onclick="uiTab('${t.id}')" aria-label="${t.label}">${px(TAB_ICONS[t.id])}<span class="nav-label">${t.label}</span></button>`);
+  while (keys.length < BAR_SLOTS) keys.push(`<button class="slot empty" ${actAttr('popup_open', 'pin_pick')} aria-label="Pin a screen here">+</button>`);
+  const slots = keys.slice(0, BAR_SLOTS).map((k, i) => i >= 6 ? k.replace('class="', 'class="second ') : k).join('');
+  return `<nav class="nav bottom-nav" aria-label="Main"><button class="fold" onclick="uiSetting('bar', '${SETTINGS.bar === 'one' ? 'two' : 'one'}')" aria-label="${SETTINGS.bar === 'one' ? 'Show' : 'Hide'} the second row">${SETTINGS.bar === 'one' ? '⌃' : '⌄'}</button>
+    <div class="bar">${slots}<button class="nav-btn more ${hub.id === 'more' ? 'on active' : ''}" onclick="uiHub('more')"><span class="ham" aria-hidden="true">☰</span><span class="nav-label">More</span></button></div></nav>`;
 }
 
 function renderSubtabs() {
+  if (TAB === 'more' || TAB === 'settings') return '';
   const open = navTabs();
   const list = currentHub().tabs.map(id => open.find(t => t.id === id)).filter(Boolean);
   if (list.length < 2) return '';
-  return `<div class="chips subtabs">${list.map(t => `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${t.label}</button>`).join('')}</div>`;
+  return `<div class="chips subtabs">${list.map(t => `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id])}${t.label}</button>`).join('')}</div>`;
 }
 
 function renderBanner() {
   return `<div class="scrim" id="banner-root"><div class="popup banner" tabindex="-1" role="dialog" aria-modal="true" aria-label="What happened">
-    ${G.banner.title ? `<h2>${esc(G.banner.title)}</h2>` : ''}<p class="result-text">${esc(G.banner.text)}</p>
-    <button class="close" onclick="uiDismissBanner()">Continue</button></div></div>`;
+    ${G.banner.title ? `<div class="pop-head"><h2>${px(iconFor(G.banner.title + ' ' + G.banner.text, '✨'))} ${esc(G.banner.title)}</h2></div>` : ''}<p class="result-text">${esc(G.banner.text)}</p>
+    <button class="close" onclick="uiDismissBanner()">Continue &rarr;</button></div></div>`;
 }
 
 function renderTab() {
@@ -297,6 +339,7 @@ function renderTab() {
     case 'people': return renderPeople();
     case 'career': return renderCareer();
     case 'more': return renderEverything();
+    case 'legacy': return renderLegacyTab();
     case 'settings': return renderSettings();
     case 'life': return renderLife();
     default: {
@@ -310,12 +353,20 @@ function renderTab() {
 
 function renderEverything() {
   const open = navTabs();
-  return EVERYTHING_GROUPS.map(([title, ids]) => {
+  const pins = SETTINGS.pins || [];
+  return `<p class="small muted" style="margin:0 4px 20px">Hold a tile for a second to pin it to your bar. Hold it again to take it off.${pins.length ? ` <button class="mini" onclick="uiSetting('pins', [])">↺ Reset bar</button>` : ''}</p>` + EVERYTHING_GROUPS.map(([title, color, ids]) => {
     const list = ids.map(id => open.find(t => t.id === id)).filter(Boolean);
     if (!list.length) return '';
-    return `<p class="eyebrow" style="margin-top:14px">${title}</p><div class="tiles four">${list.map(t =>
-      `<button class="tile" onclick="uiTab('${t.id}')"><span class="ic" aria-hidden="true">${TAB_ICONS[t.id] || '•'}</span>${t.label}</button>`).join('')}</div>`;
+    return `<p class="eyebrow"><i class="dot" style="background:${color}"></i>${title}</p><div class="tiles four">${list.map(t =>
+      `<button class="tile" data-pin="${t.id}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id] || '🔸', 'lg')}${t.label}${pins.includes(t.id) ? '<small>●</small>' : ''}</button>`).join('')}</div>`;
   }).join('');
+}
+
+function renderLegacyTab() {
+  const line = G.lineage.length ? G.lineage.map(l => `
+    <div class="item"><div class="item-info"><div class="item-title">${esc(l.name)}</div>
+    <div class="muted small">${l.born}&ndash;${l.died}, died at ${l.age} (${l.cause}). ${l.job}. Net worth ${fmtMoney(l.netWorth)}</div></div></div>`).join('') : '<div class="muted">You are the first of your line.</div>';
+  return `${renderLegacyCard()}<div class="card"><h2>Family line</h2>${line}</div>`;
 }
 
 /* ---------------- Life screen ---------------- */
@@ -362,12 +413,13 @@ function renderLife() {
   const groups = {};
   for (const a of availableActivities(G)) (groups[a.group] = groups[a.group] || []).push(a);
   const names = Object.keys(groups).sort((a, b) => groupOrder(a) - groupOrder(b));
-  const tile = (icon, label, sub, act, args) => `<button class="tile" ${actAttr(act, ...args)}><span class="ic" aria-hidden="true">${icon}</span>${label}<small>${sub}</small></button>`;
+  const tile = (icon, label, sub, act, args) => `<button class="tile" ${actAttr(act, ...args)}>${px(icon, 'lg')}${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
   const tiles = names.map(g => {
     const cap = groupCap(g);
     const left = cap - groupUsedCount(G, g);
-    return tile(GROUP_ICONS[g] || '•', g, cap ? (left > 0 ? `${left} of ${cap} left` : 'Done this year') : `${groups[g].length} option${groups[g].length > 1 ? 's' : ''}`, 'popup_open', ['group', g]);
-  }).concat(LIFE_TILES.filter(t => !t.show || t.show(G)).map(t => tile(t.icon, t.label, t.sub ? t.sub(G) : '', t.act, t.args || [])));
+    return tile(GROUP_ICONS[g] || '•', g, cap ? (left > 0 ? `${left}/${cap}` : 'Done') : '', 'popup_open', ['group', g]);
+  }).concat(LIFE_TILES.filter(t => !t.show || t.show(G)).map(t => tile(t.icon, t.label, t.sub ? t.sub(G) : '', t.act, t.args || [])))
+    .concat(tile('💾', 'Save / Load', '', 'popup_open', ['saves']), G.person.age >= 5 ? tile('📖', 'Journal', '', 'popup_open', ['journal']) : '');
   return `<div class="tiles">${tiles.join('')}</div><div style="height:12px"></div>${typeof renderThisYear === 'function' ? renderThisYear() : ''}`;
 }
 
@@ -378,7 +430,7 @@ registerPopup('group', (s, group) => {
   const left = cap - groupUsedCount(s, group);
   const info = ACTION_GROUPS[group] || {};
   return {
-    title: group,
+    title: group, icon: GROUP_ICONS[group],
     text: `${info.desc || ''} ${cap ? (left > 0 ? `${left} of ${cap} left this year.` : 'Nothing left this year. Age up to do more.') : ''}`,
     options: list.map(a => {
       const cost = a.cost ? a.cost(s) : 0;
@@ -407,12 +459,14 @@ const PEOPLE_GROUPS = [
 
 function renderPersonCard(n) {
   const bond = Math.round(n.closeness);
+  const color = `var(--${bond >= 60 ? 'good' : bond >= 30 ? 'warn' : 'bad'})`;
   return `<button class="person ${n.alive ? '' : 'deceased'}" ${n.alive ? actAttr('popup_open', 'person', n.id) : 'disabled'}>
     <span class="avatar">${renderAvatar(lookFor(n), n.age, hashId(n.id) % 6)}</span>
-    <span class="person-info"><span class="item-title">${esc(n.first)} ${esc(n.last)}</span>
-      <span class="muted small" style="display:block">${roleLabel(n)}, ${n.alive ? n.age : 'passed away'}${n.job ? `, ${esc(n.job)}` : ''}</span>
-      ${n.alive ? `<span class="meter" style="display:block;margin-top:5px"><i style="width:${bond}%;--c:var(--${bond >= 60 ? 'good' : bond >= 30 ? 's-happiness' : 'bad'})"></i></span>` : ''}
-      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}</span></button>`;
+    <span class="person-info"><span class="person-top"><span><span class="item-title">${esc(n.first)} ${esc(n.last)}</span>
+      <span class="muted small" style="display:block">${roleLabel(n)} &middot; ${n.alive ? n.age : 'passed away'}${n.job ? ` &middot; ${esc(n.job)}` : ''}</span></span>
+      ${n.alive ? `<span class="bond" style="--c:${color}">Bond<b>${bond}%</b></span>` : ''}</span>
+      ${n.alive ? `<span class="meter" style="display:block;margin-top:7px"><i style="width:${bond}%;--c:${bond >= 60 ? 'var(--s-health)' : color}"></i></span>` : ''}
+      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}${n.alive ? '<span class="small muted" style="display:block;margin-top:6px">Tap to open &rarr;</span>' : ''}</span></button>`;
 }
 
 function renderPeople() {
@@ -430,7 +484,7 @@ registerPopup('person', (s, id) => {
   const n = s.people.find(x => x.id === id);
   if (!n || !n.alive) return null;
   return {
-    title: esc(fullName(n)),
+    title: `<span class="avatar">${renderAvatar(lookFor(n), n.age, hashId(n.id) % 6)}</span>${esc(fullName(n))}`, icon: '',
     text: `${roleLabel(n)}, ${n.age}${n.job ? `, ${esc(n.job)}` : ''}. Bond ${Math.round(n.closeness)}.`,
     meter: Math.max(1, n.closeness),
     html: typeof personPopupExtra === 'function' ? personPopupExtra(s, n) : '',
@@ -448,16 +502,10 @@ registerAct('person', (s, id, act) => {
 /* ---------------- Settings ---------------- */
 
 function renderSettings() {
-  const lineage = G.lineage.length ? G.lineage.map(l => `
-    <div class="item"><div class="item-info"><div class="item-title">${esc(l.name)}</div>
-    <div class="muted small">${l.born}&ndash;${l.died}, died at ${l.age} (${l.cause}). ${l.job}. Net worth ${fmtMoney(l.netWorth)}</div></div></div>
-  `).join('') : '<div class="muted">You are the first of your line.</div>';
   const pickRow = (key, opts) => `<div class="chip-row">${opts.map(([v, l]) => `<button class="chip ${SETTINGS[key] === v ? 'chip-on' : ''}" onclick="uiSetting('${key}','${v}')">${l}</button>`).join('')}</div>`;
   return `
-    ${typeof renderLegacyCard === 'function' ? renderLegacyCard() : ''}
-    <div class="card"><h2>Family line</h2>${lineage}</div>
-    <div class="card"><h2>Look</h2>${pickRow('theme', [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']])}
-      <h2 style="margin-top:14px">Text size</h2>${pickRow('text', [['normal', 'Normal'], ['large', 'Large']])}</div>
+    <div class="card"><h2>Look</h2>${pickRow('theme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match device']])}
+      <h2 style="margin-top:14px">Text size</h2>${pickRow('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']])}</div>
     <div class="card"><h2>Game</h2><div class="muted small">Your life saves automatically after every action.</div>
       <div class="row wrap"><button onclick="uiMainMenu()">Main menu</button><button class="danger" onclick="uiNewLife()">Start a new life</button></div></div>`;
 }
@@ -467,8 +515,8 @@ function renderSettings() {
 function renderEventModal() {
   const ev = G.pendingEvent;
   return `<div class="scrim modal-overlay" id="modal-root"><div class="popup modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(ev.title)}">
-    <h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>
-    <div class="opts choices">${ev.choices.map(c => `<button class="opt" onclick="uiChoose(${c.idx})"><b>${esc(c.label)}</b></button>`).join('')}</div>
+    <div class="pop-head"><h2>${px(iconFor(ev.title + ' ' + ev.text, '✨'))} ${esc(ev.title)}</h2><p>${esc(ev.text)}</p></div>
+    <div class="opts choices">${ev.choices.map(c => `<button class="opt" onclick="uiChoose(${c.idx})"><b>${px(iconFor(c.label))} ${esc(c.label)}</b></button>`).join('')}</div>
   </div></div>`;
 }
 
@@ -504,7 +552,7 @@ function renderDeath() {
 
   return `
     <div class="start-screen">
-      <h1 class="title">Rest in Peace</h1>
+      <div class="avatar face-big">${renderAvatar(p.look, p.age)}</div><h1 class="title">Rest in peace</h1>
       <div class="card">
         <h2>${esc(p.first)} ${esc(p.last)}</h2>
         <p class="epitaph">${epitaph(p)}</p>

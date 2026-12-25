@@ -1,6 +1,6 @@
 # What comes next: plan and decisions
 
-**How to use this:** part 1 lists 12 choices that change how the game works. Each has a recommendation. Reply with the ones you want different, for example "all good, but 3B and 7A". Part 2 is what gets built once you say go. Part 3 is what was already fixed without asking.
+**Status: the owner approved all 12 recommendations ("all good"). Every item marked recommended is the decision.** The builds in part 2 can go ahead in order. Part 3 is what was already fixed.
 
 ---
 
