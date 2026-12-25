@@ -5,12 +5,10 @@
      skills: {}, crowd, rep, burnout, work: { name, progress, quality },
      works: [{ name, result, age, tail }], earned, years, paused,
      office, raised, stake }] }
-   At most four in a lifetime. Six moves a year each, and each option once a year. Hours a week over
-   60 (job, studies and hustles together) wear you out.
+   Start as many as you like. Each option is once a year. What holds you back is burnout, and
+   hours: over 60 a week (job, studies and hustles together) wear you out.
    ============================================================ */
 
-const HUSTLE_LIMIT = 4;
-const HUSTLE_MOVES = 6;
 
 function hustleOf(s, id) { return s.person.hustles.list.find(h => h.id === id); }
 function weekHours(s) {
@@ -31,7 +29,6 @@ function hustleBlocker(s, d) {
   const p = s.person;
   const n = d.needs;
   if (p.prison && d.id !== 'author') return 'Not from prison.';
-  if (p.hustles.started.length >= HUSTLE_LIMIT && !p.hustles.started.includes(d.id)) return 'You have started four. That is a lifetime\'s worth.';
   if (n.age && p.age < n.age) return `Needs age ${n.age}.`;
   for (const k of ['smarts', 'creative', 'looks', 'karma']) if (n[k] && p.stats[k] < n[k]) return `Needs ${cap(k)} ${n[k]}. You have ${Math.round(p.stats[k])}.`;
   if (n.field && !n.field.some(f => (p.experience[f] || 0) >= 3)) return `Needs three years of work in ${n.field.map(f => JOB_FIELDS[f].toLowerCase()).join(', ')}.`;
@@ -40,7 +37,6 @@ function hustleBlocker(s, d) {
   return null;
 }
 function hustleTier(d, h) { let t = 0; d.tiers.forEach((x, i) => { if (h.crowd >= x[0]) t = i; }); return t; }
-function hustleMoves(s, id) { return HUSTLE_MOVES - ((s.groupUsed && s.groupUsed['hustle_' + id]) || 0); }
 function crowdSize(d) { return d.tiers[2] ? d.tiers[2][0] : 5000; }
 function skillAvg(d, h) { return d.skills.reduce((t, k) => t + h.skills[k[0]], 0) / d.skills.length; }
 
@@ -53,7 +49,7 @@ registerPopup('hustle_new', (s, id, step, picks) => {
     const [key, title, opts] = d.setup[step];
     return { title: `${d.icon} ${title}`, text: step ? '' : `${d.desc} ${d.risk}`, options: opts.map(o => ({ label: o[1], desc: o[2], act: 'popup_open', args: ['hustle_new', id, step + 1, Object.assign({}, picks, { [key]: o[0] })], locked: block })), close: 'Not now' };
   }
-  return { title: 'Ready?', text: `${d.name}. About ${d.hours} hours a week. You can start ${HUSTLE_LIMIT - s.person.hustles.started.length} more in this life, counting this one.`, options: [{ label: 'Begin', fx: d.cost ? [[fmtMoney(d.cost), 'cost']] : [], act: 'hustle_start', args: [id, picks], locked: block }], close: 'Not now' };
+  return { title: 'Ready?', text: `${d.name}. About ${d.hours} hours a week. Your week would be ${weekHours(s) + d.hours} of 60 hours.`, options: [{ label: 'Begin', fx: d.cost ? [[fmtMoney(d.cost), 'cost']] : [], act: 'hustle_start', args: [id, picks], locked: block }], close: 'Not now' };
 });
 function startHustle(s, id, picks) {
   const d = HUSTLES_BY_ID[id];
@@ -62,6 +58,7 @@ function startHustle(s, id, picks) {
   const h = { id, name: d.name, choices: Object.assign({}, picks), skills: {}, crowd: 0, rep: 40, burnout: 0, work: null, works: [], earned: 0, years: 0, paused: false, office: -1, raised: 0, stake: 100, support: 10 };
   d.skills.forEach(k => { h.skills[k[0]] = 10; });
   for (const [key, , opts] of d.setup) { const o = opts.find(x => x[0] === h.choices[key]) || opts[0]; h.choices[key] = o[0]; for (const [k, v] of Object.entries(o[3])) h.skills[k] += v; }
+  headStart(s, h);
   s.person.money -= d.cost;
   if (h.choices.money === 'angel') { s.person.money += 50000; h.stake = 88; h.raised = 50000; }
   s.person.hustles.started.push(id);
@@ -103,9 +100,6 @@ function raiseMoney(s, h, out) {
   out.push(`Raised ${fmtMoney(got)}`, `You own ${h.stake}%`);
 }
 function useHustleMove(s, id, key) {
-  if (hustleMoves(s, id) <= 0) return false;
-  s.groupUsed = s.groupUsed || {};
-  s.groupUsed['hustle_' + id] = (s.groupUsed['hustle_' + id] || 0) + 1;
   if (key) markUsed(s, `hu_${id}_${key}`);
   return true;
 }
@@ -235,7 +229,7 @@ registerPopup('hustle_leave', (s, id) => {
   if (!h) return null;
   const o = [{ label: h.paused ? 'Go back to it' : 'Step back for now', desc: h.paused ? '' : 'Keeps everything. Your crowd drifts.', act: 'hustle_pause', args: [id] }];
   if (id === 'startup') o.push({ label: `Sell the company for about ${fmtMoney(startupValue(h) * h.stake / 100)}`, desc: `You own ${h.stake}%.`, act: 'hustle_exit', args: [id], locked: h.crowd < 300 ? 'Needs 300 customers.' : null });
-  o.push({ label: 'Give it up for good', desc: 'It still counts as one of your four.', act: 'hustle_quit', args: [id] });
+  o.push({ label: 'Give it up for good', desc: 'You keep the memories, and the debts.', act: 'hustle_quit', args: [id] });
   return { title: HUSTLES_BY_ID[id].name, options: o };
 });
 
@@ -296,8 +290,7 @@ function renderHustleCard(h) {
     ${kvRow(cap(d.crowd), h.crowd.toLocaleString('en-US'))}${kvRow('Earned so far', fmtMoney(h.earned))}`;
   if (HUSTLE_OPEN !== h.id && G.person.hustles.list.length > 1) return `${head}<div class="row"><button onclick="uiHustle('${h.id}')">Open</button></div></div>`;
   if (h.paused) return `${head}<div class="row wrap">${actBtn('Go back to it', 'hustle_pause', [h.id])}${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
-  const left = hustleMoves(G, h.id);
-  const none = left <= 0 ? 'No moves left this year.' : null;
+  const none = h.burnout >= 95 ? 'You are burnt out. Rest first.' : null;
   const did = k => usedThisYear(G, `hu_${h.id}_${k}`) ? 'Done this year.' : null;
   const w = h.work;
   const goal = h.id === 'politics' ? d.ladder[h.office + 1] : null;
@@ -310,12 +303,12 @@ function renderHustleCard(h) {
     o.push(optionButton({ label: 'Abandon it', desc: 'Not everything needs to be finished.', act: 'hustle_work', args: [h.id, 'drop'] }));
   }
   for (const m of d.moves) o.push(optionButton({ label: m[1], desc: m[2], act: 'hustle_do', args: [h.id, m[0]], fx: m[4].money < 0 ? [[fmtMoney(-m[4].money), 'cost']] : m[4].heat ? [['Heat', 'down']] : [], locked: usedThisYear(G, `hu_${h.id}_${m[0]}`) ? 'Done this year.' : m[4].money < 0 && G.person.money < -m[4].money ? `Needs ${fmtMoney(-m[4].money)}.` : none }));
-  o.push(optionButton({ label: 'Rest', desc: 'Burnout -35.', act: 'hustle_work', args: [h.id, 'rest'], locked: did('rest') || (h.burnout < 5 ? 'You are fresh.' : none) }));
+  o.push(optionButton({ label: 'Rest', desc: 'Burnout -35.', act: 'hustle_work', args: [h.id, 'rest'], locked: did('rest') || (h.burnout < 5 ? 'You are fresh.' : null) }));
   return `${head}${kvRow('Next', next ? `${next[1]} at ${next[0].toLocaleString('en-US')} ${d.crowd}` : goal ? `${goal[0]}, ${fmtMoney(goal[1])} a year` : 'Nothing above this')}
     ${h.id === 'startup' ? kvRow('Company value', `${fmtMoney(startupValue(h))}, you own ${h.stake}%`) : ''}
     ${d.skills.map(k => statBar(k[1], h.skills[k[0]])).join('')}${statBar('Reputation', h.rep)}${h.id === 'politics' ? statBar('Support', h.support) : ''}${statBar('Burnout', h.burnout, true)}
     ${w ? `<p class="eyebrow" style="margin-top:12px">${cap(d.work.noun)}: ${esc(w.name)}</p>${statBar('Progress', w.progress)}${statBar('Quality', w.quality)}` : ''}
-    <p class="eyebrow" style="margin-top:12px">${left > 0 ? `${left} of ${HUSTLE_MOVES} moves left this year` : 'No moves left this year'}</p><div class="opts">${o.join('')}</div>
+    <p class="eyebrow" style="margin-top:12px">This year, each once</p><div class="opts">${o.join('')}</div>
     ${h.works.length ? `<p class="eyebrow" style="margin-top:14px">So far</p>${h.works.slice(-6).reverse().map(x => kvRow(esc(x.name), `${{ flop: 'Flop', fine: 'Fine', hit: 'Hit', smash: 'Sensation' }[x.result]}, age ${x.age}`)).join('')}` : ''}
     <div class="row wrap">${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
 }
@@ -326,7 +319,7 @@ function renderHustles() {
   const hours = weekHours(G);
   const groups = [...new Set(HUSTLES.map(h => h.group))];
   return `${list.map(renderHustleCard).join('')}
-    <div class="card"><h2>${list.length ? 'Other callings' : 'Callings'}</h2><div class="muted small">Not jobs, exactly. Most pay badly for years. A few change everything. You can start ${HUSTLE_LIMIT} in a lifetime, and you have started ${p.hustles.started.length}.</div>
+    <div class="card"><h2>${list.length ? 'Other callings' : 'Callings'}</h2><div class="muted small">Not jobs, exactly. Most pay badly for years. A few change everything. Take on as many as your week can hold.</div>
       ${kvRow('Your week', `<span class="${hours > 60 ? 'debt' : ''}">${hours} of 60 hours</span>`)}
       ${groups.map(g => `<p class="eyebrow" style="margin-top:12px">${g}</p><div class="opts">${HUSTLES.filter(d => d.group === g && !list.some(h => h.id === d.id)).map(d => optionButton({ icon: d.icon, label: d.name, desc: d.desc, fx: [[`${d.hours} hours a week`]].concat(d.cost ? [[fmtMoney(d.cost), 'cost']] : []), act: 'popup_open', args: ['hustle_new', d.id, 0, {}], locked: hustleBlocker(G, d) })).join('')}</div>`).join('')}</div>`;
 }

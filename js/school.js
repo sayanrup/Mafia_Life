@@ -323,11 +323,11 @@ function renderSchoolTab() {
   </div>` : '';
 
   const clubs = inSchool(p) ? `<div class="card"><h2>Clubs</h2>
-    <div class="muted small">${sc.clubs.length}/${MAX_CLUBS} joined. Effects apply every year you stay.</div>
+    <div class="muted small">${sc.clubs.length}/${MAX_CLUBS} joined. Effects apply every year you stay, and each club has things to do.</div>
     ${SCHOOL_CLUBS.map(c => {
       const on = sc.clubs.includes(c.id);
       const btn = p.age < c.minAge ? `<span class="muted small">Age ${c.minAge}</span>`
-        : on ? `<button onclick="uiClub('${c.id}')">Leave</button>`
+        : on ? `${actBtn('What to do', 'popup_open', ['club', c.id])}<button onclick="uiClub('${c.id}')">Leave</button>`
         : sc.clubs.length >= MAX_CLUBS ? '<span class="muted small">Full</span>'
         : `<button onclick="uiClub('${c.id}')">Join</button>`;
       return `<div class="item"><div class="item-info"><div class="item-title">${c.label}${on ? ' (member)' : ''}</div><div class="muted small">${clubEffects(c)}</div></div>${btn}</div>`;

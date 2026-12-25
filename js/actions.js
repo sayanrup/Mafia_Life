@@ -47,7 +47,7 @@ const ACTIVITIES = [
     run: s => { const e = s.person.education; if (e.enrolled) e.grades = clamp(e.grades + 6, 0, 100); adjust(s, { smarts: rand(1, 3), stress: 2 }); return e.enrolled ? 'You hit the books. Your grades improved.' : 'You spent the year learning new things.'; } },
   { id: 'read', group: 'Study', label: 'Read a book', desc: 'A quiet way to get smarter.', minAge: 4,
     run: s => { adjust(s, { smarts: rand(1, 2), happiness: 1, stress: -2 }); return `You read ${pick(['a mystery novel', 'a history book', 'a biography', 'a sci-fi epic', 'a self-help book'])}.`; } },
-  { id: 'workout', group: 'Exercise', label: 'Home workout', desc: 'Free. Fitness and health up, stress down.', minAge: 12,
+  { id: 'workout', group: 'Exercise', label: 'Home workout', desc: 'Free. Fitness and health up, stress down.', minAge: 9,
     run: s => { adjust(s, { fitness: rand(2, 5), health: 1, stress: -3 }); return 'You worked out regularly all year.'; } },
   { id: 'meditate', group: 'Mind & Wellbeing', label: 'Meditate', desc: 'Big stress relief.', minAge: 12,
     run: s => { adjust(s, { stress: -rand(8, 12), happiness: 2 }); return 'You built a daily meditation habit.'; } },

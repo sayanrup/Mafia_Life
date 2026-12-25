@@ -25,7 +25,7 @@ module.exports = async (page, fail) => {
     };
     out.sim = {};
     for (const size of Object.keys(DEV_SIZES)) for (const [fin, b, plan] of [['bank', 'solid', 'slow'], ['own', 'solid', 'all'], ['investors', 'fine', 'all'], ['early', 'cheap', 'all']]) {
-      const N = fin === 'bank' ? 160 : 60; const g = []; let yrs = 0; let none = 0;
+      const N = fin === 'bank' ? 200 : 400; const g = []; let yrs = 0; let none = 0;
       for (let i = 0; i < N; i++) { const x = play(size, fin, b, plan); if (x.profit === null) { none++; continue; } g.push(x.profit / DEV_SIZES[size].cost); yrs += x.y; }
       g.sort((a, c) => a - c); out.sim[`${size}/${fin}/${b}`] = [Math.round(g.reduce((t, v) => t + v, 0) / g.length * 100), Math.round(g.filter(v => v < 0).length / g.length * 100), Math.round(yrs / g.length * 10) / 10, none];
     }

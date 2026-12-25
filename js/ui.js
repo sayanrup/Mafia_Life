@@ -332,9 +332,9 @@ function renderNav() {
 function renderSubtabs() {
   if (TAB === 'more' || TAB === 'settings') return '';
   const open = navTabs();
-  const list = currentHub().tabs.map(id => open.find(t => t.id === id)).filter(Boolean);
+  const list = currentHub().tabs.map(id => open.find(t => t.id === id) || (TAB_NEEDS[id] && { id, label: TAB_NEEDS[id][0], locked: true })).filter(Boolean).sort((a, b) => !!a.locked - !!b.locked);
   if (list.length < 2) return '';
-  return `<div class="chips subtabs">${list.map(t => `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id])}${t.label}</button>`).join('')}</div>`;
+  return `<div class="chips subtabs">${list.map(t => t.locked ? `<button class="chip shut" ${actAttr('popup_open', 'tab_locked', t.id)}>${px('🔒')}${t.label}</button>` : `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id])}${t.label}</button>`).join('')}</div>`;
 }
 
 function renderBanner() {
@@ -364,9 +364,8 @@ function renderEverything() {
   const open = navTabs();
   const pins = SETTINGS.pins || [];
   return `<p class="small muted" style="margin:0 4px 20px">Hold a tile for a second to pin it to your bar. Hold it again to take it off.${pins.length ? ` <button class="mini" onclick="uiSetting('pins', [])">↺ Reset bar</button>` : ''}</p>` + EVERYTHING_GROUPS.map(([title, color, ids]) => {
-    const list = ids.map(id => open.find(t => t.id === id)).filter(Boolean);
-    if (!list.length) return '';
-    return `<p class="eyebrow"><i class="dot" style="background:${color}"></i>${title}</p><div class="tiles four">${list.map(t =>
+    const list = ids.map(id => open.find(t => t.id === id) || (TAB_NEEDS[id] && { id, label: TAB_NEEDS[id][0], locked: true })).filter(Boolean);
+    return `<p class="eyebrow"><i class="dot" style="background:${color}"></i>${title}</p><div class="tiles four">${list.map(t => t.locked ? `<button class="tile shut" ${actAttr('popup_open', 'tab_locked', t.id)} aria-label="${t.label}, locked">${px(TAB_ICONS[t.id] || '🔸', 'lg')}${t.label}<small>${px('🔒')}</small></button>` :
       `<button class="tile" data-pin="${t.id}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id] || '🔸', 'lg')}${t.label}${pins.includes(t.id) ? '<small>●</small>' : ''}</button>`).join('')}</div>`;
   }).join('');
 }

@@ -13,11 +13,16 @@
    ============================================================ */
 
 const HOBBIES = [
+  { id: 'singing', label: 'Singing', cost: 0, minAge: 6, effects: { creative: 2, happiness: 3 }, helps: 'Musician' },
+  { id: 'acting', label: 'Acting', cost: 0, minAge: 6, effects: { creative: 2, looks: 1, happiness: 1 }, helps: 'Actor' },
+  { id: 'gaming', label: 'Gaming', cost: 0, minAge: 6, effects: { happiness: 3, smarts: 1, stress: -2 }, helps: 'Professional gamer and Game maker' },
+  { id: 'drawing', label: 'Drawing', cost: 0, minAge: 6, effects: { creative: 2, stress: -1 } },
+  { id: 'dancing', label: 'Dancing', cost: 0, minAge: 6, effects: { fitness: 2, happiness: 2 } },
   { id: 'painting', label: 'Painting', cost: 600, minAge: 8, effects: { creative: 3, happiness: 2 }, unlocks: 'Freelance Artist' },
   { id: 'guitar', label: 'Guitar', cost: 400, minAge: 8, effects: { creative: 2, happiness: 3 }, unlocks: 'Musician' },
-  { id: 'writing', label: 'Creative writing', cost: 200, minAge: 10, effects: { creative: 3, smarts: 1 }, unlocks: 'Writer' },
+  { id: 'writing', label: 'Creative writing', cost: 0, minAge: 6, effects: { creative: 3, smarts: 1 }, unlocks: 'Writer' },
   { id: 'photography', label: 'Photography', cost: 700, minAge: 12, effects: { creative: 2, looks: 1, happiness: 2 } },
-  { id: 'chess', label: 'Chess', cost: 100, minAge: 8, effects: { smarts: 3 } },
+  { id: 'chess', label: 'Chess', cost: 0, minAge: 6, effects: { smarts: 3 } },
   { id: 'coding', label: 'Coding projects', cost: 300, minAge: 10, effects: { smarts: 3, creative: 1 } },
   { id: 'gardening', label: 'Gardening', cost: 400, minAge: 10, effects: { happiness: 3, health: 1, karma: 1 } },
   { id: 'cooking', label: 'Gourmet cooking', cost: 800, minAge: 12, effects: { happiness: 3, health: 1, creative: 1 } },
@@ -257,13 +262,13 @@ function renderLifestyleTab() {
     const lvl = p.hobbies.levels[id] || 1;
     const fx = Object.entries(h.effects).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${Math.round(v * hobbyMult(lvl))}`).join(', ');
     return `<div class="item"><div class="item-info"><div class="item-title">${h.label} <span class="muted small">level ${lvl}</span></div>
-      <div class="muted small">${fx} a year &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}</div></div>
+      <div class="muted small">${fx} a year &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}${h.helps ? ` &middot; a head start as ${h.helps}` : ''}</div></div>
       <button onclick="uiDropHobby('${id}')">Drop</button></div>`;
   }).join('') || '<div class="muted">No hobbies yet.</div>';
   const open = p.hobbies.active.length < slots && !p.prison;
   const choices = HOBBIES.filter(h => !p.hobbies.active.includes(h.id) && p.age >= h.minAge).map(h =>
     `<div class="item"><div class="item-info"><div class="item-title">${h.label}${p.hobbies.levels[h.id] ? ` <span class="muted small">level ${p.hobbies.levels[h.id]}</span>` : ''}</div>
-      <div class="muted small">${Object.entries(h.effects).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(', ')} &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}</div></div>
+      <div class="muted small">${Object.entries(h.effects).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(', ')} &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}${h.helps ? ` &middot; a head start as ${h.helps}` : ''}</div></div>
       ${open ? `<button onclick="uiStartHobby('${h.id}')">Start</button>` : ''}</div>`).join('');
 
   const known = p.medical.conditions.filter(c => c.known);
@@ -306,7 +311,7 @@ function renderLifestyleTab() {
   `;
 }
 
-registerTab({ id: 'lifestyle', label: 'Hobbies and health', order: 55, show: s => s.person.age >= 8, render: () => renderLifestyleTab() });
+registerTab({ id: 'lifestyle', label: 'Hobbies and health', order: 55, show: s => s.person.age >= 6, render: () => renderLifestyleTab() });
 
 registerStatus(s => {
   const p = s.person;
