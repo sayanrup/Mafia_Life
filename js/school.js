@@ -94,7 +94,7 @@ const SCHOOL_ACTIONS = [
   { id: 'classmate', label: 'Befriend a classmate', desc: 'Easier when you are popular.', cond: inSchool,
     run: s => {
       const p = s.person;
-      if (!statCheck((p.school.popularity + p.stats.happiness) / 2, 40)) return 'You sat with someone new at lunch. Neither of you knew what to say.';
+      if (!statCheck((p.school.popularity + p.stats.happiness) / 2, 40, 'happiness')) return 'You sat with someone new at lunch. Neither of you knew what to say.';
       const f = addPerson(s, 'friend', { age: p.age, closeness: 55 });
       bumpSchool(s, 'popularity', 3); adjust(s, { happiness: 4 });
       return `You and ${f.first} swapped lunches and have been friends ever since.`;
@@ -102,7 +102,7 @@ const SCHOOL_ACTIONS = [
   { id: 'recess', label: 'Play at recess', desc: 'Fitness, happiness and popularity.', cond: p => inSchool(p) && p.age <= 13,
     run: s => { adjust(s, { fitness: 2, happiness: 4, stress: -3 }); bumpSchool(s, 'popularity', 4); return 'You ran until the bell and came back in with grass stains.'; } },
   { id: 'popular_table', label: 'Sit at the popular table', desc: 'A gamble on your social life.', cond: p => inSchool(p) && p.age >= 11,
-    run: s => { if (statCheck((s.person.stats.looks + s.person.school.popularity) / 2, 50)) { bumpSchool(s, 'popularity', 12); adjust(s, { happiness: 5 }); return 'Someone moved their bag so you could sit down.'; } bumpSchool(s, 'popularity', -5); adjust(s, { happiness: -4 }); return 'The table went quiet. You ate very quickly.'; } },
+    run: s => { if (statCheck((s.person.stats.looks + s.person.school.popularity) / 2, 50, 'looks')) { bumpSchool(s, 'popularity', 12); adjust(s, { happiness: 5 }); return 'Someone moved their bag so you could sit down.'; } bumpSchool(s, 'popularity', -5); adjust(s, { happiness: -4 }); return 'The table went quiet. You ate very quickly.'; } },
   { id: 'clown', label: 'Be the class clown', desc: 'Popularity up, teachers annoyed.', cond: inSchool,
     run: s => { bumpSchool(s, 'popularity', 9); bumpSchool(s, 'teacher', -10); schoolGrade(s, -4); adjust(s, { happiness: 5 }); return 'The whole class laughed. Your teacher wrote something down.'; } },
   { id: 'lecture', label: 'Go to every lecture', desc: 'Even the 8 a.m. ones.', cond: inCollege,

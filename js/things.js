@@ -63,7 +63,7 @@ registerAct('thing_steal', (s, shop) => {
   const pool = (s.shelf[shop] || []).filter(k => !p.bag.some(b => b.id === k));
   if (!pool.length) return { ok: false, text: 'There was nothing left that you wanted. That is what growing up is like.' };
   const k = pick(pool);
-  if (statCheck(p.stats.crime + 10, shop === 'gold' ? 82 : 45)) { p.bag.push({ uid: uid('t'), id: k, age: 0, hot: true }); adjust(s, { crime: 3, karma: -5, stress: 4 }); addLawHeat(s, shop === 'gold' ? 18 : 5); return { ok: true, title: ITEMS[k].name, text: 'You walked out with it, slowly, holding the door for a lady.' }; }
+  if (statCheck(p.stats.crime + 10, shop === 'gold' ? 82 : 45, 'crime')) { p.bag.push({ uid: uid('t'), id: k, age: 0, hot: true }); adjust(s, { crime: 3, karma: -5, stress: 4 }); addLawHeat(s, shop === 'gold' ? 18 : 5); return { ok: true, title: ITEMS[k].name, text: 'You walked out with it, slowly, holding the door for a lady.' }; }
   adjust(s, { crime: 1, karma: -4, stress: 7 }); addLawHeat(s, 8);
   if (p.age >= 14) { openCase(s, shop === 'gold' ? 'burglary' : 'shoplifting', shop === 'gold' ? 2 : 1); return null; }
   parents(s).forEach(n => adjustCloseness(n, -8));

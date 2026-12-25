@@ -31,6 +31,7 @@ function esc(str) {
 
 // Rough "does this stat beat this difficulty" roll, always leaving some
 // chance either way so outcomes never feel fully scripted.
-function statCheck(value, difficulty) {
-  return chance(clamp(0.5 + (value - difficulty) / 100, 0.1, 0.92));
+// `stat` is the name of the stat being tested, so traits can help (js/traits.js).
+function statCheck(value, difficulty, stat) {
+  return chance(clamp(0.5 + (value + traitBonus(stat) - difficulty) / 100, 0.1, 0.92));
 }

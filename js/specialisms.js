@@ -221,7 +221,7 @@ function applySpecFx(s, j, d, fx) {
 function specCheck(s, j, d, key) {
   if (!key) return true;
   const isMeter = d.meters.some(m => m[0] === key);
-  return isMeter ? chance(clamp(0.35 + j.skill[key] / 160, 0.2, 0.95)) : statCheck(s.person.stats[key], 42);
+  return isMeter ? chance(clamp(0.35 + j.skill[key] / 160, 0.2, 0.95)) : statCheck(s.person.stats[key], 42, key);
 }
 function specMovesLeft(s) { return SPEC_MOVES - ((s.groupUsed && s.groupUsed.spec) || 0); }
 

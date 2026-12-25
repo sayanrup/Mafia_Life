@@ -70,7 +70,7 @@ const EVENTS = [
     title: 'Lunch money',
     text: 'An older kid corners you at recess and demands your lunch money.',
     choices: [
-      { label: 'Fight back', effect: s => { if (statCheck(ST(s).fitness, 55)) { adjust(s, { happiness: 6, karma: -1 }); return 'You stood your ground. The bully never bothered you again.'; } adjust(s, { health: -6, happiness: -5 }); return 'You got knocked down and lost your lunch money anyway.'; } },
+      { label: 'Fight back', effect: s => { if (statCheck(ST(s).fitness, 55, 'fitness')) { adjust(s, { happiness: 6, karma: -1 }); return 'You stood your ground. The bully never bothered you again.'; } adjust(s, { health: -6, happiness: -5 }); return 'You got knocked down and lost your lunch money anyway.'; } },
       { label: 'Tell a teacher', effect: s => { adjust(s, { karma: 2, happiness: -1 }); return 'You told a teacher. The bully got detention, and you got a few dirty looks.'; } },
       { label: 'Hand it over', effect: s => { adjust(s, { happiness: -4 }); return 'You handed over your money. Lunch was a sad apple.'; } }
     ]
@@ -89,7 +89,7 @@ const EVENTS = [
     title: 'Science fair',
     text: "The school science fair is next month.",
     choices: [
-      { label: 'Build something ambitious', effect: s => { adjust(s, { stress: 5 }); if (statCheck(ST(s).smarts, 55)) { adjust(s, { smarts: 4, happiness: 6 }); return 'Your volcano-powered robot won first prize!'; } adjust(s, { smarts: 2, happiness: -3 }); return 'Your project collapsed during judging, but you learned a lot.'; } },
+      { label: 'Build something ambitious', effect: s => { adjust(s, { stress: 5 }); if (statCheck(ST(s).smarts, 55, 'smarts')) { adjust(s, { smarts: 4, happiness: 6 }); return 'Your volcano-powered robot won first prize!'; } adjust(s, { smarts: 2, happiness: -3 }); return 'Your project collapsed during judging, but you learned a lot.'; } },
       { label: 'Do something simple', effect: s => { adjust(s, { smarts: 2 }); return 'You grew beans under different lights. Solid B work.'; } },
       { label: 'Skip it', effect: s => { adjust(s, { happiness: 2 }); return 'You skipped the science fair and played video games instead.'; } }
     ]
@@ -129,7 +129,7 @@ const EVENTS = [
     choices: [
       { label: 'Study all night', effect: s => { const e = P(s).education; e.grades = clamp(e.grades + 6, 0, 100); adjust(s, { smarts: 2, stress: 6, health: -1 }); return 'You studied until 3am and aced the test.'; } },
       { label: 'Cheat', effect: s => { const e = P(s).education; if (chance(0.3)) { e.grades = clamp(e.grades - 12, 0, 100); adjust(s, { karma: -5, happiness: -6 }); return 'You got caught cheating. Zero on the test and a call home.'; } e.grades = clamp(e.grades + 5, 0, 100); adjust(s, { karma: -3 }); return 'You copied off your neighbor and got away with it.'; } },
-      { label: 'Wing it', effect: s => { const e = P(s).education; const ok = statCheck(ST(s).smarts, 55); e.grades = clamp(e.grades + (ok ? 3 : -6), 0, 100); return ok ? 'You winged it and somehow passed.' : 'You winged it. It did not go well.'; } }
+      { label: 'Wing it', effect: s => { const e = P(s).education; const ok = statCheck(ST(s).smarts, 55, 'smarts'); e.grades = clamp(e.grades + (ok ? 3 : -6), 0, 100); return ok ? 'You winged it and somehow passed.' : 'You winged it. It did not go well.'; } }
     ]
   },
   {
@@ -179,7 +179,7 @@ const EVENTS = [
     title: 'A crush',
     text: "You can't stop thinking about someone in your class.",
     choices: [
-      { label: 'Ask them out', effect: (s, c) => { if (statCheck(ST(s).looks, 50)) { const n = addPerson(s, 'partner', { gender: c.gender, age: P(s).age, closeness: 65 }); adjust(s, { happiness: 10 }); return `${n.first} said yes! You're dating.`; } adjust(s, { happiness: -8 }); return 'They said no. Everyone found out by lunch.'; } },
+      { label: 'Ask them out', effect: (s, c) => { if (statCheck(ST(s).looks, 50, 'looks')) { const n = addPerson(s, 'partner', { gender: c.gender, age: P(s).age, closeness: 65 }); adjust(s, { happiness: 10 }); return `${n.first} said yes! You're dating.`; } adjust(s, { happiness: -8 }); return 'They said no. Everyone found out by lunch.'; } },
       { label: 'Write an anonymous note', effect: s => { adjust(s, { happiness: 2 }); return 'You slipped a note into their locker. They never figured out who wrote it.'; } },
       { label: 'Keep it to yourself', effect: () => 'You kept your feelings to yourself.' }
     ]
@@ -325,7 +325,7 @@ const EVENTS = [
     text: 'Someone steps out of an alley and demands your wallet.',
     choices: [
       { label: 'Hand it over', effect: (s, c) => { adjust(s, { money: -c.cash, stress: 5 }); return `You handed over ${fmtMoney(c.cash)}. At least you are safe.`; } },
-      { label: 'Fight back', effect: (s, c) => { if (statCheck(ST(s).fitness, 60)) { adjust(s, { happiness: 5 }); return 'You fought them off and they ran.'; } adjust(s, { health: -12, money: -c.cash, stress: 8 }); return 'You fought back and ended up in the hospital.'; } }
+      { label: 'Fight back', effect: (s, c) => { if (statCheck(ST(s).fitness, 60, 'fitness')) { adjust(s, { happiness: 5 }); return 'You fought them off and they ran.'; } adjust(s, { health: -12, money: -c.cash, stress: 8 }); return 'You fought back and ended up in the hospital.'; } }
     ]
   },
   {
@@ -352,7 +352,7 @@ const EVENTS = [
     title: 'Side hustle idea',
     text: 'You could start selling handmade goods online. It would take $500 to get going.',
     choices: [
-      { label: 'Go for it', effect: s => { adjust(s, { money: -500, stress: 3 }); if (statCheck(ST(s).smarts, 50)) { const gain = rand(1500, 8000); adjust(s, { money: gain, happiness: 6 }); return `Your shop took off. You made ${fmtMoney(gain)}.`; } return 'Nobody bought anything. Lesson learned.'; } },
+      { label: 'Go for it', effect: s => { adjust(s, { money: -500, stress: 3 }); if (statCheck(ST(s).smarts, 50, 'smarts')) { const gain = rand(1500, 8000); adjust(s, { money: gain, happiness: 6 }); return `Your shop took off. You made ${fmtMoney(gain)}.`; } return 'Nobody bought anything. Lesson learned.'; } },
       { label: 'Not now', effect: () => 'You shelved the idea.' }
     ]
   },

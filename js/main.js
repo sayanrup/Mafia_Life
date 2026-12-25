@@ -41,6 +41,7 @@ function uiStartCustom() {
   START_MODE = 'menu';
   const s = newLife({ first: k.first, last: k.last, gender: k.gender || undefined, city: k.city || undefined, background: k.bg || undefined });
   s.person.look = Object.assign({}, k.look);
+  s.level = LEVELS[k.level] ? k.level : 'normal';
   startLife(s);
 }
 
@@ -92,6 +93,7 @@ function uiAgeUp() {
   LAST_STATS = Object.assign({}, G.person.stats);
   POPUP = null;
   ageUp(G);
+  sound(G.person.alive ? 'age' : 'end');
   LOG_EXPANDED = false;
   saveGame();
   render();

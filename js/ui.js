@@ -115,7 +115,7 @@ function render() {
 
 const SETTINGS_KEY = 'secondchance_settings';
 function loadSettings() {
-  try { return Object.assign({ theme: 'light', text: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return { theme: 'light', text: 'normal' }; }
+  try { return Object.assign({ theme: 'light', text: 'normal', sound: 'off', guide: 'on' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { return { theme: 'light', text: 'normal' }; }
 }
 let SETTINGS = loadSettings();
 function applySettings() {
@@ -151,7 +151,7 @@ function renderStart() {
 
 // What has been picked so far on the creation screen. '' means random.
 let MAKE = null;
-function makeDefaults() { return { first: '', last: '', gender: pick(['female', 'male', 'nonbinary']), city: '', bg: '', look: randomLook() }; }
+function makeDefaults() { return { level: 'normal', first: '', last: '', gender: pick(['female', 'male', 'nonbinary']), city: '', bg: '', look: randomLook() }; }
 function segRow(key, n, opts, value) {
   return `<div class="segs" style="--n:${n}">${opts.map(([v, l, extra]) => `<button type="button" class="seg ${String(value) === String(v) ? 'on' : ''}" onclick="uiMake('${key}','${v}')">${extra || ''}${l}</button>`).join('')}</div>`;
 }
@@ -174,6 +174,7 @@ function renderCustomLife() {
         <span class="lbl">Hair style</span>${segRow('style', 3, STYLE_NAMES.map((n, i) => [i, n]), m.look.style)}
         <label class="lbl" for="cl-city">Hometown</label><select id="cl-city" onchange="MAKE.city=this.value">${opt('', 'Anywhere')}${CITIES.map(c => opt(c, c)).join('')}</select>
         <span class="lbl">Family</span>${segRow('bg', 2, [['', 'Leave it to luck', px('🎲')]].concat(Object.entries(BACKGROUNDS).map(([k, b]) => [k, b.label])), m.bg)}
+        <span class="lbl">Difficulty</span>${segRow('level', 3, Object.entries(LEVELS).map(([k, x]) => [k, x.label, px(x.icon)]), m.level)}<p class="small muted" style="margin:8px 0 0">${LEVELS[m.level].desc}</p>
       </div>
       <button class="big btn-primary" onclick="uiStartCustom()">Be born</button>
       <button class="link-btn" onclick="uiMakeRandom()">Randomise everything</button>
@@ -234,7 +235,7 @@ function renderTopBar() {
   const stats = ['health', 'happiness', 'smarts', 'looks', 'cash', 'karma', 'stress', 'creative', 'fitness'];
   if (p.law && p.law.heat > 0) stats.push('heat');
   if (p.stats.crime > 0) stats.push('crime');
-  const pills = [['', '📍', p.city]];
+  const pills = [['', '📍', p.city]].concat((p.traits || []).slice(-2).map(id => ['', TRAITS[id].icon, TRAITS[id].label]));
   if (p.prison) pills.push(['bad', '⛓️', `In prison, ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left`]);
   if (p.debt > 0) pills.push(['bad', '💸', `Debt ${shortMoney(p.debt)}`]);
   if (p.crime.state && p.crime.state.player.cash.dirty > 0) pills.push(['warn', '🧺', `Dirty ${shortMoney(p.crime.state.player.cash.dirty)}`]);
@@ -253,7 +254,7 @@ function renderTopBar() {
       <button class="mini wide" onclick="uiStatSize()">⇕ ${{ full: 'Full', compact: 'Small', bars: 'Bars' }[size]}</button>
       <button class="mini ${SETTINGS.pinStats ? 'on' : ''}" onclick="uiSetting('pinStats', ${!SETTINGS.pinStats})" aria-label="Keep stats in view">${px('📌')}</button></div>
     <div class="stats ${size}">${stats.map(statTile).join('')}</div>
-    <div class="pills">${pills.map(x => `<span class="pill ${x[0]}">${px(x[1])}${esc(x[2])}</span>`).join('')}</div></section>`;
+    <button class="pills" ${actAttr('popup_open', 'traits')} aria-label="What you are like">${pills.map(x => `<span class="pill ${x[0]}">${px(x[1])}${esc(x[2])}</span>`).join('')}</button></section>`;
 }
 
 registerPopup('stats', s => {
@@ -270,7 +271,7 @@ registerPopup('stats', s => {
 function renderStory() {
   return `<div class="chips log-filters">${Object.entries(LOG_FILTERS).map(([id, f]) =>
     `<button class="chip ${LOG_FILTER === id ? 'on' : ''}" onclick="uiLogFilter('${id}')">${px(f.icon)}${f.label}</button>`).join('')}</div>
-    <div class="story-wrap"><section class="panel story ${SETTINGS.story === 'tall' ? 'tall' : ''}" aria-label="Your story" tabindex="0">${renderLog()}</section>
+    <div class="story-wrap ${SETTINGS.story === 'tall' ? 'tall' : ''}"><section class="panel story" aria-label="Your story" tabindex="0">${renderLog()}</section>
       <button class="sq grip" onclick="uiSetting('story', '${SETTINGS.story === 'tall' ? '' : 'tall'}')" aria-label="Story size">⇕</button>
       <button class="sq auto ${AUTO ? 'on' : ''}" onclick="uiAutoplay()" aria-label="${AUTO ? 'Stop' : 'Age up on its own until something happens'}">${AUTO ? '❚❚' : '▸▸'}</button></div>`;
 }
@@ -286,7 +287,7 @@ function renderLog() {
 }
 
 function renderAgeUp() {
-  return `<div><button class="age-up age-btn" onclick="uiAgeUp()">Age Up &rarr;</button></div>`;
+  return `<div class="age-row"><button class="age-up age-btn" onclick="uiAgeUp()">Age Up &rarr;</button>${renderGuide()}</div>`;
 }
 
 /* ---------------- Hubs and navigation ---------------- */
@@ -515,7 +516,9 @@ function renderSettings() {
   const pickRow = (key, opts) => `<div class="chip-row">${opts.map(([v, l]) => `<button class="chip ${SETTINGS[key] === v ? 'chip-on' : ''}" onclick="uiSetting('${key}','${v}')">${l}</button>`).join('')}</div>`;
   return `
     <div class="card"><h2>Look</h2>${pickRow('theme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match device']])}
-      <h2 style="margin-top:14px">Text size</h2>${pickRow('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']])}</div>
+      <h2 style="margin-top:14px">Text size</h2>${pickRow('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']])}
+      <h2 style="margin-top:14px">Sound</h2>${pickRow('sound', [['off', 'Off'], ['on', 'On']])}
+      <h2 style="margin-top:14px">Hints in a first life</h2>${pickRow('guide', [['on', 'On'], ['off', 'Off']])}</div>
     <div class="card"><h2>Game</h2><div class="muted small">Your life saves automatically after every action.</div>
       <div class="row wrap"><button onclick="uiMainMenu()">Main menu</button><button class="danger" onclick="uiNewLife()">Start a new life</button></div></div>`;
 }

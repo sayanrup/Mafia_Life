@@ -76,6 +76,7 @@ function runAct(id, args) {
   else if (res.text) {
     const back = POPUP && POPUP.id && res.stay ? POPUP : null;
     POPUP = { result: { title: res.title || null, text: res.text, fx: snapshotFx(G, before), ok: res.ok !== false }, back };
+    sound(res.ok === false ? 'bad' : 'good');
   } else POPUP = null;
   saveGame();
   render();
