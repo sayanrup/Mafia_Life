@@ -644,9 +644,8 @@ registerSystem({
     np.homes = []; ns.homeMarket = []; np.homeId = null;
     ns.areas = JSON.parse(JSON.stringify(oldS.areas || {}));
     ensureProperty(ns);
-    const share = Math.max(1, heirsOf(oldS).length);
     // The family home comes to you; the rest is shared out.
-    const list = (op.homes || []).slice().sort((a, b) => (b.id === op.homeId) - (a.id === op.homeId)).filter(h => !h.co).filter((_, i) => i % share === 0).concat((op.homes || []).filter(h => h.co));
+    const list = (op.homes || []).slice().sort((a, b) => (b.id === op.homeId) - (a.id === op.homeId)).filter(h => !h.co).filter((h, i) => heirGetsHome(oldS, h, i)).concat((op.homes || []).filter(h => h.co));
     for (const h of list) { np.homes.push(Object.assign({}, h, { sale: null })); log(ns, `You inherited the ${h.id === op.homeId ? 'family ' : ''}${h.name.toLowerCase()} in ${AREAS[h.area]}.`, 'money'); }
     const home = np.homes.find(h => ['house', 'flat'].includes(h.kind) && !occupied(h) && !h.co);
     if (home && np.age >= 18) { home.rented = false; np.housing = 'owned'; np.homeId = home.id; }

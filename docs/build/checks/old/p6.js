@@ -42,6 +42,6 @@ module.exports = async (page, fail) => {
   if (!r.sell) fail('sell home');
   if (!r.tab) fail('money tab');
   if (!r.heirHome) fail('heir should inherit the home');
-  if (r.heirSavings !== 82400) fail('heir savings ' + r.heirSavings);
+  if (r.heirSavings !== 103000) fail('heir savings ' + r.heirSavings);
   await page.evaluate(() => { G = newLife({}); G.person.age = 30; G.person.money = 60000; refreshHomeMarket(G); buyHome(G, G.homeMarket[0].id); TAB = 'money'; render(); });
 };

@@ -540,7 +540,7 @@ registerSystem({
     ns.person.tenancy = null;
     if (!c) return;
     // You run it. Brothers and sisters are paid out of its cash.
-    ns.person.estate.money = Math.round(c.money / Math.max(1, heirsOf(oldS).length));
+    ns.person.estate.money = Math.round(c.money * heirCut(oldS));
     log(ns, `${c.name} is yours to run now.`, 'money');
   },
   year(s) {

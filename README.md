@@ -36,7 +36,8 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
   - Your heir can take over your operation in the same city, with the same rivals.
 - **Prison**: serve your time, read, work out, work in the kitchen, fight in the yard, keep your head down to cut your sentence, or try to escape.
 - **Health**: aging, fitness, stress, smoking, random illness, and death risk that grows with age and poor health.
-- **Legacy**: set a life goal at 16 and see how you did. You can write a will, and you get a legacy score. The This Year panel shows what matters right now. At death you get a summary, a breakdown of your legacy score and an epitaph, then you can continue as one of your children. They inherit part of your estate and some of your looks and smarts. The More tab shows your family line.
+- **Legacy**: 100 milestones in ten groups, a life goal, a timeline with portraits you can save as a picture, a will (shares, homes, charity, a guardian, a letter), inheritance tax, a family trust, and a funeral where people say what they remember. Play on as a child, grandchild, sibling, niece or nephew: grown heirs already have work and a family of their own.
+- **When money runs out**: state support for people with nothing, and bankruptcy instead of endless debt.
 
 ## Code layout
 
@@ -63,7 +64,8 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `js/lifestyle.js` | Hobbies, health conditions, insurance |
 | `js/love.js` | Partner traits, dates, trust and passion, grudges, favors, affairs |
 | `js/money.js` | Bank, credit score, loans |
-| `js/legacy.js` | Life goals, will, legacy score, legacy actions and the This Year panel |
+| `js/dynasty.js`, `js/milestones.js` | Will, tax, trust, heirs, funeral, timeline; the 100 milestones |
+| `js/legacy.js` | Life goals, legacy score, legacy actions and the This Year panel |
 | `js/crime.js` | Mischief, criminal record, prison, crime events, and the bridge to the embedded mafia game |
 | `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
 | `js/popups.js`, `js/avatar.js`, `js/ui.js` | The popup engine, portraits, and rendering. Theme in `css/theme.css` |

@@ -398,9 +398,9 @@ const EVENTS = [
     ]
   },
   {
-    id: 'grandchild', minAge: 40, maxAge: 99, cooldown: 4,
-    cond: s => livingPeople(s, 'child').some(c => c.age >= 23 && c.age <= 42),
-    setup: s => ({ childName: pick(livingPeople(s, 'child').filter(c => c.age >= 23 && c.age <= 42)).first }),
+    // Queued by dynasty.js when a grandchild is really born.
+    id: 'grandchild', milestone: true, minAge: 30, maxAge: 120,
+    setup: s => { const g = livingPeople(s, 'grandchild').slice().sort((a, b) => a.age - b.age)[0]; const c = g && s.people.find(n => n.id === g.parentId); return { childName: c ? c.first : 'Your child' }; },
     title: 'A grandchild!',
     text: (s, c) => `${c.childName} just had a baby. You are a grandparent!`,
     choices: [

@@ -69,6 +69,42 @@ function takeLoan(s, amount) {
   return { ok: true, text };
 }
 
+/* ---------------- When there is nothing ---------------- */
+
+// What the state pays people without work or savings.
+function stateSupport(s) {
+  const p = s.person;
+  if (p.age < 18 || p.job || p.retired || p.prison || p.education.enrolled || p.money + p.bank.savings > 6000) return 0;
+  return (p.age >= 67 ? 15000 : 9000) + livingPeople(s, 'child').filter(c => c.age < 18).length * 4000;
+}
+function bankruptBlocker(s) {
+  const p = s.person;
+  if (p.age < 18) return 'Needs age 18.';
+  if (p.debt < 30000) return 'Only for debts over $30,000.';
+  if (netWorth(s) >= 0) return 'You own more than you owe.';
+  if (p.flags.bankrupt && p.age - p.flags.bankrupt < 8) return 'Not twice in eight years.';
+  return null;
+}
+// Everything in your own name is sold. The debt ends, and so does your credit.
+function goBankrupt(s, forced) {
+  const p = s.person;
+  const owed = p.debt;
+  const gone = p.homes.filter(h => !h.co);
+  p.homes = p.homes.filter(h => h.co);
+  if (gone.length && p.housing === 'owned') { p.housing = 'renting'; p.homeId = null; }
+  p.money = Math.min(p.money, 3000);
+  p.bank.savings = 0;
+  p.debt = 0;
+  p.bank.credit = 300;
+  p.flags.bankrupt = p.age;
+  adjust(s, { happiness: -14, stress: forced ? 4 : -8 });
+  const text = `${forced ? 'A court declared you bankrupt.' : 'You declared yourself bankrupt.'} ${fmtMoney(owed)} of debt is gone${gone.length ? `, and so ${gone.length > 1 ? `are ${gone.length} homes` : 'is your home'}` : ''}.`;
+  log(s, text, 'money');
+  return { ok: true, title: 'Bankrupt', text: `${text} The judge had kind eyes and a very quick pen.` };
+}
+registerPopup('bankrupt', s => ({ title: 'Declare bankruptcy', icon: '⚖️', text: 'The debt ends. Your savings and the homes in your own name are sold, and no bank will know you for years.', options: [{ label: 'Do it', icon: '⚖️', act: 'bankrupt_do', locked: bankruptBlocker(s) }], close: 'Not yet' }));
+registerAct('bankrupt_do', s => (bankruptBlocker(s) ? null : goBankrupt(s, false)));
+
 /* ---------------- Yearly upkeep ---------------- */
 
 registerSystem({
@@ -85,8 +121,7 @@ registerSystem({
     const op = oldS.person;
     const np = ns.person;
     np.bank = freshBank();
-    const heirs = Math.max(1, heirsOf(oldS).length);
-    const savings = Math.round((op.bank ? op.bank.savings : 0) * 0.8 / heirs);
+    const savings = Math.round((op.bank ? op.bank.savings : 0) * heirCut(oldS));
     if (savings > 0) { np.bank.savings = savings; log(ns, `You inherited ${fmtMoney(savings)} in savings.`, 'money'); }
   },
   year(s) {
@@ -114,6 +149,7 @@ function yearlyFlows(s) {
   const p = s.person;
   const rows = [];
   if (p.job) rows.push(['Salary after tax', takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100))]);
+  if (stateSupport(s)) rows.push(['State support', stateSupport(s)]);
   if (livingCost(s)) rows.push(['Food, bills and living', -livingCost(s)]);
   if (p.retired) rows.push(['Pension', p.pension]);
   if (p.bank.savings > 0) rows.push(['Savings interest', Math.round(p.bank.savings * SAVINGS_RATE)]);
@@ -179,6 +215,7 @@ function renderBankTab() {
         <button onclick="uiDeposit(1)">Deposit all</button>
         <button onclick="uiWithdraw()">Withdraw all</button>
         ${p.debt > 0 ? '<button onclick="uiPayDebt()">Pay off debt</button>' : ''}
+        ${adult && p.debt >= 30000 ? actBtn('Bankruptcy', 'popup_open', ['bankrupt']) : ''}
       </div>
       ${adult ? `<div class="row wrap">${loanBtns}</div><div class="muted small">Better credit means bigger loans and lower rates. One loan a year.</div>` : ''}
     </div>

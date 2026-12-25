@@ -260,7 +260,7 @@ registerSystem({
   init(s) { s.corp = null; }, migrate(s) { if (s.corp === undefined) s.corp = null; },
   heir(oldS, ns) {
     ns.corp = oldS.corp ? JSON.parse(JSON.stringify(oldS.corp)) : null;
-    const share = Math.max(1, heirsOf(oldS).length);
+    const share = heirEvery(oldS);
     if (ns.corp && share > 1) ns.corp.companies.forEach(c => { c.stake = Math.floor(c.stake / share); c.paid = Math.round(c.paid / share); if (c.stake <= 50) c.question = null; });
   },
   year(s) { if (s.corp && s.person.age >= 18) yearCorp(s); }

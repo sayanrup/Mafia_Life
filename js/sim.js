@@ -97,6 +97,7 @@ function yearMoney(s) {
 
   if (p.job) income += takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100));
   if (p.retired) income += p.pension;
+  income += stateSupport(s);
 
   if (p.age >= 18) {
     if (p.housing === 'parents' && parents(s).length === 0) {
@@ -125,6 +126,9 @@ function yearMoney(s) {
     log(s, `You couldn't cover your costs this year, so the shortfall went onto your debt (now ${fmtMoney(p.debt)}).`, 'money');
   }
   if (p.debt > 50000) adjust(s, { stress: 3, happiness: -2 });
+  // Nobody drowns for forty years: a court ends it.
+  const earns = p.job ? jobSalary(p.job) : p.retired ? p.pension : 0;
+  if (p.age >= 18 && p.debt > Math.max(300000, earns * 6) && !p.education.enrolled && netWorth(s) < 0) goBankrupt(s, true);
 }
 
 /* ---------------- Body & mind ---------------- */
@@ -186,6 +190,8 @@ function roleLabel(n) {
     case 'child': return g === 'female' ? 'Daughter' : g === 'male' ? 'Son' : 'Child';
     case 'partner': return g === 'female' ? 'Girlfriend' : g === 'male' ? 'Boyfriend' : 'Partner';
     case 'spouse': return g === 'female' ? 'Wife' : g === 'male' ? 'Husband' : 'Spouse';
+    case 'grandchild': return g === 'female' ? 'Granddaughter' : g === 'male' ? 'Grandson' : 'Grandchild';
+    case 'nibling': return g === 'female' ? 'Niece' : g === 'male' ? 'Nephew' : 'Sibling\'s child';
     case 'friend': return 'Friend';
     case 'ex': return 'Ex';
     default: return n.role;
@@ -202,10 +208,10 @@ function yearPeople(s) {
     if (n.role === 'partner' || n.role === 'spouse') n.together++;
 
     // Relationships cool off unless you put time in.
-    const drift = { friend: -4, partner: -3, spouse: -2, sibling: -2, mother: -1, father: -1, child: n.age < 18 ? 0 : -2, ex: -3 }[n.role] || -2;
+    const drift = { friend: -4, partner: -3, spouse: -2, sibling: -2, mother: -1, father: -1, child: n.age < 18 ? 0 : -2, grandchild: -1, nibling: -1, ex: -3 }[n.role] || -2;
     adjustCloseness(n, drift);
 
-    const npcHealth = n.role === 'child' ? 90 : 70;
+    const npcHealth = ['child', 'grandchild', 'nibling'].includes(n.role) ? 90 : 70;
     if (n.age > 30 && chance(deathChance(n.age, npcHealth))) {
       n.alive = false;
       const label = roleLabel(n).toLowerCase();
@@ -298,86 +304,4 @@ function heirsOf(s) {
   return livingPeople(s, 'child');
 }
 
-function continueAsHeir(s, childId) {
-  const old = s.person;
-  const child = s.people.find(n => n.id === childId && n.alive && n.role === 'child');
-  if (!child) return null;
-
-  const heirs = heirsOf(s);
-  const estate = Math.max(0, old.money - old.debt);
-  const share = Math.round(estate * 0.8 / heirs.length);
-
-  s.lineage.push({
-    name: `${old.first} ${old.last}`,
-    born: old.birthYear,
-    died: s.year,
-    age: old.age,
-    cause: old.cause,
-    netWorth: netWorth(s),
-    job: old.job ? jobTitle(old.job) : (old.retired ? 'Retired' : 'None'),
-    children: heirs.length
-  });
-
-  const ns = {
-    version: SAVE_VERSION,
-    generation: (s.generation || 1) + 1,
-    year: s.year,
-    person: freshPlayer({
-      first: child.first,
-      last: child.last,
-      gender: child.gender,
-      age: child.age,
-      city: old.city,
-      background: netWorth(s) > 500000 ? 'wealthy' : netWorth(s) > 80000 ? 'middle' : netWorth(s) > 5000 ? 'working' : 'poor',
-      birthYear: s.year - child.age
-    }),
-    people: [],
-    log: [],
-    used: {},
-    groupUsed: {},
-    pendingEvent: null,
-    eventQueue: [],
-    eventHistory: {},
-    jobBoard: [],
-    lineage: s.lineage,
-    familyWealth: 0,
-    banner: null
-  };
-
-  // Children take after their parent a little.
-  ns.person.iq = clamp(Math.round((ns.person.iq + (old.iq || 100)) / 2 + rand(-8, 8)), 70, 145);
-  if (ns.person.age >= 8) ns.person.flags.iqKnown = true;
-  for (const k of ['smarts', 'looks', 'creative']) {
-    ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + (old.stats[k] || 30)) / 2 + rand(-8, 8)), 5, 95);
-  }
-  ns.person.money = share;
-
-  // A criminal operation can be handed down to the next generation.
-  if (old.crime && old.crime.state) {
-    ns.person.crime.inherit = { state: old.crime.state, dirtyCash: old.crime.state.player.cash.dirty, from: old.first };
-    log(ns, `${old.first}'s criminal operation is still out there, waiting for someone to take it over.`, 'crime');
-  }
-
-  // Carry the family over from the heir's point of view.
-  const spouse = s.people.find(n => n.alive && (n.role === 'spouse' || n.role === 'partner'));
-  if (spouse) ns.people.push(Object.assign({}, spouse, { role: spouse.gender === 'male' ? 'father' : 'mother', closeness: rand(55, 90) }));
-  for (const sib of heirs) {
-    if (sib.id === child.id) continue;
-    ns.people.push(Object.assign({}, sib, { role: 'sibling', closeness: rand(45, 85) }));
-  }
-
-  // A kid still at home keeps living with the surviving family.
-  if (ns.person.age >= 18) ns.person.housing = ns.people.some(n => n.role === 'mother' || n.role === 'father') ? 'parents' : 'renting';
-  if (ns.person.age >= 5 && ns.person.age < 18) {
-    ns.person.education.enrolled = ns.person.age >= 14 ? 'high' : 'primary';
-    ns.person.education.grades = clamp(Math.round(ns.person.stats.smarts * 0.8 + 10), 5, 95);
-  }
-  if (ns.person.age >= 18) ns.person.education.level = 'highschool';
-
-  log(ns, `You are ${child.first} ${child.last}, child of ${old.first}. Generation ${ns.generation} begins at age ${child.age}.`, 'milestone');
-  if (share > 0) log(ns, `You inherited ${fmtMoney(share)} from ${old.first}'s estate.`, 'money');
-  ns.person.childId = child.id; // which child you continue as (used by the will)
-  runHook('heir', s, ns);
-  refreshJobBoard(ns);
-  return ns;
-}
+// continueAsHeir() is in dynasty.js.

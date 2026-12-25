@@ -329,7 +329,7 @@ registerSystem({
   id: 'business', order: 52, init: ensureBiz, migrate: ensureBiz,
   heir(oldS, ns) {
     ensureBiz(ns);
-    const share = Math.max(1, heirsOf(oldS).length);
+    const share = heirEvery(oldS);
     ns.person.biz = (oldS.person.biz || []).filter((_, i) => i % share === 0).map(b => Object.assign({}, b));
     ns.person.biz.forEach(b => log(ns, `${b.name} is yours now. The staff are watching you.`, 'money'));
   },

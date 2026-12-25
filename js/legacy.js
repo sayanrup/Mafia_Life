@@ -2,9 +2,7 @@
    SECOND CHANCE - legacy: will, legacy score, life goals,
    legacy actions and the "This year" panel.
 
-   - Will: name a primary heir. If you continue as that child they
-     get 60% of the estate (100% if an only child); the others share
-     the rest.
+   - The will, tax and heirs are in dynasty.js; milestones in milestones.js.
    - Legacy Score is counted at death and added to the dynasty total.
    - Life goal: chosen at 16. Reaching it gives +100 legacy and a big
      happiness boost. An unfinished goal passes to your heir.
@@ -52,6 +50,9 @@ function legacyBreakdown(s) {
   if (p.hobbies) add('Hobbies mastered (level 5+)', Object.values(p.hobbies.levels).filter(l => l >= 5).length * 20);
   add('Life goal reached', p.goal && p.goal.done ? 100 : 0);
   add('Legacy actions', p.legacyBonus || 0);
+  add('Milestones', milestonePoints(s));
+  const w = willOf(s);
+  if (w.charity) add('Left to charity', Math.min(150, Math.round(Math.max(0, netWorth(s)) * w.charity / 4000)));
   if (p.law) {
     const pen = { 1: 8, 2: 20, 3: 35 };
     add('Crimes on record', -p.law.offenses.reduce((t, o) => t + (pen[o.tier] || 8), 0));
@@ -70,7 +71,7 @@ function setWill(s, heirId) {
   const p = s.person;
   const child = s.people.find(n => n.id === heirId && n.alive && n.role === 'child');
   if (!child) return { ok: false, text: 'Choose one of your living children.' };
-  p.will = { heirId };
+  saveWill(s, { mode: 'most', heirId });
   const text = `You updated your will. ${child.first} is your primary heir.`;
   log(s, text, 'family');
   return { ok: true, text };
@@ -160,16 +161,6 @@ registerSystem({
     // An unfinished dream passes down.
     ns.person.goal = op.goal && !op.goal.done ? { id: op.goal.id, done: false } : null;
     if (ns.person.goal) log(ns, `You carry on ${op.first}'s unfinished dream: ${LIFE_GOALS_BY_ID[ns.person.goal.id].label.toLowerCase()}.`, 'milestone');
-    // The will: the primary heir gets 60% (all of it if an only child).
-    const heirs = heirsOf(oldS);
-    if (op.will && heirs.length > 1 && heirs.some(h => h.id === op.will.heirId)) {
-      const estate = Math.max(0, op.money - op.debt) * 0.8;
-      const even = Math.round(estate / heirs.length);
-      const isPrimary = ns.person.childId === op.will.heirId;
-      const share = isPrimary ? Math.round(estate * 0.6) : Math.round(estate * 0.4 / (heirs.length - 1));
-      ns.person.money += share - even;
-      log(ns, isPrimary ? `${op.first}'s will named you primary heir.` : `${op.first}'s will named a sibling as primary heir.`, 'money');
-    }
   }
 });
 
@@ -202,7 +193,8 @@ function renderThisYear() {
   if (p.estate) { if (p.estate.debt > 0) tips.push(`${esc(p.estate.name)} is ${fmtMoney(p.estate.debt)} behind on its bills.`); for (const d of p.estate.devs) if (!d.frozen && ((d.step === 'permission' && !d.mix) || d.step === 'money' || (d.step === 'build' && !d.builder) || (d.step === 'sell' && !d.plan))) tips.push(`${esc(d.name)} is waiting for you to decide something (Building, under Money).`); }
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
   for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
-  if (p.age >= 60 && !p.will && heirsOf(G).length > 1) tips.push('You have no will yet (Settings).');
+  if (p.age >= 60 && !p.will && inheritorsOf(G).length > 1) tips.push('You have no will yet (Legacy).');
+  if (p.age >= 50 && !p.trust && netWorth(G) > 2500000 && p.money > 400000) tips.push('A family trust would save your heirs a lot of tax (Legacy).');
   if (!tips.length) return '';
   return `<div class="card this-year"><h2>This year</h2>${tips.slice(0, 7).map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
 }
@@ -216,10 +208,6 @@ function renderLegacyCard() {
     : p.age >= 16
       ? `<div class="muted small">No life goal yet.</div><div class="chip-row">${LIFE_GOALS.map(x => `<button class="chip" onclick="uiPickGoal('${x.id}')">${x.label}</button>`).join('')}</div>`
       : '<div class="muted small">You choose a life goal at 16.</div>';
-  const kids = heirsOf(G);
-  const willHtml = kids.length
-    ? `<div class="muted small">Your primary heir gets 60% of your estate if you continue as them.</div><div class="chip-row">${kids.map(k => `<button class="chip ${p.will && p.will.heirId === k.id ? 'chip-on' : ''}" onclick="uiSetWill('${k.id}')">${esc(k.first)}</button>`).join('')}</div>`
-    : '<div class="muted small">You need children to write a will.</div>';
   return `
     <div class="card">
       <h2>Legacy</h2>
@@ -227,7 +215,9 @@ function renderLegacyCard() {
       <div class="kv"><span class="muted">Dynasty total</span><span>${G.legacyTotal || 0}</span></div>
       ${goalHtml}
     </div>
-    <div class="card"><h2>Will</h2>${willHtml}</div>
+    ${p.age >= 18 ? `<div class="card"><h2>What you leave</h2><div class="opts">${optionButton({ label: 'Your will', icon: '📜', desc: inheritorsOf(G).length ? `${inheritorsOf(G).length} ${inheritorsOf(G).length > 1 ? 'people' : 'person'} in line.` : 'Nobody in line yet.', act: 'popup_open', args: ['will'] })}${optionButton({ label: 'Family trust', icon: '🏛️', desc: p.trust ? `${fmtMoney(p.trust.money)} inside.` : 'Taxed at 15% now, not 35% later.', act: 'popup_open', args: ['trust'] })}</div>${p.trustFund ? kvRow('Waiting for you', `${fmtMoney(p.trustFund.money)}. ${TRUST_RULES[p.trustFund.rule]}`) : ''}</div>` : ''}
+    ${renderMilestones()}
+    ${renderTimeline()}
   `;
 }
 
