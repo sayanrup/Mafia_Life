@@ -55,8 +55,27 @@ function uiAgeUp() {
 function uiChoose(idx) {
   const res = resolvePendingEvent(G, idx);
   if (res) G.banner = { title: res.title, text: res.text };
+  // Starting a criminal career drops you straight onto the streets.
+  if (G.person.crime.openNow) {
+    G.person.crime.openNow = false;
+    if (!G.pendingEvent && crimeTabAvailable()) TAB = 'crime';
+  }
   saveGame();
   render();
+}
+
+function uiEnterCrime() {
+  const blocker = canEnterCrime(G);
+  if (blocker) { commit({ text: blocker }); return; }
+  if (G.pendingEvent) return;
+  setPendingEvent(G, 'crime_entry');
+  saveGame();
+  render();
+}
+
+function uiGoStraight() {
+  if (!confirm('Walk away from your criminal career?')) return;
+  commit(goStraight(G));
 }
 
 function uiActivity(id) { commit(doActivity(G, id)); }

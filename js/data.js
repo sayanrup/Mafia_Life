@@ -24,9 +24,13 @@ const STAT_DEFS = [
   { id: 'smarts',    label: 'Smarts' },
   { id: 'looks',     label: 'Looks' },
   { id: 'fitness',   label: 'Fitness' },
-  { id: 'stress',    label: 'Stress', inverse: true }
+  { id: 'stress',    label: 'Stress', inverse: true },
+  { id: 'karma',     label: 'Karma' },
+  { id: 'crime',     label: 'Street Smarts' }
 ];
-const STAT_IDS = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'stress', 'karma'];
+const STAT_IDS = ['health', 'happiness', 'smarts', 'looks', 'fitness', 'stress', 'karma', 'crime'];
+
+const MONTHS_PER_YEAR = 12; // mafia turns per year of life
 
 const CITIES = ['Harbor City', 'Brookfield', 'Ashford', 'Pine Valley', 'Port Mira', 'Silverton', 'Redwater', 'Lakeshore'];
 
@@ -68,7 +72,7 @@ const CAREERS = [
   { id: 'driver',    ladder: ['Delivery Driver', 'Route Lead', 'Fleet Manager'],            salary: [32000, 40000, 60000],   req: 'none', stress: 3 },
   { id: 'artist',    ladder: ['Freelance Artist', 'Working Artist', 'Renowned Artist'],     salary: [18000, 45000, 120000],  req: 'none', stress: 2, minSmarts: 30 },
   { id: 'office',    ladder: ['Office Assistant', 'Office Coordinator', 'Office Manager'],  salary: [34000, 44000, 65000],   req: 'highschool', stress: 2 },
-  { id: 'police',    ladder: ['Police Officer', 'Detective', 'Police Captain'],             salary: [52000, 72000, 105000],  req: 'highschool', stress: 5, minFitness: 50 },
+  { id: 'police',    ladder: ['Police Officer', 'Detective', 'Police Captain'],             salary: [52000, 72000, 105000],  req: 'highschool', stress: 5, minFitness: 50, cleanRecord: true },
   { id: 'electrician', ladder: ['Apprentice Electrician', 'Electrician', 'Master Electrician'], salary: [38000, 62000, 90000], req: 'highschool', stress: 3 },
   { id: 'teacher',   ladder: ['Teacher', 'Senior Teacher', 'Principal'],                    salary: [46000, 60000, 98000],   req: 'college', major: 'education', stress: 4 },
   { id: 'nurse',     ladder: ['Nurse', 'Charge Nurse', 'Nurse Practitioner'],               salary: [64000, 80000, 118000],  req: 'college', major: 'nursing', stress: 5 },

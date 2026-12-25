@@ -22,6 +22,16 @@ function render() {
   if (!G) { app.innerHTML = renderStart(); return; }
   if (!G.person.alive) { app.innerHTML = renderDeath(); window.scrollTo(0, 0); return; }
 
+  if (TAB === 'crime') {
+    if (!crimeTabAvailable()) TAB = 'life';
+    else {
+      // Keep the iframe alive across re-renders; only refresh the strip.
+      if (!document.getElementById('crime-frame')) app.innerHTML = renderCrimeView();
+      updateCrimeBar();
+      return;
+    }
+  }
+
   const y = window.scrollY;
   app.innerHTML = `
     <div class="sticky-header">${renderTopBar()}</div>
@@ -45,7 +55,6 @@ function renderStart() {
         <button class="${hasSave() ? '' : 'btn-primary '}big" onclick="uiStartRandom()">Start a random life</button>
         <button class="big" onclick="uiShowCustom()">Create a custom life</button>
       </div>
-      <a class="muted small legacy-link" href="legacy/index.html">Play the classic Underworld (mafia) game</a>
     </div>
   `;
 }
@@ -96,10 +105,12 @@ function renderTopBar() {
         <div>
           <div class="name">${esc(p.first)} ${esc(p.last)}</div>
           <div class="muted small">Age ${p.age} &middot; ${stage.label} &middot; ${G.year}${G.generation > 1 ? ` &middot; Gen ${G.generation}` : ''}</div>
+          ${p.prison ? `<div class="prison-tag small">In prison &middot; ${p.prison.yearsLeft} yr${p.prison.yearsLeft > 1 ? 's' : ''} left</div>` : ''}
         </div>
         <div class="money">
           <div>${fmtMoney(p.money)}</div>
           ${p.debt > 0 ? `<div class="debt small">Debt ${fmtMoney(p.debt)}</div>` : ''}
+          ${p.crime.state && p.crime.state.player.cash.dirty > 0 ? `<div class="dirty small">Dirty ${fmtMoney(p.crime.state.player.cash.dirty)}</div>` : ''}
         </div>
       </div>
       <div class="stats">${STAT_DEFS.map(d => statBar(d.label, p.stats[d.id], d.inverse)).join('')}</div>
@@ -107,8 +118,19 @@ function renderTopBar() {
   `;
 }
 
+function crimeTabAvailable() {
+  return G && G.person.alive && G.person.crime.career && !G.person.prison;
+}
+
+function navTabs() {
+  if (!crimeTabAvailable()) return TABS;
+  const tabs = TABS.slice();
+  tabs.splice(4, 0, { id: 'crime', label: 'Crime' });
+  return tabs;
+}
+
 function renderNav() {
-  return `<nav class="bottom-nav">${TABS.map(t => `<button class="nav-btn ${TAB === t.id ? 'active' : ''}" onclick="uiTab('${t.id}')">${t.label}</button>`).join('')}</nav>`;
+  return `<nav class="bottom-nav">${navTabs().map(t => `<button class="nav-btn ${TAB === t.id ? 'active' : ''}" onclick="uiTab('${t.id}')">${t.label}</button>`).join('')}</nav>`;
 }
 
 function renderBanner() {
@@ -149,7 +171,10 @@ function statusLines() {
   const work = p.job ? `${jobTitle(p.job)} (${fmtMoney(jobSalary(p.job))}/yr)` : p.retired ? `Retired (pension ${fmtMoney(p.pension)}/yr)` : p.age >= 16 ? 'Unemployed' : 'Too young to work';
   const home = p.age < 18 ? 'Living with family' : p.housing === 'renting' ? `Renting (${fmtMoney(RENT_PER_YEAR)}/yr)` : 'Living with parents';
   const love = partner ? `${roleLabel(partner)}: ${esc(partner.first)}` : 'Single';
-  return [['Education', edu], ['Work', work], ['Home', home], ['Love', love]];
+  const lines = [['Education', edu], ['Work', work], ['Home', p.prison ? 'Prison cell' : home], ['Love', love]];
+  if (p.crime.career && p.crime.state) lines.push(['Crime', `${p.crime.state.player.rank} &middot; ${p.crime.monthsLeft}/${MONTHS_PER_YEAR} months left`]);
+  if (p.crime.record > 0) lines.push(['Record', `${p.crime.record} offense${p.crime.record > 1 ? 's' : ''}`]);
+  return lines;
 }
 
 function renderLife() {
@@ -296,8 +321,10 @@ function renderCareer() {
   }).join('') : '<div class="muted">No openings for you right now.</div>';
 
   return `
+    ${p.prison ? `<div class="card prison-card"><h2>Prison</h2><div>You're serving time for ${p.prison.reason}. ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left. Check Activities for what you can do inside.</div></div>` : ''}
     <div class="card"><h2>Education</h2>${eduHtml}</div>
     <div class="card"><h2>Job</h2>${jobHtml}</div>
+    ${renderStreetsCard()}
     ${p.age >= 16 && !p.retired ? `<div class="card"><h2>Job Openings</h2><div class="muted small">New openings every year.</div>${board}</div>` : ''}
   `;
 }
@@ -318,7 +345,6 @@ function renderSettings() {
         <button onclick="uiMainMenu()">Main menu</button>
         <button class="danger" onclick="uiNewLife()">Start a new life</button>
       </div>
-      <a class="muted small legacy-link" href="legacy/index.html">Play the classic Underworld (mafia) game</a>
     </div>
   `;
 }
@@ -380,4 +406,56 @@ function renderDeath() {
       ${LOG_EXPANDED ? `<div class="card">${renderLog()}</div>` : ''}
     </div>
   `;
+}
+
+/* ---------------- Crime ---------------- */
+
+function renderStreetsCard() {
+  const p = G.person;
+  const c = p.crime;
+  if (p.age < 13) return '';
+  let body;
+  if (c.career && c.state) {
+    const cp = c.state.player;
+    body = `
+      <div class="kv"><span class="muted">Rank</span><span>${cp.rank}</span></div>
+      <div class="kv"><span class="muted">Dirty cash</span><span>${fmtMoney(cp.cash.dirty)}</span></div>
+      <div class="kv"><span class="muted">Crew</span><span>${cp.crew.size}</span></div>
+      <div class="kv"><span class="muted">Heat (police / feds / gangs)</span><span>${cp.heat.pd} / ${cp.heat.feds} / ${cp.heat.gangs}</span></div>
+      <div class="kv"><span class="muted">Months left this year</span><span>${c.monthsLeft}/${MONTHS_PER_YEAR}</span></div>
+      <div class="row wrap">
+        ${p.prison ? '<span class="muted small">Your operation waits for you on the outside.</span>' : `<button class="btn-primary" onclick="uiTab('crime')">Open your operation</button>`}
+        <button onclick="uiGoStraight()">Go straight</button>
+      </div>`;
+  } else if (c.career) {
+    body = `<div class="row"><button class="btn-primary" onclick="uiTab('crime')">Make your first moves</button></div>`;
+  } else {
+    const blocker = canEnterCrime(G);
+    const verb = c.inherit ? `Take over ${esc(c.inherit.from)}'s operation` : c.state ? 'Get back into the life' : 'Get into the life';
+    body = `
+      <div class="muted small">A criminal career unlocks the streets: crimes, crews, drug operations, rival gangs and the police. Each year gives you 12 months to make moves. Street Smarts from mischief gives you a head start.</div>
+      <div class="kv"><span class="muted">Street Smarts</span><span>${Math.round(p.stats.crime)}</span></div>
+      <div class="row">${blocker ? `<span class="muted small">${blocker}</span>` : `<button onclick="uiEnterCrime()">${verb}</button>`}</div>`;
+  }
+  return `<div class="card streets-card"><h2>The Streets</h2>${body}</div>`;
+}
+
+function renderCrimeView() {
+  return `
+    <div class="crime-view">
+      <div class="crime-bar">
+        <button onclick="uiTab('life')">&larr; Life</button>
+        <div id="crime-bar-info" class="small"></div>
+      </div>
+      <iframe id="crime-frame" src="legacy/index.html?embed=1" title="Your criminal operation"></iframe>
+    </div>
+  `;
+}
+
+function updateCrimeBar() {
+  const el = document.getElementById('crime-bar-info');
+  if (!el || !G) return;
+  const p = G.person;
+  const left = p.crime.monthsLeft;
+  el.innerHTML = `${esc(p.first)}, age ${p.age} &middot; <span class="${left ? '' : 'warn'}">${left}/${MONTHS_PER_YEAR} months left</span>`;
 }

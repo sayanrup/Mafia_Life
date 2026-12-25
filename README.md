@@ -6,15 +6,25 @@ A year-by-year life simulator that runs entirely in your browser. No build step,
 
 You're born, grow up, go to school, find work, fall in love, raise a family, and eventually die. Then you can carry on as one of your children.
 
-> The original mafia game (Underworld) is still playable at [`legacy/index.html`](legacy/index.html). Its crime systems will come back later as an opt-in career path.
+Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and at 16 get into the life. That unlocks the full Underworld mafia game as your criminal career.
 
 ## How it plays
 
-- **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 41 life events, from your first word to grandkids, plus graduation and college-major milestones.
-- **Activities**: 19 in total, including study, work out, meditate, read, go on dates, party, volunteer, take vacations, pick up gig work, move out and adopt. Each one can be done once per year.
+- **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 45 life events, from your first word to grandkids and crew recruiters, plus graduation, college-major and "getting into the life" milestones.
+- **Activities**: 19 everyday ones, including study, work out, meditate, read, go on dates, party, volunteer, take vacations, pick up gig work, move out and adopt. Each one can be done once per year.
 - **People**: parents, siblings, friends, partners, spouses, children and exes, each with a relationship meter. Chat, spend time, give gifts, ask for money, argue, propose, try for a baby, divorce.
 - **Career**: elementary school, then high school, then college (8 majors) or a GED. There are 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension.
 - **Money**: take-home pay, rent, the cost of raising kids, student debt with interest, and inheritance from your parents.
+- **Mischief**: from age 5 you can prank, skip school, shoplift, sell snacks at school, tag walls, pickpocket, joyride or run errands for a local crew. Success builds **Street Smarts**. Getting caught gets you grounded, then a juvenile record, and as an adult, fines or prison. A record blocks police jobs and makes other employers nervous.
+- **Crime career**: at 16+ you can "get into the life", from the Career tab or when a crew recruits you. Pick how you break in (Street Hustler, Ex-Military, Smuggler, or Corporate Dropout). That opens the **Crime** tab, which runs the full Underworld mafia game: street crimes, heists, crews and lieutenants, drug operations, smuggling, rival gangs, police and feds, laundering, the Commission and the Criminal World.
+  - Each mafia turn is one month, so you get 12 per Age Up.
+  - Clean cash and health are shared with your life. Dirty cash stays in the operation.
+  - Street Smarts and your record give you a head start (street rep, crew, police heat).
+  - Getting arrested sends you to prison for 2–12 years. Your dirty cash is seized, but the operation waits for you.
+  - Dying on the streets ends your life. If the gangs turn on you, you might escape with your life, or you might not.
+  - You can go straight at any time and come back later.
+  - Your heir can take over your operation in the same city, with the same rivals.
+- **Prison**: serve your time, read, work out, work in the kitchen, fight in the yard, keep your head down to cut your sentence, or try to escape.
 - **Health**: aging, fitness, stress, smoking, random illness, and death risk that grows with age and poor health.
 - **Legacy**: at death you get a summary and an epitaph, then you can continue as one of your children. They inherit part of your estate and some of your looks and smarts. The Settings tab shows your family line.
 
@@ -28,6 +38,8 @@ You're born, grow up, go to school, find work, fall in love, raise a family, and
 | `js/sim.js` | The yearly simulation (`ageUp`), death, continuing as an heir |
 | `js/events.js` | Life events (content plus the engine that picks and resolves them) |
 | `js/actions.js` | Activities, relationship actions, career actions |
+| `js/crime.js` | Mischief, criminal record, prison, crime events, and the bridge to the embedded mafia game |
+| `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
 | `js/ui.js` | Rendering |
 | `js/main.js` | UI handlers and boot |
 
@@ -40,6 +52,6 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 3. Richer relationships and living NPCs
 4. Hundreds more events and a "this year" panel
 5. Fuller legacy: traits, ambitions, achievements
-6. Crime as an opt-in career, porting the Underworld systems
+6. ~~Crime as an opt-in career, using the Underworld systems~~ (done)
 7. Economy cycles, assets (houses, cars), investing
 8. Polish: themes, onboarding, optional AI narration

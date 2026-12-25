@@ -53,6 +53,12 @@ function addPerson(s, role, opts) {
   return npc;
 }
 
+// Criminal career. `state` is the embedded Underworld game state once the
+// career starts; `inherit` carries a parent's operation to an heir.
+function freshCrime() {
+  return { career: false, originId: null, state: null, monthsLeft: MONTHS_PER_YEAR, record: 0, inherit: null, victoryLogged: false };
+}
+
 function freshPlayer(opts) {
   const gender = opts.gender || pick(['male', 'female', 'nonbinary']);
   const bg = BACKGROUNDS[opts.background];
@@ -72,7 +78,8 @@ function freshPlayer(opts) {
       looks: rand(20, 85),
       fitness: rand(40, 70),
       stress: rand(5, 20),
-      karma: 50
+      karma: 50,
+      crime: 0
     },
     money: 0,
     debt: 0,
@@ -81,6 +88,8 @@ function freshPlayer(opts) {
     retired: false,
     pension: 0,
     housing: 'parents', // parents | renting
+    crime: freshCrime(),
+    prison: null, // { yearsLeft, total, reason } while serving time
     flags: {},
     cause: null
   };
@@ -208,6 +217,11 @@ function migrate(s) {
   s.eventHistory = s.eventHistory || {};
   s.jobBoard = s.jobBoard || [];
   s.lineage = s.lineage || [];
+  const p = s.person;
+  if (p.stats.crime === undefined) p.stats.crime = 0;
+  if (p.stats.karma === undefined) p.stats.karma = 50;
+  p.crime = Object.assign(freshCrime(), p.crime || {});
+  if (p.prison === undefined) p.prison = null;
   s.version = SAVE_VERSION;
   return s;
 }
