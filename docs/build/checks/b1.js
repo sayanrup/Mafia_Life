@@ -15,7 +15,7 @@ module.exports = async (page, fail) => {
   console.log('B1 bars:', JSON.stringify(bars));
   if (bars.bad) fail('screen problem: ' + bars.bad);
   // The first keys never move; School opens from Work and is what a child sees there.
-  for (const age of [0, 6, 12, 16, 25, 70]) if (!/^Home,People,Work,Money(,Shop)?(,Fortune)?(,Law)?,More$/.test(bars[age])) fail('bottom bar at ' + age + ': ' + bars[age]);
+  for (const age of [0, 6, 12, 16, 25, 70]) if (!/^Home,People,Work,Money(,Shop)?(,Fortune)?(,Streets)?,More$/.test(bars[age])) fail('bottom bar at ' + age + ': ' + bars[age]);
   if (await page.evaluate(q => { G = newLife({}); G.person.age = 8; eval(q); TAB = 'life'; uiHub('work'); return TAB; }, quiet) !== 'school') fail('Work should open School for a child');
   // Layout: identity and Age Up visible without scrolling, no sideways scroll.
   for (const [w, h] of [[390, 844], [1280, 800]]) {
