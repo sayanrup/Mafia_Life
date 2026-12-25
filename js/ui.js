@@ -29,7 +29,7 @@ const HUBS = [
   { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'invest', 'property', 'estate'] },
   { id: 'shop', label: 'Shop', icon: '🛒', tabs: ['mall', 'garage', 'travel'] },
   { id: 'fortune', label: 'Fortune', icon: '👑', tabs: ['crown', 'house', 'giving', 'office'] },
-  { id: 'law', label: 'Streets', icon: '🌃', tabs: ['inside', 'streets', 'law', 'crime'] },
+  { id: 'law', label: 'Law', icon: '⚖️', tabs: ['inside', 'law', 'streets', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
 const TAB_ICONS = { life: '⚡', lifestyle: '🎨', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };

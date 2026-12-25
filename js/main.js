@@ -140,9 +140,6 @@ function uiCheckup() { commit(fullCheckup(G)); }
 function uiTreat(id) { commit(treatCondition(G, id)); }
 function uiInsurance(tier) { commit(setInsurance(G, tier)); }
 function uiEveryone(group) { commit(timeWithEveryone(G, group)); }
-function uiDeposit(fraction) { commit(deposit(G, fraction)); }
-function uiWithdraw() { commit(withdrawAll(G)); }
-function uiLoan(amount) { commit(takeLoan(G, amount)); }
 function uiPickGoal(id) { commit({ text: pickGoal(G, id) }); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiCareer(act) { commit(careerAction(G, act)); }

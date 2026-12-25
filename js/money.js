@@ -93,7 +93,8 @@ function goBankrupt(s, forced) {
   p.homes = p.homes.filter(h => h.co);
   if (gone.length && p.housing === 'owned') { p.housing = 'renting'; p.homeId = null; }
   p.money = Math.min(p.money, 3000);
-  p.bank.savings = 0;
+  Object.assign(p.bank, { savings: 0, safe: { v: 0, put: 0 }, terms: [], pots: {}, card: null });
+  p.shorts = {};
   p.port = {};
   p.debt = 0;
   p.bank.credit = 300;
@@ -122,7 +123,7 @@ registerSystem({
     const op = oldS.person;
     const np = ns.person;
     np.bank = freshBank();
-    const savings = Math.round((op.bank ? op.bank.savings : 0) * heirCut(oldS));
+    const savings = Math.round(bankHeld(op.bank) * heirCut(oldS)); // every account, js/banking.js
     if (savings > 0) { np.bank.savings = savings; log(ns, `You inherited ${fmtMoney(savings)} in savings.`, 'money'); }
   },
   year(s) {
@@ -177,9 +178,9 @@ function renderMoneyTab() {
   const flowRows = flows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span class="${v < 0 ? 'debt' : ''}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div>`).join('')
     || '<div class="muted small">No money coming in or going out yet.</div>';
   const total = netWorth(G);
-  const assets = [['💵', 'Cash', p.money], ['🏦', 'Savings', p.bank.savings], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)], ['📊', 'Investments', portWorth(G)], ['🚗', 'Vehicles and valuables', garageWorth(G)], ['🏝️', 'Abroad', p.books ? p.books.abroad : 0]];
+  const assets = [['💵', 'Cash', p.money], ['🏦', 'In the bank', bankHeld(p.bank)], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)], ['📊', 'Investments', portWorth(G)], ['🚗', 'Vehicles and valuables', garageWorth(G)], ['🏝️', 'Abroad', p.books ? p.books.abroad : 0]];
   const owned = total + p.debt;
-  return `
+  return `${p.age >= 14 ? renderNews() : ''}
     <div class="card">
       <h2>Age ${p.age} &middot; Net worth</h2>
       <div class="networth ${total < 0 ? 'debt' : ''}">${fmtMoney(total)}</div>
@@ -194,31 +195,6 @@ function renderMoneyTab() {
       <h2>This year's money</h2>
       ${flowRows}
       <div class="kv"><span class="muted"><b>Cash flow</b></span><span class="${net < 0 ? 'debt' : ''}"><b>${net < 0 ? '-' : '+'}${fmtMoney(Math.abs(net))}</b></span></div>
-    </div>
-  `;
-}
-
-function renderBankTab() {
-  const p = G.person;
-  const adult = p.age >= 18;
-  const loanBtns = [5000, 20000, 50000].map(a => `<button ${!adult || a > loanLimit(G) || usedThisYear(G, 'loan') ? 'disabled' : ''} onclick="uiLoan(${a})">Borrow ${fmtMoney(a)}</button>`).join('');
-  const span = p.bank.credit;
-  return `
-    ${adult ? `<div class="card"><h2>Credit score</h2><div class="kv"><span class="muted">${creditLabel(span)}</span><span>${span} / 850</span></div>
-      <span class="meter fill-${span >= 700 ? 'good' : span >= 600 ? 'mid' : 'bad'}" style="display:block"><i style="width:${clamp((span - 300) / 5.5, 0, 100)}%"></i></span></div>` : ''}
-    <div class="card">
-      <h2>Bank</h2>
-      <div class="kv"><span class="muted">In savings</span><span>${fmtMoney(p.bank.savings)}</span></div>
-      ${adult ? `<div class="kv"><span class="muted">Debt interest</span><span>${Math.round(debtRate(G) * 1000) / 10}% a year</span></div>` : ''}
-      <div class="kv"><span class="muted">Savings interest</span><span>${SAVINGS_RATE * 100}% a year</span></div>
-      <div class="row wrap">
-        <button onclick="uiDeposit(0.5)">Deposit half</button>
-        <button onclick="uiDeposit(1)">Deposit all</button>
-        <button onclick="uiWithdraw()">Withdraw all</button>
-        ${p.debt > 0 ? '<button onclick="uiPayDebt()">Pay off debt</button>' : ''}
-        ${adult && p.debt >= 30000 ? actBtn('Bankruptcy', 'popup_open', ['bankrupt']) : ''}
-      </div>
-      ${adult ? `<div class="row wrap">${loanBtns}</div><div class="muted small">Better credit means bigger loans and lower rates. One loan a year.</div>` : ''}
     </div>
   `;
 }

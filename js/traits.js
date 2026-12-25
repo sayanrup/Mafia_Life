@@ -32,7 +32,7 @@ function traitBonus(stat) {
 
 const LEVELS = { gentle: { label: 'Gentle', icon: '🌱', desc: 'Costs less, forgives more.', cost: 0.82, check: 6, hurt: 0.6 }, normal: { label: 'Normal', icon: '🌳', desc: 'As it is.', cost: 1, check: 0, hurt: 1 }, hard: { label: 'Hard', icon: '🌵', desc: 'Dearer, colder, less patient.', cost: 1.14, check: -5, hurt: 1.35 } };
 function levelOf(s) { return LEVELS[s.level] ? s.level : 'normal'; }
-function levelCost(s) { return LEVELS[levelOf(s)].cost * (hasTrait(s, 'frugal') ? TRAITS.frugal.cheap : 1); }
+function levelCost(s) { return LEVELS[levelOf(s)].cost * worldCost(s) * (hasTrait(s, 'frugal') ? TRAITS.frugal.cheap : 1); }
 
 /* ---------------- Being born ---------------- */
 

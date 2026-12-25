@@ -130,12 +130,13 @@ registerPopup('co_money', s => {
   const once = id => usedThisYear(s, 'co_' + id) ? 'Once a year.' : null;
   const room = loanRoom(s);
   const o = [];
+  o.push({ label: 'Put that in', icon: '📥', act: 'co_typed', args: ['put'], locked: once('put') || (p.money < 1 ? 'You have nothing to put in.' : null) }, { label: 'Take that out', icon: '📤', desc: 'You keep 88% after tax.', act: 'co_typed', args: ['take'], locked: once('take') || (c.money < 1 ? 'The company has no spare cash.' : c.debt > 0 ? 'Not while it has debts.' : null) });
   for (const f of [0.25, 0.5, 0.9]) { const v = Math.floor(p.money * f / 1000) * 1000; o.push({ label: `Put in ${fmtMoney(v)}`, icon: '📥', desc: `From your own ${fmtMoney(p.money)}.`, act: 'co_put', args: [v], locked: once('put') || (v < 1000 ? 'You have nothing to put in.' : null) }); }
   for (const f of [0.25, 0.9]) { const v = Math.floor(Math.max(0, c.money) * f / 1000) * 1000; o.push({ label: `Take out ${fmtMoney(v)}`, icon: '📤', desc: `You keep ${fmtMoney(v * 0.88)} after tax.`, act: 'co_take', args: [v], locked: once('take') || (v < 1000 ? 'The company has no spare cash.' : c.debt > 0 ? 'Not while it owes bills.' : null) }); }
   o.push({ label: `Borrow ${fmtMoney(room)}`, icon: '🏦', desc: 'Against the homes in the company, at 7%. Only the company owes it.', act: 'co_borrow', args: [room, false], locked: once('borrow') || (room < 20000 ? 'Needs homes in the company with room to borrow against.' : null) });
   o.push({ label: `Borrow ${fmtMoney(room)}, and sign for it yourself`, icon: '✍️', desc: 'At 5%. If the company fails, this debt is yours.', act: 'co_borrow', args: [room, true], locked: once('borrow') || (room < 20000 ? 'Needs homes in the company with room to borrow against.' : null) });
   if (c.loan > 0) { const v = Math.min(c.loan, Math.max(0, c.money)); o.push({ label: `Pay back ${fmtMoney(v)}`, icon: '🧾', act: 'co_repay', args: [], locked: v < 1 ? 'The company has no cash.' : null }); }
-  return { title: 'Company money', icon: '💰', html: kvRow('In the bank', fmtMoney(c.money)) + kvRow('Loan', c.loan ? `${fmtMoney(c.loan)}${c.guaranteed ? ', signed by you' : ''}` : 'None') + kvRow('Unpaid bills', fmtMoney(c.debt)) + '<div style="height:10px"></div>', options: o };
+  return { title: 'Company money', icon: '💰', html: kvRow('In the bank', fmtMoney(c.money)) + kvRow('Loan', c.loan ? `${fmtMoney(c.loan)}${c.guaranteed ? ', signed by you' : ''}` : 'None') + kvRow('Unpaid bills', fmtMoney(c.debt)) + amountBox('50,000'), options: o };
 });
 registerAct('co_put', (s, v) => { const c = estateOf(s); if (!c || !(v > 0) || s.person.money < v || usedThisYear(s, 'co_put')) return null; markUsed(s, 'co_put'); s.person.money -= v; const bill = Math.min(c.debt, v); c.debt -= bill; c.money += v - bill; return { popup: 'co_money' }; });
 registerAct('co_take', (s, v) => { const c = estateOf(s); if (!c || !(v > 0) || c.money < v || c.debt > 0 || usedThisYear(s, 'co_take')) return null; markUsed(s, 'co_take'); c.money -= v; s.person.money += Math.round(v * 0.88); return { ok: true, text: `You paid yourself, and signed for it, and countersigned. ${fmtMoney(v * 0.88)} reached you.`, stay: true }; });
@@ -146,7 +147,7 @@ registerPopup('co_homes', s => {
   const c = estateOf(s);
   if (!c) return null;
   return { title: 'Homes in the company', icon: '🏘️', text: 'Moving one costs 1% in legal fees. Its rent, mortgage and repairs go with it.',
-    options: s.person.homes.map(h => { const fee = Math.round(h.value * 0.01); return { label: `${h.co ? 'Take out' : 'Move in'}: ${esc(h.name)}`, desc: `${AREAS[h.area]}, worth ${fmtMoney(h.value)}.`, fx: [[fmtMoney(fee), 'cost']], act: 'co_move', args: [h.id], locked: livesIn(s, h) ? 'You live there.' : usedThisYear(s, 'co_mv_' + h.id) ? 'Moved this year.' : h.co && (c.loan > 0 || c.debt > 0) ? 'Not while the company owes money.' : needs(s.person.money, fee, 'You') ? `Needs ${fmtMoney(fee)}. You have ${fmtMoney(s.person.money)}.` : null }; }) };
+    options: s.person.homes.map(h => { const fee = Math.round(h.value * 0.01); return { label: `${h.co ? 'Take out of the company' : 'Put into the company'}: ${esc(h.name)}`, desc: `${AREAS[h.area]}, worth ${fmtMoney(h.value)}.`, fx: [[fmtMoney(fee), 'cost']], act: 'co_move', args: [h.id], locked: livesIn(s, h) ? 'You live there.' : usedThisYear(s, 'co_mv_' + h.id) ? 'Moved this year.' : h.co && (c.loan > 0 || c.debt > 0) ? 'Not while the company owes money.' : needs(s.person.money, fee, 'You') ? `Needs ${fmtMoney(fee)}. You have ${fmtMoney(s.person.money)}.` : null }; }) };
 });
 registerAct('co_move', (s, id) => {
   const h = homeById(s, id);

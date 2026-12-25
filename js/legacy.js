@@ -178,6 +178,7 @@ function renderThisYear() {
   const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
   if (open.length) tips.push(`Still open: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
   if (p.age >= 18 && !p.job && !isPro(G) && !isRoyal(G) && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
+  if (p.age >= 18 && p.books && p.books.accountant === 'none' && !usedThisYear(G, 'tax_file') && !p.prison && taxPaid(G) > 2000) tips.push('Your tax return is not done (Law).');
   for (const b of p.biz || []) if (b.ask) tips.push(`${esc(b.name)} needs a decision (Work, Business).`);
   if (p.debt > 20000) tips.push(`Your debt is ${fmtMoney(p.debt)}. Paying it down saves interest.`);
   const lover = partnerOf(G);
