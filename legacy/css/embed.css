@@ -1,0 +1,24 @@
+/* The mafia game inside the life sim: same cream keys, green and type.
+   Only applies when the page is opened with ?embed=1 (html.embedded). */
+@font-face { font-family: 'Lora'; src: url('../../fonts/lora-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; }
+@font-face { font-family: 'Inter'; src: url('../../fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+html.embedded { --bg: #e9e6e0; --bg-alt: #ece8e1; --panel: #f7f4ef; --panel-light: #fdfcf9; --border: #dad5cb; --text: #26282a; --text-dim: #5e6262; --accent: #2f6b4f; --accent-dim: #8fae9a; --gold: #85560f; --red: #a23a40; --red-bright: #a23a40; --green: #2b7656; --blue: #2f5f94; --shadow: rgba(70, 62, 48, .16); }
+html.embedded body { font: 14px/1.5 'Inter', sans-serif; }
+html.embedded #app { box-shadow: none; max-width: 560px; }
+html.embedded .topbar { background: linear-gradient(180deg, #f7f4ef, #f1eee7); border-bottom: 1px solid var(--border); }
+html.embedded .topbar h1 { font: 600 17px/1.3 'Lora', Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--text); }
+html.embedded h2, html.embedded h3 { font-family: 'Lora', Georgia, serif; font-weight: 600; letter-spacing: 0; color: var(--text); text-transform: none; }
+html.embedded button { min-height: 42px; border-radius: 9px; font-family: 'Inter', sans-serif; box-shadow: 0 1px 0 #fff inset, 0 2px 0 #c9c4b9, 0 3px 7px rgba(70, 62, 48, .13); }
+html.embedded button:active { transform: translateY(1px); box-shadow: 0 1px 0 #c9c4b9; }
+html.embedded .stat-chip { background: #fdfcf9; border-radius: 9px; box-shadow: 0 2px 0 #c9c4b9; }
+@media (prefers-reduced-motion: reduce) { html.embedded * { transition: none !important; animation: none !important; } }
+html.embedded .bottom-nav { background: #f7f4ef; border-top: 1px solid var(--border); box-shadow: 0 -4px 14px rgba(70, 62, 48, .09); }
+html.embedded .bottom-nav button, html.embedded .tab-btn { box-shadow: none; }
+html.embedded .nav-btn.active, html.embedded .tab-btn.active { background: linear-gradient(180deg, #bdd2c2, #e8efe7); color: #1d4a36; }
+html.embedded .btn-primary, html.embedded .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #e8efe7, #bdd2c2); border-color: #8fae9a; color: #1d4a36; }
+html.embedded .btn-danger, html.embedded .btn-danger:hover:not(:disabled) { background: #f5dedd; border-color: #a23a40; color: #8d2f35; }
+html.embedded .card h2, html.embedded .card h3 { font: 500 12px/1.3 'Lora', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+html.embedded .card { border-radius: 11px; background: #fdfcf9; box-shadow: 0 2px 0 #c9c4b9, 0 3px 7px rgba(70, 62, 48, .13); }
+html.embedded .modal { background: #f7f4ef; border-radius: 13px; } html.embedded .log-entry.cat-criminalworld, html.embedded .council-decision h2 { color: #6b4fa0; }
+html.embedded .heat-bar, html.embedded .bar, html.embedded .meter { background: #dad5cb; }
+html.embedded .bar-track { background: #dad5cb; border: 0; border-radius: 9px; }

@@ -92,6 +92,7 @@ function sendToPrison(s, years, reason) {
   if (p.job) { log(s, `You lost your job as ${jobTitle(p.job)}.`, 'career'); p.job = null; }
   if (p.education.enrolled === 'college') { p.education.enrolled = null; p.education.major = null; }
   s.jobBoard = [];
+  if (p.under) ensureUnder(s);
   adjust(s, { happiness: -15, stress: 12 });
   log(s, `You were sentenced to ${years} year${years > 1 ? 's' : ''} in prison for ${p.prison.reason}.`, 'crime');
 }
@@ -193,7 +194,7 @@ function crimeBoost(s) {
   const p = s.person;
   return {
     streetRep: Math.round(p.stats.crime / 4),
-    crew: p.stats.crime >= 50 ? 2 : p.stats.crime >= 25 ? 1 : 0,
+    crew: (p.stats.crime >= 50 ? 2 : p.stats.crime >= 25 ? 1 : 0) + (p.under ? p.under.crew.length : 0),
     pdHeat: Math.min(30, p.crime.record * 5)
   };
 }
