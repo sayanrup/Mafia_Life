@@ -1,8 +1,8 @@
 /* ============================================================
-   LIFELINES - static game data
+   SECOND CHANCE - static game data
    ============================================================ */
 
-const GAME_TITLE = 'Lifelines';
+const GAME_TITLE = 'Second Chance';
 
 const STAGES = [
   { id: 'baby',   label: 'Baby',        min: 0,  max: 2 },

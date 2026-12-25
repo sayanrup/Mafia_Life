@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - entry point and UI handlers
+   SECOND CHANCE - entry point and UI handlers
    ============================================================ */
 
 function commit(result, title) {

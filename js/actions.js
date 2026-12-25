@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - player actions (Activities, People, Career)
+   SECOND CHANCE - player actions (Activities, People, Career)
    Every action can be used once per year. Each returns
    { ok, text } and the UI shows the text as a result banner.
    ============================================================ */

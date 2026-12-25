@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - the yearly simulation (Age Up)
+   SECOND CHANCE - the yearly simulation (Age Up)
    Order: school -> work -> money -> body -> people -> death ->
    events. Each step reads/writes G and logs what happened.
    ============================================================ */

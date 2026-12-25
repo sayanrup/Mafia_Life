@@ -1,8 +1,25 @@
 /* ============================================================
-   LIFELINES - game state: new life, people, save/load
+   SECOND CHANCE - game state: new life, people, save/load
    ============================================================ */
 
-const SAVE_KEY = 'lifelines_save_v1';
+const SAVE_KEY = 'secondchance_save_v1';
+const OLD_SAVE_KEYS = ['lifelines_save_v1']; // from before the rename to Second Chance
+
+// Move a save written under an older game name over to the current key.
+function adoptOldSave() {
+  try {
+    if (localStorage.getItem(SAVE_KEY)) return;
+    for (const key of OLD_SAVE_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        localStorage.setItem(SAVE_KEY, raw);
+        localStorage.removeItem(key);
+        return;
+      }
+    }
+  } catch (e) { /* storage unavailable */ }
+}
+adoptOldSave();
 const SAVE_VERSION = 1;
 
 let G = null; // the live game state

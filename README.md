@@ -1,8 +1,8 @@
-# Lifelines
+# Second Chance
 
 A year-by-year life simulator that runs entirely in your browser. No build step, no backend. Just open `index.html`.
 
-**[Play it here](https://sayanrup.github.io/Mafia_Life/)**
+**[Play it here](https://sayanrup.github.io/Second_Chance/)**
 
 You're born, grow up, go to school, find work, fall in love, raise a family, and eventually die. Then you can carry on as one of your children.
 

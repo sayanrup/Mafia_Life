@@ -1,5 +1,5 @@
 /* ============================================================
-   LIFELINES - life events
+   SECOND CHANCE - life events
    Each event: { id, minAge, maxAge, weight, once, cooldown,
    cond(s), setup(s) -> ctx, title, text, choices[] }
    title/text/labels may be strings or (s, ctx) => string.

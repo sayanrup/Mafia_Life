@@ -2,7 +2,7 @@
 
 ## What this is
 
-**Lifelines**: a year-by-year life simulator (genre reference: life sims such as Life-Legacy; the owner's favorite is "Verdant Life Sim"). It's vanilla JS, HTML and CSS with no build step and no backend. It's served as a static site on GitHub Pages from `main` at https://sayanrup.github.io/Mafia_Life/.
+**Second Chance** (renamed from the placeholder "Lifelines"): a year-by-year life simulator (genre reference: life sims such as Life-Legacy; the owner's favorite is "Verdant Life Sim"). It's vanilla JS, HTML and CSS with no build step and no backend. It's served as a static site on GitHub Pages from `main` at https://sayanrup.github.io/Second_Chance/ (repo `sayanrup/Second_Chance`, renamed from `Mafia_Life`).
 
 The repo started as **Underworld**, a mafia management game. That game was moved, unchanged, to `legacy/` (playable at `legacy/index.html`, with its own `underworld_*` save keys). Don't edit `legacy/` unless asked. It's kept so its crime systems can be ported later as an opt-in career.
 
@@ -12,7 +12,7 @@ Scripts load in this order from `index.html`, all as globals:
 
 - `js/util.js`: `clamp`, `rand`, `chance`, `pick`, `weightedPick`, `fmtMoney`, `esc` (escape player-typed text before it goes into innerHTML), `statCheck`
 - `js/data.js`: `STAGES`, `STAT_DEFS`, `CITIES`, `BACKGROUNDS`, names, `MAJORS`, `CAREERS` (3-level ladders), money constants
-- `js/state.js`: global `G`, `newLife`, `makePerson`/`addPerson`, `log`, `adjust` (stat/money deltas), `adjustCloseness`, `parents`, `partnerOf`, save/load/`migrate` (key `lifelines_save_v1`)
+- `js/state.js`: global `G`, `newLife`, `makePerson`/`addPerson`, `log`, `adjust` (stat/money deltas), `adjustCloseness`, `parents`, `partnerOf`, save/load/`migrate` (key `secondchance_save_v1`; an old `lifelines_save_v1` save is adopted on load)
 - `js/sim.js`: `ageUp(s)` runs school, work, money, body, people, `checkDeath`, milestones, `rollYearEvent`, `refreshJobBoard`. Also job helpers, `roleLabel`, `divorce`, `continueAsHeir`
 - `js/events.js`: the `EVENTS` array (`{id, minAge, maxAge, once, cooldown, weight, cond, setup, title, text, choices[{label, effect(s, ctx) -> result text}]}`, where `milestone: true` means queued by the sim only), plus the engine (`setPendingEvent`, `rollYearEvent`, `resolvePendingEvent`) and `enrollCollege`
 - `js/actions.js`: `ACTIVITIES`, `personActions`/`doPersonAction`, `applyForJob`, `careerAction`. Each action can be used once per year via `s.used`
@@ -44,4 +44,4 @@ Conventions:
 7. Economy cycles, houses and cars, investing
 8. Polish: themes, onboarding, optional AI narration (the legacy game has an OpenRouter narration module to reuse)
 
-Open questions the owner hasn't answered yet: final game name, real-world vs fictional setting, tone, and what they liked most about Verdant Life Sim.
+Open questions the owner hasn't answered yet: real-world vs fictional setting, tone, and what they liked most about Verdant Life Sim.
