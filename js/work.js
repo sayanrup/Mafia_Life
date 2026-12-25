@@ -32,8 +32,9 @@ function jobBlockers(s, c) {
   if (p.age < min) out.push(`Needs age ${min}`);
   if (c.oldest && p.age > c.oldest && !(p.careerYears || {})[c.id]) out.push(`They do not take new people after ${c.oldest}`);
   if (c.req === 'highschool' && e.level === 'none') out.push('Needs a high school diploma');
-  if (c.req === 'college' && e.level !== 'college') out.push('Needs a college degree');
-  else if (c.req === 'college' && c.majors && !c.majors.includes(e.major)) out.push(`Needs a degree in ${c.majors.slice(0, 3).map(id => MAJORS.find(m => m.id === id).label).join(' or ')}`);
+  // Years at the right level stand in for the right degree.
+  if (c.req === 'college' && e.level !== 'college' && carryLevel(s, c).level < 3) out.push('Needs a college degree');
+  else if (c.req === 'college' && c.majors && !c.majors.includes(e.major) && carryLevel(s, c).level < 2) out.push(`Needs a degree in ${c.majors.slice(0, 3).map(id => MAJORS.find(m => m.id === id).label).join(' or ')}`);
   if (c.minTier && e.level === 'college' && (e.place ? PLACES_BY_ID[e.place].tier : 2) < c.minTier && !(e.postgrad || []).length) out.push('Needs a stronger university, or a postgraduate degree');
   // A doctorate stands in for a master's, never for a professional school. Years at the top stand in for an MBA.
   const stands = (c.postgrad === 'masters' && (e.postgrad || []).includes('doctorate')) || (c.postgrad === 'mba' && (p.bestLevel || 0) >= 4);
@@ -59,18 +60,24 @@ function refreshJobBoard(s) {
   const young = p.age < 18;
   const pool = CAREERS.filter(c => !young || c.teen).sort(() => Math.random() - 0.5);
   const size = young ? 5 : Math.round(12 + economyOf(s).score / 4);
-  const open = pool.filter(c => !jobBlockers(s, c).length);
+  // Nobody rings a senior engineer about a junior post. Steps down are kept apart.
+  const able = pool.filter(c => !jobBlockers(s, c).length);
+  const fits = able.filter(c => worthIt(s, c));
+  const open = fits.length >= 3 ? fits : able;
   // At least three you could get, and always one that uses your degree.
   const next = CAREER_PATHS.filter(x => ((p.careerYears || {})[x[0]] || 0) >= x[1]).map(x => x[2]);
   const useful = c => (c.majors || c.course || []).includes(p.education.major) || next.includes(c.id);
   const picks = open.filter(useful).slice(0, 4);
   // The same job somewhere else, and one goal that is just out of reach.
   if (p.job && !p.job.partTime) { const same = CAREERS_BY_ID[p.job.careerId]; if (!picks.includes(same)) picks.push(same); }
+  else if (standingLevel(s) >= 1) { const b = huntBase(s); if (b && !picks.includes(b.c)) picks.unshift(b.c); }
   const goal = pool.find(c => next.includes(c.id) && !picks.includes(c));
   if (goal) picks.push(goal);
   for (const c of open) if (picks.length < 9 && !picks.includes(c)) picks.push(c);
-  for (const c of pool) if (picks.length < size && !picks.includes(c)) picks.push(c);
-  s.jobBoard = picks.map(c => ({ careerId: c.id, partTime: young, employer: pick(EMPLOYERS[c.field]) }));
+  const lower = open === fits ? able.filter(c => !fits.includes(c)) : [];
+  for (const c of pool) if (picks.length < size && !picks.includes(c) && !lower.includes(c)) picks.push(c);
+  for (const c of lower.slice(0, 5)) picks.push(c);
+  s.jobBoard = picks.map(c => Object.assign({ careerId: c.id, partTime: young, employer: pick(EMPLOYERS[c.field]) }, lower.includes(c) ? { down: true } : {}));
 }
 
 // Chance in percent. `score` is 0-3 good interview answers.
@@ -171,6 +178,8 @@ function startLevel(s, c) {
   if (c.fast && p.education.level === 'college') offer(c.fast, 'graduates start higher');
   if (p.flags.houseFriend) offer(1, 'somebody made a telephone call');
   if (!c.postgrad && ((p.experience || {})[c.field] || 0) >= 6) offer(1, `you know ${JOB_FIELDS[c.field].toLowerCase()} work`);
+  const carry = carryLevel(s, c);
+  if (carry.level) offer(carry.level, `your time as a ${carry.from} counts`);
   return best;
 }
 function startJob(s, c, post) {
@@ -413,7 +422,7 @@ registerAct('team', (s, i, what) => {
 });
 
 // Every field has one thing that pays and should not be done.
-const TEMPTATIONS = { service: 'Skim the till', kitchen: 'Sell stock out the back', trades: 'Do cash jobs with their tools', office: 'Pad your expenses', tech: 'Sell user data', health: 'Take medicine from the store', public: 'Take a bribe', law: 'Move client money', education: 'Sell exam papers', science: 'Fake a result', creative: 'Sell copied work', media: 'Take money for a story', finance: 'Trade on a secret', engineering: 'Sign off a bad part', property: 'Hide the damp', aviation: 'Carry a package' };
+const TEMPTATIONS = { gaming: 'Lose a match, for money', service: 'Skim the till', kitchen: 'Sell stock out the back', trades: 'Do cash jobs with their tools', office: 'Pad your expenses', tech: 'Sell user data', health: 'Take medicine from the store', public: 'Take a bribe', law: 'Move client money', education: 'Sell exam papers', science: 'Fake a result', creative: 'Sell copied work', media: 'Take money for a story', finance: 'Trade on a secret', engineering: 'Sign off a bad part', property: 'Hide the damp', aviation: 'Carry a package' };
 registerAct('tempt', s => {
   const p = s.person;
   const j = p.job;
@@ -551,9 +560,11 @@ registerPopup('career_map', (s, id) => {
 
 let BOARD_OPEN_ONLY = true;
 let BOARD_FIELD = 'all';
-function uiBoard(key, v) { if (key === 'open') BOARD_OPEN_ONLY = v; else BOARD_FIELD = v; render(); }
+let BOARD_DOWN = false;
+function uiBoard(key, v) { if (key === 'open') { BOARD_OPEN_ONLY = v; BOARD_DOWN = false; } else if (key === 'down') BOARD_DOWN = v; else BOARD_FIELD = v; render(); }
 
-function renderCareer() {
+// The My work tab. renderCareer() in jobhunt.js puts the tabs round it.
+function renderMyWork() {
   const p = G.person;
   const eco = economyOf(G);
   const j = p.job;
@@ -580,7 +591,7 @@ function renderCareer() {
   } else if (p.retired) html += `<div class="card"><h2>Retired</h2>${kv('Pension', `${fmtMoney(p.pension + (p.servicePension || 0))} a year`)}<div class="opts" style="margin-top:10px">${optionButton({ label: 'What now?', icon: '🌴', desc: 'Advise, teach, build, or go back.', act: 'popup_open', args: ['after_work'] })}</div></div>`;
   else html += `<div class="card"><h2>Looking for work</h2><div class="muted">${p.age < 15 ? 'You can work part-time from 15.' : `Smarts ${Math.round(p.stats.smarts)}, Creative ${Math.round(p.stats.creative)}, Fitness ${Math.round(p.stats.fitness)}. ${EDUCATION_LABELS[p.education.level]}.`}</div></div>`;
   if (p.age >= 13 && !(p.stats.crime >= 12 || p.crime.career)) html += renderStreetsCard();
-  if (p.age >= 15 && !p.retired) html += renderJobBoard();
+  html += renderAlsoDoing();
   if (p.workHistory.length) html += `<div class="card"><h2>Work history</h2>${p.workHistory.slice().reverse().map(w => kv(esc(w.title), `${w.years} yr, ${fmtMoney(w.pay)}, ${w.why}`)).join('')}</div>`;
   return html;
 }
@@ -588,17 +599,17 @@ function renderCareer() {
 function renderJobBoard() {
   const p = G.person;
   const rows = G.jobBoard.map((x, i) => ({ x, i, c: CAREERS_BY_ID[x.careerId], b: jobBlockers(G, CAREERS_BY_ID[x.careerId]) }));
-  const shown = rows.filter(r => (!BOARD_OPEN_ONLY || !r.b.length) && (BOARD_FIELD === 'all' || r.c.field === BOARD_FIELD)).sort((a, b) => a.b.length - b.b.length || b.c.salary[0] - a.c.salary[0]);
+  const shown = rows.filter(r => !!r.x.down === (BOARD_DOWN && rows.some(q => q.x.down))).filter(r => (!BOARD_OPEN_ONLY || BOARD_DOWN || !r.b.length) && (BOARD_FIELD === 'all' || r.c.field === BOARD_FIELD)).sort((a, b) => a.b.length - b.b.length || b.c.salary[0] - a.c.salary[0]);
   const fields = [...new Set(rows.map(r => r.c.field))];
   const chip = (on, label, code) => `<button class="chip ${on ? 'on' : ''}" onclick="${code}">${label}</button>`;
-  return `<div class="card"><h2>Job board</h2><div class="muted small">${rows.length} openings this year. ${rows.filter(r => !r.b.length).length} you qualify for. Four applications a year.</div>
-    <div class="chips" style="margin-top:8px">${chip(BOARD_OPEN_ONLY, 'I qualify', 'uiBoard(\'open\', true)')}${chip(!BOARD_OPEN_ONLY, 'Show all', 'uiBoard(\'open\', false)')}</div>
+  return `<div class="card"><h2>Job board</h2><div class="muted small">${rows.filter(r => !r.x.down).length} openings this year. ${rows.filter(r => !r.b.length && !r.x.down).length} you qualify for. Four applications a year.</div>
+    <div class="chips" style="margin-top:8px">${chip(BOARD_OPEN_ONLY && !BOARD_DOWN, 'I qualify', 'uiBoard(\'open\', true)')}${chip(!BOARD_OPEN_ONLY && !BOARD_DOWN, 'Show all', 'uiBoard(\'open\', false)')}${rows.some(r => r.x.down) ? chip(BOARD_DOWN, 'A step down', 'uiBoard(\'down\', true)') : ''}</div>
     <div class="chips" style="margin:8px 0">${chip(BOARD_FIELD === 'all', 'Any field', 'uiBoard(\'field\', \'all\')')}${fields.map(f => chip(BOARD_FIELD === f, JOB_FIELDS[f], `uiBoard('field', '${f}')`)).join('')}</div>
     <div class="opts">${shown.map(({ x, i, c, b }) => {
       const k = x.partTime ? 0.4 : 1;
       const start = x.partTime ? { level: 0, why: '' } : startLevel(G, c);
       const used = usedThisYear(G, 'apply_' + c.id) ? 'You applied this year.' : p.education.enrolled && !p.education.evening && !x.partTime ? 'Only part-time work while you study.' : null;
-      return optionButton({ label: `${x.partTime ? 'Part-time ' : ''}${x.partTime ? c.name.toLowerCase() : c.name}`, desc: `${cap(x.employer)}. Steady: ${c.stability >= 75 ? 'very' : c.stability >= 50 ? 'fairly' : 'not very'}.${start.level ? ` You would start as ${c.ladder[start.level].toLowerCase()}: ${start.why}.` : ''}`, act: 'apply', args: [i],
+      return optionButton({ label: `${x.partTime ? 'Part-time ' : ''}${x.partTime ? c.name.toLowerCase() : start.level ? c.ladder[start.level] : c.name}`, desc: `${cap(x.employer)}. Steady: ${c.stability >= 75 ? 'very' : c.stability >= 50 ? 'fairly' : 'not very'}.${start.level ? ` ${cap(c.name)}: ${start.why}.` : ''}`, act: 'apply', args: [i],
         fx: [[`${fmtMoney(c.salary[start.level] * k)} to start`], ...(x.partTime ? [] : [[`${fmtMoney(c.salary[c.salary.length - 1])} at the top`]])], locked: b.length ? `${b.join('. ')}.` : used });
     }).join('') || '<div class="muted">Nothing here right now. Try "Show all" to see what you could work toward.</div>'}</div>
     ${p.age >= 17 && p.age <= 28 ? `<div class="row wrap">${actBtn('Internships', 'popup_open', ['internships'])}</div>` : ''}</div>`;

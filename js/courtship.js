@@ -68,7 +68,7 @@ registerAct('app_do', (s, yes) => {
   const next = p.deck.length ? { popup: 'app' } : null;
   if (!yes) return next;
   if (p.prospects.length >= MAX_PROSPECTS) return { ok: false, text: 'You are already being charming to six people.' };
-  if (chance(0.3 + d.spark / 180)) { p.prospects.push(d); d.spark = clamp(d.spark + 4, 0, 100); return { ok: true, title: 'They said yes too', text: `${d.first} wrote first. It said: "Hello. I have never known what to do with an artichoke."`, stay: !!next }; }
+  if (chance(0.3 + d.spark / 180)) { p.prospects.push(d); d.spark = clamp(d.spark + 4, 0, 100); return { ok: true, title: 'They said yes too', text: `${d.first} wrote first. It said: "Hello. I have never known what to do with an artichoke." You will find them under People.`, stay: !!next }; }
   return next || { ok: false, text: 'Nothing. The telephone lay there, being a telephone.' };
 });
 
@@ -289,6 +289,11 @@ for (const e of COURT_EVENTS) { EVENTS.push(e); EVENTS_BY_ID[e.id] = e; }
 /* ---------------- The Love screen ---------------- */
 
 const SEEK_WORDS = { women: 'Women', men: 'Men', anyone: 'Anybody' };
+function prospectCards(p) {
+  return p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="person-top"><span><span class="item-title">${esc(q.first)}</span><span class="muted small" style="display:block">${q.age}, ${anA(q.job)}</span></span><span class="bond" style="--c:var(--${q.spark >= 60 ? 'good' : q.spark >= 35 ? 'warn' : 'bad'})">Spark<b>${Math.round(q.spark)}%</b></span></span><span class="meter" style="display:block;margin-top:7px"><i style="width:${q.spark}%;--c:var(--s-looks)"></i></span><span class="small muted" style="display:block;margin-top:6px">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span></button>`).join('');
+}
+// People you have matched with or met belong with everybody else, too.
+PEOPLE_TOOL_HOOKS.push(s => { const p = s.person; return p.age >= 18 && !partnerOf(s) && p.prospects.length ? `<p class="eyebrow">Dating: ${p.prospects.length}</p>${prospectCards(p)}` : ''; });
 function renderLove() {
   const p = G.person;
   const n = partnerOf(G);
@@ -296,7 +301,7 @@ function renderLove() {
     ensureLove(n);
     return `<div class="card"><h2>${n.role === 'spouse' ? 'Married' : n.engaged ? 'Engaged' : 'Together'}</h2>${renderPersonCard(n)}<div style="height:12px"></div>${statBar('Love', n.closeness)}${statBar('Trust', n.trust)}${statBar('Passion', n.passion)}${kvRow('How it is', loveTier(n.closeness))}${kvRow('Years', n.together)}${kvRow('Stage', loveStage(n).label)}${kvRow('Right for each other', n.match === undefined ? 'You have never asked' : n.match >= 80 ? 'Very' : n.match >= 62 ? 'Yes, mostly' : 'It takes work')}</div>`;
   }
-  const list = p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="person-top"><span><span class="item-title">${esc(q.first)}</span><span class="muted small" style="display:block">${q.age}, ${anA(q.job)}</span></span><span class="bond" style="--c:var(--${q.spark >= 60 ? 'good' : q.spark >= 35 ? 'warn' : 'bad'})">Spark<b>${Math.round(q.spark)}%</b></span></span><span class="meter" style="display:block;margin-top:7px"><i style="width:${q.spark}%;--c:var(--s-looks)"></i></span><span class="small muted" style="display:block;margin-top:6px">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span></button>`).join('');
+  const list = prospectCards(p);
   return `<div class="card"><h2>Somebody new</h2><div class="opts">${optionButton({ label: 'Meet somebody', icon: '👋', desc: 'Friends, work, a bar, the app.', act: 'popup_open', args: ['meet'], locked: courtBlocker(G) })}${optionButton({ label: 'Who do you fall for?', icon: '💭', desc: SEEK_WORDS[p.seek] || 'Not sure yet.', act: 'popup_open', args: ['seek'] })}</div></div>
     ${list || '<p class="small muted pad">Nobody yet. The telephone is lying there, being a telephone.</p>'}`;
 }

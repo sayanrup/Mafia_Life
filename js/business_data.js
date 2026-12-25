@@ -160,10 +160,17 @@ biz('airline', '✈️', 'Airline', 'Transport', 90000000, 60000000, { age: 35, 
   [['fleet', 'New planes', 'They whisper.', 20, { c: -11, q: 9 }], ['lounge', 'A lounge', 'Olives, silence, contempt.', 4, { q: 10, b: 5 }], ['cargo', 'Carry cargo', 'Roses, horses, one tank.', 9, { b: 16 }]]);
 
 // What a shop can stock up on: five lines, each bought once a year.
+// One to five things to stock, each once a year. A plain name is an ordinary line.
+// [name, cost x, sales this year, quality] is a dearer one that also makes you better.
 const BIZ_GOODS = {
-  stall: ['Fruit', 'Flowers', 'Candles', 'Socks', 'Honey'], foodtruck: ['Bread', 'Meat', 'Vegetables', 'Hot sauce', 'Cold drinks'], cafe: ['Coffee beans', 'Milk', 'Pastries', 'Tea', 'Cups to take away'],
-  bookshop: ['New novels', 'Children\'s books', 'Cookbooks', 'Notebooks', 'Second-hand crime'], pawn: ['Watches', 'Guitars', 'Gold rings', 'Cameras', 'Tools'], petshop: ['Dog food', 'Fish tanks', 'Hay', 'Toys', 'Collars'],
-  garage: ['Tyres', 'Brakes', 'Batteries', 'Oil', 'Wipers'], bar: ['Beer', 'Gin', 'Wine', 'Crisps', 'Things without alcohol'], clothing: ['Coats', 'T-shirts', 'Dresses', 'Trainers', 'Hats'],
-  dealer: ['Small cars', 'Family cars', 'Electric cars', 'Vans', 'Old sports cars'], grocery: ['Fresh food', 'Frozen food', 'Tins', 'Cleaning things', 'Party food']
+  stall: ['Fruit', 'Flowers', 'Candles', 'Honey'], foodtruck: ['Food', ['Organic food', 2, 3, 3], 'Cold drinks', 'Takeaway boxes'], cafe: ['Coffee beans', 'Milk', 'Pastries', 'Tea', 'Cups to take away'],
+  bookshop: ['New novels', 'Children\'s books', 'Cookbooks', 'Notebooks', 'Second-hand crime'], pawn: ['Watches', 'Guitars', 'Gold rings', 'Cameras', 'Tools'], petshop: ['Pet food', 'Fish tanks', 'Hay and bedding', 'Toys', 'Collars'],
+  garage: ['Tyres', 'Brakes', 'Batteries', 'Oil', ['Original parts', 2, 3, 3]], bar: ['Beer', 'Wine', 'Spirits', 'Things without alcohol', ['Champagne', 2.5, 4, 3]], clothing: ['Coats', 'T-shirts', 'Dresses', 'Trainers', ['Silk', 2.5, 3, 4]],
+  dealer: ['Small cars', 'Family cars', 'Electric cars', 'Vans', ['Old sports cars', 2, 4, 2]], grocery: ['Fresh food', 'Frozen food', 'Tins', 'Cleaning things', ['Organic food', 2, 3, 3]],
+  realty: ['Signs and brochures'], gym: ['Weights and mats', 'Protein and drinks', ['New machines', 2.5, 4, 4]], press: ['Paper', 'Ink', ['Photographs', 1.5, 3, 2]], hotel: ['Sheets and towels', 'Breakfast', 'The little soaps', ['The good wine', 2, 3, 3]],
+  social: [['Servers', 1.5, 4, 3]], stadium: ['Pies', 'Beer', 'Scarves', ['New grass', 2, 2, 4]], studio: ['Costumes', 'Cameras and lights', ['Film stock', 1.5, 3, 3]], football: ['Shirts and scarves', 'Pies', 'Boots and balls', ['Medical room', 2, 1, 4]],
+  pharma: ['Chemicals', 'Bottles and boxes', ['Lab equipment', 2, 2, 4]], telecom: ['Telephones', 'Cable', ['Masts', 2, 3, 4]], bank: ['Marble, and pens on chains'], airline: ['Fuel', 'Meals', ['Spare parts', 2, 1, 5], 'Small pillows']
 };
+// Hustles that keep a store cupboard of their own (js/projects.js).
+const HUSTLE_GOODS = { restaurant: ['Food', ['Premium seafood', 2, 5], ['Wine', 1.3, 4], 'Beer', ['Champagne', 2.2, 6]], farm: ['Seed', 'Feed', 'Diesel', ['A new ram', 1.8, 5]], gems: ['Silver and gold wire', ['Rough stones', 2, 6]] };
 const BIZ_BY_ID = Object.fromEntries(BIZ_TYPES.map(b => [b.id, b]));
