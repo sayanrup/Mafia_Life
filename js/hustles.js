@@ -24,7 +24,8 @@ function weekHours(s) {
 // Fame across everything you do, 0-100.
 function fameOf(s) {
   const crowd = s.person.hustles.list.filter(h => ['author', 'music', 'actor', 'games', 'creator', 'comics', 'guru', 'politics'].includes(h.id)).reduce((t, h) => t + h.crowd, 0);
-  return Math.round(clamp(Math.log10(1 + crowd / 100) * 18, 0, 100));
+  const online = s.person.social ? followersOf(s) * 0.4 : 0;
+  return Math.round(clamp(Math.log10(1 + (crowd + online) / 100) * 18, 0, 100));
 }
 function hustleBlocker(s, d) {
   const p = s.person;

@@ -30,6 +30,7 @@ function newProspect(s, met, lo) {
   const g = dateGender(s);
   return { uid: uid('q'), first: firstNameFor(g), last: pick(LAST_NAMES), gender: g, age: dateAge(s, 6), job: pick(COURT_JOBS), trait: pick(PARTNER_TRAITS).id, look: randomLook(), spark: clamp(rand(lo || 30, 68) + Math.round((s.person.stats.looks - 50) / 8 + styleOf(s) / 6), 20, 85), match: rand(40, 92), dates: 0, good: 0, met, bio: pick(BIOS), told: false };
 }
+const anA = w => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
 function prospectById(s, id) { return (s.person.prospects || []).find(q => q.uid === id); }
 function courtBlocker(s) { const p = s.person; return p.age < 18 ? 'Needs age 18.' : p.prison ? 'Not from in here.' : partnerOf(s) ? `You are with ${partnerOf(s).first}.` : null; }
 
@@ -52,7 +53,7 @@ registerAct('meet_do', (s, k) => {
   if (!chance(['friends', 'hobby'].includes(k) ? 0.85 : 0.68)) { adjust(s, { happiness: 1 }); return { ok: false, title: m[0], text: pick(['You talked to a man about gutters until two.', 'Nobody. But the soup was very good.', 'You met somebody wonderful, and their husband.']), stay: true }; }
   const q = newProspect(s, m[5], m[4]);
   p.prospects.push(q);
-  return { ok: true, title: `${q.first}, ${q.age}`, text: `A ${q.job}, ${q.met}. ${pick([`${q.first} laughed before you had finished. It is a good sign, or a bad joke.`, `You talked by the coats until there was only one coat.`, `${q.first} wrote a number on your hand, and you have not washed it.`])}`, stay: true };
+  return { ok: true, title: `${q.first}, ${q.age}`, text: `${cap(anA(q.job))}, ${q.met}. ${pick([`${q.first} laughed before you had finished. It is a good sign, or a bad joke.`, `You talked by the coats until there was only one coat.`, `${q.first} wrote a number on your hand, and you have not washed it.`])}`, stay: true };
 });
 registerAct('app_open', s => { if (courtBlocker(s) || usedThisYear(s, 'meet_app')) return null; markUsed(s, 'meet_app'); s.person.deck = Array.from({ length: 4 }, () => newProspect(s, 'on the app', 30)); return { popup: 'app' }; });
 registerPopup('app', s => {
@@ -104,7 +105,7 @@ registerPopup('prospect', (s, id) => {
   if (q.good >= 3) o.push({ label: 'Ask them to be yours', icon: '💞', desc: 'You have practised it in the mirror. The mirror said yes.', act: 'court_ask', args: [id], locked: lock || (usedThisYear(s, 'court_ask_' + id) ? 'You asked. Give it a year.' : null) });
   for (const [k, d] of Object.entries(COURT_DATES)) o.push({ label: d[0], icon: d[1], desc: d[5], fx: d[2] ? [[fmtMoney(d[2]), 'cost']] : [], act: 'court_date', args: [id, k], locked: lock || (left <= 0 ? 'Three times a year. Leave them wanting a fourth.' : null) || (usedThisYear(s, `court_${k}`) ? 'You did that this year.' : null) || (k === 'away' && q.good < 2 ? 'Too soon. Even for you.' : null) || (s.person.money < d[2] ? `Needs ${fmtMoney(d[2])}.` : null) });
   o.push({ label: 'Say goodbye', icon: '🚪', desc: 'Kindly.', act: 'court_end', args: [id] });
-  return { title: `<span class="avatar">${renderAvatar(q.look, q.age)}</span>${esc(q.first)} ${esc(q.last)}`, icon: '', text: `${q.age}, a ${q.job}. You met ${q.met}.`, html: `<p class="quote" style="margin:0 0 8px">"${q.bio}"</p>` + statBar('Spark', q.spark) + kvRow('Good dates', `${q.good} of ${q.dates}`) + kvRow('What they are like', q.dates >= 2 ? t.label : 'Too early to say') + kvRow('Right for you', q.dates >= 3 ? (q.match >= 80 ? 'Very' : q.match >= 62 ? 'Yes, mostly' : 'If you are honest, no') : 'Three dates will tell') + '<div style="height:8px"></div>', options: o };
+  return { title: `<span class="avatar">${renderAvatar(q.look, q.age)}</span>${esc(q.first)} ${esc(q.last)}`, icon: '', text: `${q.age}, ${anA(q.job)}. You met ${q.met}.`, html: `<p class="quote" style="margin:0 0 8px">"${q.bio}"</p>` + statBar('Spark', q.spark) + kvRow('Good dates', `${q.good} of ${q.dates}`) + kvRow('What they are like', q.dates >= 2 ? t.label : 'Too early to say') + kvRow('Right for you', q.dates >= 3 ? (q.match >= 80 ? 'Very' : q.match >= 62 ? 'Yes, mostly' : 'If you are honest, no') : 'Three dates will tell') + '<div style="height:8px"></div>', options: o };
 });
 registerAct('court_date', (s, id, k) => {
   const q = prospectById(s, id);
@@ -295,7 +296,7 @@ function renderLove() {
     ensureLove(n);
     return `<div class="card"><h2>${n.role === 'spouse' ? 'Married' : n.engaged ? 'Engaged' : 'Together'}</h2>${renderPersonCard(n)}<div style="height:12px"></div>${statBar('Love', n.closeness)}${statBar('Trust', n.trust)}${statBar('Passion', n.passion)}${kvRow('How it is', loveTier(n.closeness))}${kvRow('Years', n.together)}${kvRow('Stage', loveStage(n).label)}${kvRow('Right for each other', n.match === undefined ? 'You have never asked' : n.match >= 80 ? 'Very' : n.match >= 62 ? 'Yes, mostly' : 'It takes work')}</div>`;
   }
-  const list = p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="person-top"><span><span class="item-title">${esc(q.first)}</span><span class="muted small" style="display:block">${q.age}, a ${q.job}</span></span><span class="bond" style="--c:var(--${q.spark >= 60 ? 'good' : q.spark >= 35 ? 'warn' : 'bad'})">Spark<b>${Math.round(q.spark)}%</b></span></span><span class="meter" style="display:block;margin-top:7px"><i style="width:${q.spark}%;--c:var(--s-looks)"></i></span><span class="small muted" style="display:block;margin-top:6px">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span></button>`).join('');
+  const list = p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="person-top"><span><span class="item-title">${esc(q.first)}</span><span class="muted small" style="display:block">${q.age}, ${anA(q.job)}</span></span><span class="bond" style="--c:var(--${q.spark >= 60 ? 'good' : q.spark >= 35 ? 'warn' : 'bad'})">Spark<b>${Math.round(q.spark)}%</b></span></span><span class="meter" style="display:block;margin-top:7px"><i style="width:${q.spark}%;--c:var(--s-looks)"></i></span><span class="small muted" style="display:block;margin-top:6px">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span></button>`).join('');
   return `<div class="card"><h2>Somebody new</h2><div class="opts">${optionButton({ label: 'Meet somebody', icon: '👋', desc: 'Friends, work, a bar, the app.', act: 'popup_open', args: ['meet'], locked: courtBlocker(G) })}${optionButton({ label: 'Who do you fall for?', icon: '💭', desc: SEEK_WORDS[p.seek] || 'Not sure yet.', act: 'popup_open', args: ['seek'] })}</div></div>
     ${list || '<p class="small muted pad">Nobody yet. The telephone is lying there, being a telephone.</p>'}`;
 }
