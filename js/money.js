@@ -74,7 +74,7 @@ function takeLoan(s, amount) {
 // What the state pays people without work or savings.
 function stateSupport(s) {
   const p = s.person;
-  if (p.age < 18 || p.job || p.retired || p.prison || p.education.enrolled || p.money + p.bank.savings > 6000) return 0;
+  if (p.age < 18 || p.job || p.retired || p.servicePension > 0 || p.prison || p.education.enrolled || p.money + p.bank.savings > 6000) return 0;
   return (p.age >= 67 ? 15000 : 9000) + livingPeople(s, 'child').filter(c => c.age < 18).length * 4000;
 }
 function bankruptBlocker(s) {

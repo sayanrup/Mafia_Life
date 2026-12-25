@@ -14,7 +14,7 @@
 function jobSalary(job) {
   const career = CAREERS_BY_ID[job.careerId];
   const spec = typeof specPay === 'function' ? specPay(job) : 1;
-  return Math.round(career.salary[job.level] * (job.raise || 1) * spec * (job.partTime ? 0.4 : 1) * (job.hours === 'four' ? 0.92 : 1));
+  return Math.round(career.salary[job.level] * (job.raise || 1) * spec * (job.partTime ? 0.4 : 1) * (job.hours === 'four' ? 0.92 : job.hours === 'half' ? 0.5 : 1) * (job.leave ? 0.5 : 1));
 }
 function jobTitle(job) {
   const career = CAREERS_BY_ID[job.careerId];
@@ -178,6 +178,8 @@ function startJob(s, c, post) {
   const level = post.partTime ? 0 : startLevel(s, c).level;
   const samePay = prev && !prev.partTime && prev.careerId === c.id ? (prev.raise || 1) * (1 + rand(3, 12) / 100) : 1;
   p.job = freshJob(c, { level, raise: samePay, partTime: !!post.partTime, employer: post.employer });
+  ensurePlace(s);
+  if (!post.partTime && !s.nextPopup) s.nextPopup = { id: 'first_week', args: [] };
   adjust(s, { happiness: 6 });
   log(s, `You started work as ${jobTitle(p.job)} at ${post.employer}, on ${fmtMoney(jobSalary(p.job))} a year.`, 'career');
 }
@@ -201,6 +203,10 @@ function endJob(s, why) {
   const p = s.person;
   if (!p.job) return;
   notePeak(p);
+  // The good ones stay in your life.
+  if (p.job.partTime !== true && p.job.team) for (const t of p.job.team) if (t.role !== 'rival' && t.bond >= 50) p.contacts = (p.contacts || []).filter(x => x.first !== t.first).concat({ first: t.first, last: t.last, field: CAREERS_BY_ID[p.job.careerId].field, bond: Math.round(t.bond) }).slice(-6);
+  const pal = why !== 'dismissed' && p.job.team ? p.job.team.find(t => t.role !== 'rival' && t.bond >= 68) : null;
+  if (pal && s.people.length < 45) { const f = addPerson(s, 'friend', { first: pal.first, last: pal.last, age: clamp(p.age + rand(-8, 8), 18, 75), closeness: 55, job: CAREERS_BY_ID[p.job.careerId].name }); ensureTalk(f); log(s, `${pal.first} from work is a friend now, without the work.`, 'social'); }
   p.workHistory.push({ title: jobTitle(p.job), employer: p.job.employer, years: p.job.years, pay: jobSalary(p.job), why });
   if (p.workHistory.length > 12) p.workHistory.shift();
   p.job = null;
@@ -356,7 +362,7 @@ registerAct('raise_done', (s, pct, pushy) => {
 
 registerPopup('hours', s => !s.person.job ? null : ({
   title: 'Change how you work',
-  options: [['office', 'In the office', 'Boss notices you more.'], ['home', 'From home', 'Less stress, slower promotion.'], ['four', 'Four-day week', '8% less pay, much less stress.']].map(([id, label, desc]) =>
+  options: [['office', 'In the office', 'Boss notices you more.'], ['home', 'From home', 'Less stress, slower promotion.'], ['four', 'Four-day week', '8% less pay, much less stress.'], ['half', 'Half days', 'Half the pay. Your children see you in daylight.']].map(([id, label, desc]) =>
     ({ label, desc, act: 'hours_set', args: [id], locked: s.person.job && s.person.job.hours === id ? 'This is what you do now.' : usedThisYear(s, 'work_hours') ? 'You asked this year.' : null }))
 }));
 registerAct('hours_set', (s, id) => {
@@ -365,7 +371,7 @@ registerAct('hours_set', (s, id) => {
   markUsed(s, 'work_hours');
   if (id !== 'office' && rand(1, 100) > 45 + j.performance / 3) { j.bond = clamp(j.bond - 3, 0, 100); return { ok: true, text: 'They would love to, they said, but not in this quarter, or any other.' }; }
   j.hours = id;
-  return { ok: true, text: { office: 'You got your desk back, and somebody else\'s mug.', home: 'Your commute is now eleven steps.', four: 'Fridays belong to you.' }[id] };
+  return { ok: true, text: { office: 'You got your desk back, and somebody else\'s mug.', home: 'Your commute is now eleven steps.', four: 'Fridays belong to you.', half: 'You leave at one. People look at you as if you were a bird.' }[id] };
 });
 registerPopup('pension', s => !s.person.job ? null : ({
   title: 'Workplace pension', text: `Pot: ${fmtMoney(s.person.pensionPot || 0)}. Your employer adds 3%, and it grows about 5% a year. You draw on it when you retire.`,
@@ -476,8 +482,8 @@ function yearWork(s) {
   const drag = p.stats.stress > 75 ? 6 : 0;
   j.performance = clamp(Math.round(j.performance + (58 - j.performance) * 0.12 + rand(-6, 6) + (p.stats.smarts - 50) / 20 - drag - (j.burnout > 70 ? 8 : 0)), 0, 100);
   j.burnout = clamp(j.burnout - 6 + (p.stats.stress > 65 ? 12 : 0) - (j.hours === 'home' ? 4 : j.hours === 'four' ? 10 : 0), 0, 100);
-  adjust(s, { stress: c.stress - 2 - (j.partTime ? 1 : 0) - (j.hours === 'four' ? 3 : j.hours === 'home' ? 1 : 0) });
-  if (!j.partTime && j.level < c.pace.length) j.progress = clamp(Math.round(j.progress + 100 / c.pace[j.level] * clamp(0.15 + j.performance / 95, 0.2, 1.15) + (j.hours === 'home' ? -3 : 0)), 0, 100);
+  adjust(s, { stress: c.stress - 2 - (j.partTime ? 1 : 0) - (j.hours === 'four' ? 3 : j.hours === 'half' ? 5 : j.hours === 'home' ? 1 : 0) - (j.leave ? 4 : 0) });
+  if (!j.partTime && !j.leave && j.level < c.pace.length) j.progress = clamp(Math.round(j.progress + 100 / c.pace[j.level] * clamp(0.15 + j.performance / 95, 0.2, 1.15) + (j.hours === 'home' ? -3 : j.hours === 'half' ? -9 : 0)), 0, 100);
   j.team.forEach(t => { t.bond = clamp(t.bond - 3, 0, 100); });
   // Pension: your share comes out of pay in yearMoney.
   if (!j.partTime && j.pension > 0) p.pensionPot = Math.round((p.pensionPot || 0) * 1.05 + jobSalary(j) * (j.pension + 3) / 100);
@@ -565,11 +571,11 @@ function renderCareer() {
         ${j.partTime ? '' : optionButton({ label: 'Ask for promotion', desc: `Progress ${Math.round(j.progress)} of 100.`, act: 'popup_open', args: ['promotion'] })}
         ${optionButton({ label: 'Ask for a raise', desc: 'Pick your argument.', act: 'popup_open', args: ['raise'] })}
         ${optionButton({ label: TEMPTATIONS[c.field], desc: 'Pays well. Ends jobs, and worse.', fx: [['Heat', 'down']], act: 'tempt', args: [], locked: usedThisYear(G, 'work_tempt') ? 'Done this year.' : null })}</div></div>
-      <div class="card"><h2>People at work</h2>${j.team.map((t, i) => `<button class="person" ${actAttr('popup_open', 'colleague', i)}><span class="avatar">${renderAvatar({ skin: hashId(t.first + t.last) % 6, hair: hashId(t.last) % 6, style: hashId(t.first) % 6 }, 38, i)}</span>
+      <div class="card"><h2>People at work</h2>${j.chief ? `<button class="person" ${actAttr('popup_open', 'chief')}><span class="avatar">${renderAvatar({ skin: hashId(j.chief.first + j.chief.last) % 6, hair: hashId(j.chief.last) % 6, style: hashId(j.chief.first) % 6 }, 54, 3)}</span><span class="person-info"><span class="item-title">${esc(j.chief.first)} ${esc(j.chief.last)}</span><span class="muted small" style="display:block">Your boss. ${CHIEFS[j.chief.nature].label}. Thinks ${j.bond >= 65 ? 'well' : j.bond >= 40 ? 'something' : 'the worst'} of you.</span></span></button>` : ''}${j.team.map((t, i) => `<button class="person" ${actAttr('popup_open', 'colleague', i)}><span class="avatar">${renderAvatar({ skin: hashId(t.first + t.last) % 6, hair: hashId(t.last) % 6, style: hashId(t.first) % 6 }, 38, i)}</span>
         <span class="person-info"><span class="item-title">${esc(t.first)} ${esc(t.last)}</span><span class="muted small" style="display:block">${TEAM_ROLES[t.role]}, bond ${Math.round(t.bond)}</span></span></button>`).join('')}</div>
-      <div class="card"><h2>Terms</h2>${j.partTime ? '' : kv('Pension', `${j.pension}% (pot ${fmtMoney(p.pensionPot)})`)}${kv('Hours', { office: 'In the office', home: 'From home', four: 'Four-day week' }[j.hours])}
-        <div class="row wrap">${j.partTime ? '' : actBtn('Pension', 'popup_open', ['pension']) + actBtn('Hours', 'popup_open', ['hours'])}${actBtn('Leave', 'popup_open', ['quit'])}${p.age >= 55 && !j.partTime ? actBtn('Retire', 'retire', []) : ''}</div></div>`;
-  } else if (p.retired) html += `<div class="card"><h2>Retired</h2>${kv('Pension', `${fmtMoney(p.pension)} a year`)}</div>`;
+      <div class="card"><h2>Terms</h2>${j.partTime ? '' : kv('Pension', `${j.pension}% (pot ${fmtMoney(p.pensionPot)})`)}${kv('Hours', { office: 'In the office', home: 'From home', four: 'Four-day week', half: 'Half days' }[j.hours])}
+        <div class="row wrap">${j.partTime ? '' : actBtn('Pension', 'popup_open', ['pension']) + actBtn('Hours', 'popup_open', ['hours'])}${j.partTime ? '' : actBtn(j.leave ? 'On leave' : 'Take a year', 'popup_open', ['leave'])}${actBtn('Resign', 'popup_open', ['quit'])}${p.age >= 55 && !j.partTime ? actBtn('Retire', 'retire', []) : ''}</div></div>`;
+  } else if (p.retired) html += `<div class="card"><h2>Retired</h2>${kv('Pension', `${fmtMoney(p.pension + (p.servicePension || 0))} a year`)}<div class="opts" style="margin-top:10px">${optionButton({ label: 'What now?', icon: '🌴', desc: 'Advise, teach, build, or go back.', act: 'popup_open', args: ['after_work'] })}</div></div>`;
   else html += `<div class="card"><h2>Looking for work</h2><div class="muted">${p.age < 15 ? 'You can work part-time from 15.' : `Smarts ${Math.round(p.stats.smarts)}, Creative ${Math.round(p.stats.creative)}, Fitness ${Math.round(p.stats.fitness)}. ${EDUCATION_LABELS[p.education.level]}.`}</div></div>`;
   html += typeof renderStreetsCard === 'function' ? renderStreetsCard() : '';
   if (p.age >= 15 && !p.retired) html += renderJobBoard();

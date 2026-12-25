@@ -103,7 +103,7 @@ function render() {
   if (G.pendingEvent) document.body.insertAdjacentHTML('beforeend', renderEventModal());
   else if (G.banner) document.body.insertAdjacentHTML('beforeend', renderBanner());
   else {
-    if (G.nextPopup) { POPUP = G.nextPopup; G.nextPopup = null; }
+    if (G.nextPopup && !POPUP) { POPUP = G.nextPopup; G.nextPopup = null; }
     if (POPUP) document.body.insertAdjacentHTML('beforeend', renderPopup());
   }
   managePopupFocus(wasOpen);

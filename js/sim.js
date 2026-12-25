@@ -98,7 +98,7 @@ function yearMoney(s) {
 
   if (p.job) income += takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100));
   if (p.retired) income += p.pension;
-  income += stateSupport(s);
+  income += stateSupport(s) + (p.servicePension || 0);
 
   if (p.age >= 18) {
     if (p.housing === 'parents' && parents(s).length === 0) {
