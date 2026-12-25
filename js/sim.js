@@ -9,6 +9,7 @@ function ageUp(s) {
   if (!p.alive || s.pendingEvent) return;
 
   s.used = {};
+  s.groupUsed = {};
   s.banner = null;
   p.age++;
   s.year++;
@@ -22,6 +23,7 @@ function ageUp(s) {
   yearMoney(s);
   yearBody(s);
   yearPeople(s);
+  runHook('year', s);
 
   if (checkDeath(s)) return;
 
@@ -153,6 +155,11 @@ function meetsJobRequirements(s, career) {
   if (career.cleanRecord && p.crime.record > 0) return 'Needs a clean criminal record';
   if (career.minSmarts && p.stats.smarts < career.minSmarts) return `Needs Smarts ${career.minSmarts}+`;
   if (career.minFitness && p.stats.fitness < career.minFitness) return `Needs Fitness ${career.minFitness}+`;
+  if (career.minCreative && p.stats.creative < career.minCreative) return `Needs Creative ${career.minCreative}+`;
+  if (career.hobby && !(p.hobbies && p.hobbies.active.includes(career.hobby))) {
+    const h = typeof HOBBIES_BY_ID !== 'undefined' ? HOBBIES_BY_ID[career.hobby] : null;
+    return `Needs the ${h ? h.label : career.hobby} hobby`;
+  }
   return null;
 }
 
@@ -200,10 +207,11 @@ function yearMoney(s) {
 
   p.money = Math.round(p.money + income - costs);
 
-  if (p.debt > 0) p.debt = Math.round(p.debt * 1.05);
+  if (p.debt > 0) p.debt = Math.round(p.debt * (1 + (typeof debtRate === 'function' ? debtRate(s) : 0.05)));
   if (p.money < 0) {
     p.debt += -p.money;
     p.money = 0;
+    p.flags.shortfall = true;
     adjust(s, { stress: 6, happiness: -3 });
     log(s, `You couldn't cover your costs this year, so the shortfall went onto your debt (now ${fmtMoney(p.debt)}).`, 'money');
   }
@@ -368,6 +376,10 @@ function stageMilestones(s) {
   if (p.age === 18) {
     log(s, 'You turned 18. You are legally an adult.', 'milestone');
   }
+  if (p.age === 8 && !p.flags.iqKnown) {
+    p.flags.iqKnown = true;
+    log(s, `Your school tested your IQ: ${p.iq}.`, 'school');
+  }
 }
 
 /* ---------------- Continue as heir ---------------- */
@@ -412,6 +424,7 @@ function continueAsHeir(s, childId) {
     people: [],
     log: [],
     used: {},
+    groupUsed: {},
     pendingEvent: null,
     eventQueue: [],
     eventHistory: {},
@@ -422,9 +435,12 @@ function continueAsHeir(s, childId) {
   };
 
   // Children take after their parent a little.
-  for (const k of ['smarts', 'looks']) {
-    ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + old.stats[k]) / 2 + rand(-8, 8)), 5, 95);
+  ns.person.iq = clamp(Math.round((ns.person.iq + (old.iq || 100)) / 2 + rand(-8, 8)), 70, 145);
+  if (ns.person.age >= 8) ns.person.flags.iqKnown = true;
+  for (const k of ['smarts', 'looks', 'creative']) {
+    ns.person.stats[k] = clamp(Math.round((ns.person.stats[k] + (old.stats[k] || 30)) / 2 + rand(-8, 8)), 5, 95);
   }
+  ns.person.stats.smarts = Math.min(ns.person.stats.smarts, smartsCap(ns.person.iq));
   ns.person.money = share;
 
   // A criminal operation can be handed down to the next generation.
@@ -451,6 +467,8 @@ function continueAsHeir(s, childId) {
 
   log(ns, `You are ${child.first} ${child.last}, child of ${old.first}. Generation ${ns.generation} begins at age ${child.age}.`, 'milestone');
   if (share > 0) log(ns, `You inherited ${fmtMoney(share)} from ${old.first}'s estate.`, 'money');
+  ns.person.childId = child.id; // which child you continue as (used by the will)
+  runHook('heir', s, ns);
   refreshJobBoard(ns);
   return ns;
 }

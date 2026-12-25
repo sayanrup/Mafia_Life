@@ -39,13 +39,17 @@ function uiStartCustom() {
   }));
 }
 
-function uiTab(id) { TAB = id; render(); window.scrollTo(0, 0); }
+function uiTab(id) { TAB = id; ACTION_GROUP = null; render(); window.scrollTo(0, 0); }
+function uiActionGroup(name) { ACTION_GROUP = name; render(); window.scrollTo(0, 0); }
+function uiLogFilter(id) { LOG_FILTER = id; LOG_EXPANDED = false; render(); }
 function uiDismissBanner() { G.banner = null; render(); }
 function uiToggleLog() { LOG_EXPANDED = !LOG_EXPANDED; render(); }
 
 function uiAgeUp() {
+  if (!G || !G.person.alive || G.pendingEvent) return;
   ageUp(G);
   LOG_EXPANDED = false;
+  ACTION_GROUP = null;
   saveGame();
   if (TAB !== 'life') TAB = 'life';
   render();
@@ -79,6 +83,22 @@ function uiGoStraight() {
 }
 
 function uiActivity(id) { commit(doActivity(G, id)); }
+function uiLawLieLow() { commit(lieLow(G)); }
+function uiStartHobby(id) { commit(startHobby(G, id)); }
+function uiDropHobby(id) { commit(dropHobby(G, id)); }
+function uiCheckup() { commit(fullCheckup(G)); }
+function uiTreat(id) { commit(treatCondition(G, id)); }
+function uiInsurance(tier) { commit(setInsurance(G, tier)); }
+function uiEveryone(group) { commit(timeWithEveryone(G, group)); }
+function uiDeposit(fraction) { commit(deposit(G, fraction)); }
+function uiWithdraw() { commit(withdrawAll(G)); }
+function uiLoan(amount) { commit(takeLoan(G, amount)); }
+function uiBuyHome(id) { commit(buyHome(G, id)); }
+function uiMoveInto(id) { commit(moveInto(G, id)); }
+function uiToggleRent(id) { commit(toggleRent(G, id)); }
+function uiSellHome(id) { if (confirm('Sell this home?')) commit(sellHome(G, id)); }
+function uiSetWill(id) { commit(setWill(G, id)); }
+function uiPickGoal(id) { commit({ text: pickGoal(G, id) }); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }
@@ -112,6 +132,16 @@ function uiMainMenu() {
   START_MODE = 'menu';
   render();
 }
+
+// Space or Enter ages up (desktop), unless you're typing or pressing a button.
+window.addEventListener('keydown', e => {
+  if (e.key !== ' ' && e.key !== 'Enter') return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A'].includes(tag)) return;
+  if (!G || !G.person.alive || G.pendingEvent || TAB === 'crime') return;
+  e.preventDefault();
+  uiAgeUp();
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   document.title = GAME_TITLE;

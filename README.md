@@ -11,9 +11,13 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 ## How it plays
 
 - **Age Up**: each press is one year. Bills, health, school, work and relationships update, then life usually throws you a situation with 2–4 choices. There are 45 life events, from your first word to grandkids and crew recruiters, plus graduation, college-major and "getting into the life" milestones.
-- **Activities**: 19 everyday ones, including study, work out, meditate, read, go on dates, party, volunteer, take vacations, pick up gig work, move out and adopt. Each one can be done once per year.
+- **Actions**: laid out as category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more). Each tile has several options, and each category has a yearly limit. Study allows 3 a year, for example. Creative and a hidden IQ (which caps Smarts) are new stats. Space or Enter ages you up on desktop.
 - **People**: parents, siblings, friends, partners, spouses, children and exes, each with a relationship meter. Chat, spend time, give gifts, ask for money, argue, propose, try for a baby, divorce.
-- **Career**: elementary school, then high school, then college (8 majors) or a GED. There are 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension.
+- **Work**: elementary school, then high school, then college (8 majors) or a GED. There are 17 careers with 3-level ladders, performance, raises, promotions, firing, layoffs and retirement with a pension. Some careers need a hobby first, like Freelance Artist needing Painting.
+- **Lifestyle**: hobbies (up to two at a time, they level up each year), health conditions that check-ups can catch, treatment, and health insurance.
+- **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and mafia arrests go to court too.
+- **Money**: a bank account, credit score, loans, and homes you can buy with a mortgage, rent out, or inherit.
+- **Relationships**: partners have traits, and dates have types. Trust and passion both matter. Grudges, favors, affairs and family time all play a part.
 - **Money**: take-home pay, rent, the cost of raising kids, student debt with interest, and inheritance from your parents.
 - **Mischief**: from age 5 you can prank, skip school, shoplift, sell snacks at school, tag walls, pickpocket, joyride or run errands for a local crew. Success builds **Street Smarts**. Getting caught gets you grounded, then a juvenile record, and as an adult, fines or prison. A record blocks police jobs and makes other employers nervous.
 - **Crime career**: at 16+ you can "get into the life", from the Career tab or when a crew recruits you. Pick how you break in (Street Hustler, Ex-Military, Smuggler, or Corporate Dropout). That opens the **Crime** tab, which runs the full Underworld mafia game: street crimes, heists, crews and lieutenants, drug operations, smuggling, rival gangs, police and feds, laundering, the Commission and the Criminal World.
@@ -26,23 +30,30 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
   - Your heir can take over your operation in the same city, with the same rivals.
 - **Prison**: serve your time, read, work out, work in the kitchen, fight in the yard, keep your head down to cut your sentence, or try to escape.
 - **Health**: aging, fitness, stress, smoking, random illness, and death risk that grows with age and poor health.
-- **Legacy**: at death you get a summary and an epitaph, then you can continue as one of your children. They inherit part of your estate and some of your looks and smarts. The Settings tab shows your family line.
+- **Legacy**: set a life goal at 16 and see how you did. You can write a will, and you get a legacy score. The This Year panel shows what matters right now. At death you get a summary, a breakdown of your legacy score and an epitaph, then you can continue as one of your children. They inherit part of your estate and some of your looks and smarts. The More tab shows your family line.
 
 ## Code layout
 
 | File | What it does |
 |---|---|
 | `js/util.js` | Random helpers, formatting, stat checks |
-| `js/data.js` | Life stages, stats, cities, backgrounds, names, majors, careers |
-| `js/state.js` | New life, people, logging, save/load |
+| `js/registry.js` | Registries: yearly systems (`registerSystem`), extra tabs (`registerTab`), status lines and action categories (`defineActionGroup`) |
+| `js/data.js` | Life stages, stats, cities, backgrounds, names, majors, careers, conditions |
+| `js/state.js` | New life, people, logging, save/load and migrations |
 | `js/sim.js` | The yearly simulation (`ageUp`), death, continuing as an heir |
 | `js/events.js` | Life events (content plus the engine that picks and resolves them) |
-| `js/actions.js` | Activities, relationship actions, career actions |
+| `js/actions.js` | Action categories and options, relationship actions, career actions |
+| `js/actions_more.js` | The extra action options (study, exercise, wellbeing, socialising, self-care, chores, volunteering) |
+| `js/law.js` | Heat, court cases, lawyers, plea deals, probation, petty crime and the Law tab |
+| `js/lifestyle.js` | Hobbies, health conditions, insurance and the Lifestyle tab |
+| `js/love.js` | Partner traits, dates, trust and passion, grudges, favors, affairs |
+| `js/money.js` | Bank, credit score, loans, homes and mortgages, and the Money tab |
+| `js/legacy.js` | Life goals, will, legacy score, legacy actions and the This Year panel |
 | `js/crime.js` | Mischief, criminal record, prison, crime events, and the bridge to the embedded mafia game |
 | `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
 | `js/ui.js` | Rendering |
 | `js/main.js` | UI handlers and boot |
-| `docs/` | Design and build plan (see below) |
+| `docs/` | Design, and the build prompts that produced this code (see below) |
 
 Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
@@ -57,7 +68,7 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 ## Roadmap
 
-The full design (consolidated from Verdant Life Sim and a play-tester's notes) is in [`docs/DESIGN.md`](docs/DESIGN.md). The next 7 build phases are scripted as step-by-step prompts in [`docs/haiku/`](docs/haiku/00_README.md). Each was tested before it was written down.
+The full design (consolidated from Verdant Life Sim and a play-tester's notes) is in [`docs/DESIGN.md`](docs/DESIGN.md). The build was scripted as 7 phases in [`docs/haiku/`](docs/haiku/00_README.md), and all 7 are now built and checked.
 
 1. Foundation: system registry, action categories with yearly limits, Creative stat and IQ, keyboard Age Up, story filters
 2. Verdant-style action options (study, exercise, wellbeing, socializing, self-care, chores, volunteering)
@@ -67,6 +78,6 @@ The full design (consolidated from Verdant Life Sim and a play-tester's notes) i
 6. Money: bank, credit score, loans, homes and mortgages
 7. Legacy: life goals, will, legacy score, This Year panel
 
-Status: designed and scripted, not built yet. Phases are run in order with Claude Haiku using `docs/haiku/00_README.md`.
+Status: all 7 phases applied in order, each committed, and the full check (`docs/haiku/checks/all.js`) passes with 0 console errors.
 
 Later: hustles, businesses, stocks, vehicles, travel, fame (see `docs/DESIGN.md` section 9).

@@ -22,7 +22,7 @@ The repo started as **Underworld**, a mafia management game. It lives in `legacy
 
 ## Code layout (root game)
 
-Scripts load in this order from `index.html`, all as globals:
+Scripts load in this order from `index.html`, all as globals. All 7 Haiku phases are applied, so this is the full list:
 
 - `js/util.js`: `clamp`, `rand`, `chance`, `pick`, `weightedPick`, `fmtMoney`, `esc` (escape player-typed text before it goes into innerHTML), `statCheck`
 - `js/data.js`: `STAGES`, `STAT_DEFS`, `CITIES`, `BACKGROUNDS`, names, `MAJORS`, `CAREERS` (3-level ladders), money constants
@@ -30,8 +30,15 @@ Scripts load in this order from `index.html`, all as globals:
 - `js/sim.js`: `ageUp(s)` runs school, work, money, body, people, `checkDeath`, milestones, `rollYearEvent`, `refreshJobBoard`. Also job helpers, `roleLabel`, `divorce`, `continueAsHeir`
 - `js/events.js`: the `EVENTS` array (`{id, minAge, maxAge, once, cooldown, weight, cond, setup, title, text, choices[{label, effect(s, ctx) -> result text}]}`, where `milestone: true` means queued by the sim only), plus the engine (`setPendingEvent`, `rollYearEvent`, `resolvePendingEvent`) and `enrollCollege`
 - `js/crime.js` (after actions.js): `MISCHIEF` activities (group "Mischief"; success builds `stats.crime` "Street Smarts", getting caught builds `crime.record`), prison (`sendToPrison`, `yearPrison`, `PRISON_ACTIVITIES` with `prisonOnly`, and activities flagged `prison` stay allowed inside), `yearCrime` (resets `monthsLeft`; a pending arrest becomes prison), `CRIME_ORIGINS`/`crime_entry` event, `startCrimeCareer`, `goStraight`, `CRIME_BRIDGE` (exposed on `window`), crime events pushed into `EVENTS`/`EVENTS_BY_ID`
-- `js/actions.js`: `ACTIVITIES`, `personActions`/`doPersonAction`, `applyForJob`, `careerAction`. Each action can be used once per year via `s.used`
-- `js/ui.js`: `render()`; tabs are Life, Activities, People, Career, Settings (Phase 1 relabels them Actions, Work, More); event modal; death screen
+- `js/registry.js` (Phase 1): the registries. `registerSystem({id, order, init, migrate, year, heir})` runs yearly hooks (`runHook`); `registerTab` adds bottom-nav tabs (`EXTRA_TABS`); `registerStatus` adds Life-tab lines; `defineActionGroup` sets category caps, tracked in `s.groupUsed`. Base tab orders: Life 10, Actions 20, People 30, Work 40, More 90
+- `js/actions.js`: action categories and their options, `personActions`/`doPersonAction`, `applyForJob`, `careerAction`. Each option can be used once per year via `s.used`
+- `js/actions_more.js` (Phase 2): the extra 37 options in the existing categories
+- `js/law.js` (Phase 3): state `person.law` = `{heat, offenses, probation, lawyer, case}`, court tiers, lawyers, pleas, probation, petty crime, the Law tab. Mafia arrests become a tier 3 court case
+- `js/lifestyle.js` (Phase 4): hobbies (`startHobby`, levels, hobby-locked careers via `meetsJobRequirements`), health conditions (`CONDITIONS_BY_ID`, `fullCheckup`, `treatCondition`, `treatmentCost`), insurance (`setInsurance`), Lifestyle tab
+- `js/love.js` (Phase 5): partner traits, date types, trust and passion, love decay by stage, grudges, favors, affairs, family time
+- `js/money.js` (Phase 6): bank, credit score (missed payments set `p.flags.shortfall`), loans, homes and mortgages (`buy`, `sell`, rent out, inherited home), Money tab
+- `js/legacy.js` (Phase 7): life goals (set at 16), will, legacy score, legacy actions, This Year panel, death-screen score breakdown
+- `js/ui.js`: `render()`; tabs are Life, Actions, People, Work, Lifestyle, Law, Money, More (ids unchanged; labels changed in Phase 1); event modal; death screen
 - `js/main.js`: `ui*` click handlers and boot. Every action autosaves
 
 Conventions:
@@ -73,11 +80,11 @@ Conventions:
   5. Partner traits, trust, passion, dates, grudges, affairs (`js/love.js`)
   6. Bank, credit, loans, homes, mortgages, Money tab (`js/money.js`)
   7. Life goals, will, legacy score, This Year panel (`js/legacy.js`)
-- **Status: none of the phases have been run yet.** The code on `main` is still the pre-Phase-1 game.
+- **Status: all 7 phases are applied on the branch** (one commit each, Phase 1 to Phase 7), and `docs/haiku/checks/all.js` passes with 0 console errors. Each phase was applied with an exact-match script that asserts every FIND matches once, the same rule as the Edit tool.
 - **How the prompts were made.** Each phase was implemented and tested in a scratch clone (snapshots p0 = 3d7d725, then p1-p7). A generator turned each snapshot diff into steps: whole files for new files, and FIND/REPLACE blocks widened until unique, with the line number where FIND starts at that moment. A verifier re-applied the markdown to a clean copy and checked for byte-identical output. Finally, a dress rehearsal applied all 7 prompts in sequence to a fresh copy of the repo and ran each phase's verify commands.
 - **The generator scripts and snapshots were scratch-only and are not in the repo.** If the code on `main` changes before a phase is run, its FIND blocks may stop matching. Regenerate the prompts from new snapshots then; don't hand-edit them. The method is in `docs/haiku/00_README.md` section 8.
 - **Checks.** `docs/haiku/smoke.js` takes a base URL, a fixture and an optional check file. It walks the real UI, opens every tab, runs 40 random lives and loads an old save; the phase checks are in `docs/haiku/checks/`. Its later-phase calls are guarded with `typeof`, so the same script works at every phase.
-- **When phases land, update this file.** Replace the code layout above with the registry-based layout in `docs/DESIGN.md` section 6.4.
+- **Next time:** the next systems (hustles, businesses, stocks, vehicles, travel, fame) are in `docs/DESIGN.md` section 9 and have no prompts yet. Write them as registered systems in new files, and keep the code layout above current.
 
 ## Owner preferences (learned)
 

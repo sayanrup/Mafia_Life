@@ -5,14 +5,26 @@
 let TAB = 'life';
 let START_MODE = 'menu'; // menu | custom
 let LOG_EXPANDED = false;
+let ACTION_GROUP = null; // the open category on the Actions tab, or null for the tile grid
+let LOG_FILTER = 'all';
 
 const TABS = [
-  { id: 'life', label: 'Life' },
-  { id: 'activities', label: 'Activities' },
-  { id: 'people', label: 'People' },
-  { id: 'career', label: 'Career' },
-  { id: 'settings', label: 'Settings' }
+  { id: 'life', label: 'Life', order: 10 },
+  { id: 'activities', label: 'Actions', order: 20 },
+  { id: 'people', label: 'People', order: 30 },
+  { id: 'career', label: 'Work', order: 40 },
+  { id: 'settings', label: 'More', order: 90 }
 ];
+
+// Which log tags each filter chip shows.
+const LOG_FILTERS = {
+  all: { label: 'All', tags: null },
+  important: { label: 'Important', tags: ['milestone', 'death', 'event', 'crime', 'love'] },
+  money: { label: 'Money', tags: ['money'] },
+  people: { label: 'People', tags: ['social', 'love', 'family', 'death'] },
+  health: { label: 'Health', tags: ['health'] },
+  work: { label: 'Work', tags: ['career', 'school'] }
+};
 
 function render() {
   const app = document.getElementById('app');
@@ -123,10 +135,12 @@ function crimeTabAvailable() {
 }
 
 function navTabs() {
-  if (!crimeTabAvailable()) return TABS;
   const tabs = TABS.slice();
-  tabs.splice(4, 0, { id: 'crime', label: 'Crime' });
-  return tabs;
+  for (const t of EXTRA_TABS) {
+    if (!t.show || t.show(G)) tabs.push(t);
+  }
+  if (crimeTabAvailable()) tabs.push({ id: 'crime', label: 'Crime', order: 70 });
+  return tabs.sort((a, b) => a.order - b.order);
 }
 
 function renderNav() {
@@ -148,7 +162,13 @@ function renderTab() {
     case 'people': return renderPeople();
     case 'career': return renderCareer();
     case 'settings': return renderSettings();
-    default: return renderLife();
+    case 'life': return renderLife();
+    default: {
+      const extra = EXTRA_TABS.find(t => t.id === TAB && (!t.show || t.show(G)));
+      if (extra) return extra.render();
+      TAB = 'life';
+      return renderLife();
+    }
   }
 }
 
@@ -169,11 +189,16 @@ function statusLines() {
     edu = `Degree in ${m ? m.label : 'General Studies'}`;
   }
   const work = p.job ? `${jobTitle(p.job)} (${fmtMoney(jobSalary(p.job))}/yr)` : p.retired ? `Retired (pension ${fmtMoney(p.pension)}/yr)` : p.age >= 16 ? 'Unemployed' : 'Too young to work';
-  const home = p.age < 18 ? 'Living with family' : p.housing === 'renting' ? `Renting (${fmtMoney(RENT_PER_YEAR)}/yr)` : 'Living with parents';
+  const home = p.age < 18 ? 'Living with family' : p.housing === 'owned' ? 'In your own home' : p.housing === 'renting' ? `Renting (${fmtMoney(RENT_PER_YEAR)}/yr)` : 'Living with parents';
   const love = partner ? `${roleLabel(partner)}: ${esc(partner.first)}` : 'Single';
   const lines = [['Education', edu], ['Work', work], ['Home', p.prison ? 'Prison cell' : home], ['Love', love]];
   if (p.crime.career && p.crime.state) lines.push(['Crime', `${p.crime.state.player.rank} &middot; ${p.crime.monthsLeft}/${MONTHS_PER_YEAR} months left`]);
   if (p.crime.record > 0) lines.push(['Record', `${p.crime.record} offense${p.crime.record > 1 ? 's' : ''}`]);
+  if (p.flags.iqKnown) lines.push(['IQ', `${p.iq} (Smarts can reach ${smartsCap(p.iq)})`]);
+  for (const fn of STATUS_LINES) {
+    const line = fn(G);
+    if (line) lines.push(line);
+  }
   return lines;
 }
 
@@ -185,9 +210,12 @@ function renderLife() {
       <button class="btn-primary age-btn" onclick="uiAgeUp()">Age Up <span class="small">(${p.age} &rarr; ${p.age + 1})</span></button>
       <div class="muted small center">Do your activities first, then age up to see what the next year brings.</div>
     </div>
+    ${typeof renderThisYear === 'function' ? renderThisYear() : ''}
     <div class="card">${lines}</div>
     <div class="card">
       <h2>Your Story</h2>
+      <div class="chip-row log-filters">${Object.entries(LOG_FILTERS).map(([id, f]) =>
+        `<button class="chip ${LOG_FILTER === id ? 'chip-on' : ''}" onclick="uiLogFilter('${id}')">${f.label}</button>`).join('')}</div>
       ${renderLog()}
     </div>
   `;
@@ -195,7 +223,9 @@ function renderLife() {
 
 function renderLog() {
   const byAge = new Map();
+  const tags = (LOG_FILTERS[LOG_FILTER] || LOG_FILTERS.all).tags;
   for (const entry of G.log) {
+    if (tags && !tags.includes(entry.tag)) continue;
     if (!byAge.has(entry.age)) byAge.set(entry.age, []);
     byAge.get(entry.age).push(entry);
   }
@@ -208,28 +238,60 @@ function renderLog() {
     </div>
   `).join('');
   const more = ages.length > 8 ? `<button class="link-btn" onclick="uiToggleLog()">${LOG_EXPANDED ? 'Show less' : `Show all ${ages.length} years`}</button>` : '';
-  return html + more;
+  return (html || '<div class="muted small">Nothing here yet.</div>') + more;
 }
 
 /* ---------------- Activities tab ---------------- */
+
+function groupLimitLabel(group) {
+  const cap = groupCap(group);
+  return cap ? `${groupUsedCount(G, group)}/${cap} this year` : 'No limit';
+}
 
 function renderActivities() {
   const acts = availableActivities(G);
   const groups = {};
   for (const a of acts) (groups[a.group] = groups[a.group] || []).push(a);
-  const body = Object.entries(groups).map(([g, list]) => `
+  if (ACTION_GROUP && !groups[ACTION_GROUP]) ACTION_GROUP = null;
+
+  if (!ACTION_GROUP) {
+    const names = Object.keys(groups).sort((a, b) => groupOrder(a) - groupOrder(b));
+    const tiles = names.map(g => {
+      const full = groupFull(G, g);
+      const info = ACTION_GROUPS[g] || {};
+      return `<button class="tile ${full ? 'tile-full' : ''}" onclick="uiActionGroup('${g}')">
+        <span class="tile-title">${g}</span>
+        <span class="tile-desc muted small">${info.desc || ''}</span>
+        <span class="tile-count small ${full ? 'warn' : ''}">${groupLimitLabel(g)} &middot; ${groups[g].length} option${groups[g].length > 1 ? 's' : ''}</span>
+      </button>`;
+    }).join('');
+    return `<p class="muted small pad">Pick a category. Each option can be done once per year, and most categories have a yearly limit.</p>
+      <div class="tile-grid">${tiles}</div>`;
+  }
+
+  const list = groups[ACTION_GROUP];
+  const full = groupFull(G, ACTION_GROUP);
+  const rows = list.map(a => {
+    const used = usedThisYear(G, 'act_' + a.id);
+    const cost = a.cost ? a.cost(G) : 0;
+    let action;
+    if (used) action = '<span class="muted small done">Done this year</span>';
+    else if (full) action = '<span class="muted small done">Limit reached</span>';
+    else action = `<button onclick="uiActivity('${a.id}')">${cost ? fmtMoney(cost) : 'Do it'}</button>`;
+    return `<div class="item">
+      <div class="item-info"><div class="item-title">${a.label}</div><div class="muted small">${a.desc}</div></div>
+      ${action}
+    </div>`;
+  }).join('');
+  return `
     <div class="card">
-      <h2>${g}</h2>
-      ${list.map(a => {
-        const used = usedThisYear(G, 'act_' + a.id);
-        return `<div class="item">
-          <div class="item-info"><div class="item-title">${a.label}</div><div class="muted small">${a.desc}</div></div>
-          ${used ? '<span class="muted small done">Done this year</span>' : `<button onclick="uiActivity('${a.id}')">Do it</button>`}
-        </div>`;
-      }).join('')}
-    </div>
-  `).join('');
-  return `<p class="muted small pad">Each activity can be done once per year.</p>${body}`;
+      <div class="row group-head">
+        <button onclick="uiActionGroup(null)">&larr; All</button>
+        <span class="small ${full ? 'warn' : 'muted'}">${groupLimitLabel(ACTION_GROUP)}</span>
+      </div>
+      <h2>${ACTION_GROUP}</h2>
+      ${rows}
+    </div>`;
 }
 
 /* ---------------- People tab ---------------- */
@@ -251,6 +313,7 @@ function renderPersonCard(n) {
           <div class="muted small">${roleLabel(n)} &middot; ${n.alive ? `Age ${n.age}` : 'Deceased'}${n.job ? ` &middot; ${n.job}` : ''}</div></div>
       </div>
       ${n.alive ? statBar('Relationship', n.closeness) : ''}
+      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}
       ${acts.length ? `<div class="chip-row">${acts.map(a => {
         const used = usedThisYear(G, `p_${n.id}_${a.id}`);
         return `<button class="chip" ${used ? 'disabled' : ''} onclick="uiPerson('${n.id}','${a.id}')">${a.label}</button>`;
@@ -265,7 +328,8 @@ function renderPeople() {
     if (!list.length) return '';
     return `<div class="card"><h2>${g.label}</h2>${list.map(renderPersonCard).join('')}</div>`;
   }).join('');
-  return groups || '<div class="card muted">Nobody in your life yet. Try making a friend in Activities.</div>';
+  const tools = typeof renderPeopleTools === 'function' ? renderPeopleTools() : '';
+  return tools + (groups || '<div class="card muted">Nobody in your life yet. Try making a friend in Actions.</div>');
 }
 
 /* ---------------- Career tab ---------------- */
@@ -337,6 +401,7 @@ function renderSettings() {
     <div class="muted small">${l.born}&ndash;${l.died} &middot; died at ${l.age} (${l.cause}) &middot; ${l.job} &middot; net worth ${fmtMoney(l.netWorth)}</div></div></div>
   `).join('') : '<div class="muted">You are the first of your line.</div>';
   return `
+    ${typeof renderLegacyCard === 'function' ? renderLegacyCard() : ''}
     <div class="card"><h2>Family Line</h2>${lineage}</div>
     <div class="card">
       <h2>Game</h2>
@@ -399,6 +464,7 @@ function renderDeath() {
         <p class="epitaph">${epitaph(p)}</p>
         ${rows}
       </div>
+      ${typeof renderLegacySummary === 'function' ? renderLegacySummary() : ''}
       <div class="card">${heirButtons}</div>
       <div class="card">
         <div class="row wrap"><button onclick="uiNewLife(true)">Start a new life</button><button onclick="uiToggleLog()">${LOG_EXPANDED ? 'Hide' : 'Read'} your story</button></div>
