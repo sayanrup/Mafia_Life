@@ -95,7 +95,7 @@ function yearMoney(s) {
   let income = 0;
   let costs = 0;
 
-  if (p.job) income += jobSalary(p.job) * TAKE_HOME_RATE * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100);
+  if (p.job) income += takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100));
   if (p.retired) income += p.pension;
 
   if (p.age >= 18) {
@@ -109,6 +109,10 @@ function yearMoney(s) {
 
   const dependents = livingPeople(s, 'child').filter(c => c.age < 18).length;
   costs += dependents * CHILD_COST_PER_YEAR;
+
+  // Students and people with nothing live on very little.
+  const living = livingCost(s);
+  costs += p.education.enrolled || (!p.job && !p.retired) ? Math.min(living, Math.max(2000, p.money * 0.5)) : living;
 
   p.money = Math.round(p.money + income - costs);
 

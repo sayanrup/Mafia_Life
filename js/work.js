@@ -267,6 +267,7 @@ function promote(s) {
   j.progress = 0;
   j.raise = Math.max(1, (j.raise || 1) * 0.94);
   if (jobSalary(j) < before) j.raise *= before / jobSalary(j);
+  if (j.level === c.ladder.length - 1) s.person.topJob = jobTitle(j);
   adjust(s, { happiness: 9 });
   log(s, `You were promoted to ${jobTitle(j)}, on ${fmtMoney(jobSalary(j))} a year.`, 'career');
 }

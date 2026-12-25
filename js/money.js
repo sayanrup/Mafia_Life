@@ -113,7 +113,8 @@ const FLOW_HOOKS = [];
 function yearlyFlows(s) {
   const p = s.person;
   const rows = [];
-  if (p.job) rows.push(['Salary after tax', Math.round(jobSalary(p.job) * TAKE_HOME_RATE * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100))]);
+  if (p.job) rows.push(['Salary after tax', takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100))]);
+  if (livingCost(s)) rows.push(['Food, bills and living', -livingCost(s)]);
   if (p.retired) rows.push(['Pension', p.pension]);
   if (p.bank.savings > 0) rows.push(['Savings interest', Math.round(p.bank.savings * SAVINGS_RATE)]);
   for (const h of p.homes) {

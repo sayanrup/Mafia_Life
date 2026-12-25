@@ -115,6 +115,26 @@ const COLLEGE_YEARS = 4;
 
 const RENT_PER_YEAR = 15000;
 const CHILD_COST_PER_YEAR = 6000;
-const TAKE_HOME_RATE = 0.75;
+// Income tax: nothing on the first $12,000, then more on each slice.
+const TAX_BANDS = [[12000, 0], [50000, 0.2], [150000, 0.32], [Infinity, 0.43]];
+function takeHome(gross) {
+  let tax = 0;
+  let from = 0;
+  for (const [to, rate] of TAX_BANDS) {
+    if (gross <= from) break;
+    tax += (Math.min(gross, to) - from) * rate;
+    from = to;
+  }
+  return Math.round(gross - tax);
+}
+// Food, bills, transport, clothes. People spend more when they earn more.
+function livingCost(s) {
+  const p = s.person;
+  if (p.age < 18 || p.prison) return 0;
+  const income = p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0;
+  const base = p.housing === 'parents' ? 3500 : 9500;
+  const shared = partnerOf(s) && p.housing !== 'parents' ? 0.85 : 1;
+  return Math.round((base + Math.max(0, income - 15000) * 0.42) * shared);
+}
 
 const EDUCATION_LABELS = { none: 'No diploma', highschool: 'High school diploma', college: 'College degree' };
