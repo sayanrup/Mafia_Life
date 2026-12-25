@@ -467,6 +467,7 @@ function continueAsHeir(s, childId) {
 
   log(ns, `You are ${child.first} ${child.last}, child of ${old.first}. Generation ${ns.generation} begins at age ${child.age}.`, 'milestone');
   if (share > 0) log(ns, `You inherited ${fmtMoney(share)} from ${old.first}'s estate.`, 'money');
+  ns.person.childId = child.id; // which child you continue as (used by the will)
   runHook('heir', s, ns);
   refreshJobBoard(ns);
   return ns;

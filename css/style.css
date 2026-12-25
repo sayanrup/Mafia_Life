@@ -191,3 +191,7 @@ input, select {
 .group-head { margin-top: 0; margin-bottom: 8px; }
 .chip-on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .log-filters { margin-bottom: 8px; }
+
+/* ---------- This year panel ---------- */
+.this-year { border-color: var(--accent); }
+.this-year .tip { padding: 5px 0 5px 10px; border-left: 2px solid var(--accent); margin: 4px 0; font-size: 0.9rem; }

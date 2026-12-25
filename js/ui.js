@@ -210,6 +210,7 @@ function renderLife() {
       <button class="btn-primary age-btn" onclick="uiAgeUp()">Age Up <span class="small">(${p.age} &rarr; ${p.age + 1})</span></button>
       <div class="muted small center">Do your activities first, then age up to see what the next year brings.</div>
     </div>
+    ${typeof renderThisYear === 'function' ? renderThisYear() : ''}
     <div class="card">${lines}</div>
     <div class="card">
       <h2>Your Story</h2>
@@ -400,6 +401,7 @@ function renderSettings() {
     <div class="muted small">${l.born}&ndash;${l.died} &middot; died at ${l.age} (${l.cause}) &middot; ${l.job} &middot; net worth ${fmtMoney(l.netWorth)}</div></div></div>
   `).join('') : '<div class="muted">You are the first of your line.</div>';
   return `
+    ${typeof renderLegacyCard === 'function' ? renderLegacyCard() : ''}
     <div class="card"><h2>Family Line</h2>${lineage}</div>
     <div class="card">
       <h2>Game</h2>
@@ -462,6 +464,7 @@ function renderDeath() {
         <p class="epitaph">${epitaph(p)}</p>
         ${rows}
       </div>
+      ${typeof renderLegacySummary === 'function' ? renderLegacySummary() : ''}
       <div class="card">${heirButtons}</div>
       <div class="card">
         <div class="row wrap"><button onclick="uiNewLife(true)">Start a new life</button><button onclick="uiToggleLog()">${LOG_EXPANDED ? 'Hide' : 'Read'} your story</button></div>
