@@ -11,12 +11,26 @@ const SCHOOL_SUBJECTS = [
   { id: 'english', label: 'English', stat: 'smarts', minAge: 5 },
   { id: 'math', label: 'Math', stat: 'smarts', minAge: 5 },
   { id: 'science', label: 'Science', stat: 'smarts', minAge: 5 },
-  { id: 'history', label: 'History', stat: 'smarts', minAge: 8 },
-  { id: 'art', label: 'Art', stat: 'creative', minAge: 5 },
-  { id: 'music', label: 'Music', stat: 'creative', minAge: 8 },
-  { id: 'pe', label: 'PE', stat: 'fitness', minAge: 5 },
-  { id: 'computing', label: 'Computing', stat: 'smarts', minAge: 11 }
+  { id: 'history', label: 'History', stat: 'smarts', minAge: 8, opens: 'law and politics' },
+  { id: 'art', label: 'Art', stat: 'creative', minAge: 5, opens: 'arts courses' },
+  { id: 'music', label: 'Music', stat: 'creative', minAge: 8, opens: 'arts courses' },
+  { id: 'pe', label: 'PE', stat: 'fitness', minAge: 5, opens: 'a better body' },
+  { id: 'computing', label: 'Computing', stat: 'smarts', minAge: 11, opens: 'technology courses' },
+  // Finals subjects, chosen at 14 (see college.js).
+  { id: 'biology', label: 'Biology', stat: 'smarts', minAge: 14, elective: true, opens: 'health and science courses' },
+  { id: 'chemistry', label: 'Chemistry', stat: 'smarts', minAge: 14, elective: true, opens: 'health and science courses' },
+  { id: 'physics', label: 'Physics', stat: 'smarts', minAge: 14, elective: true, opens: 'engineering and science courses' },
+  { id: 'geography', label: 'Geography', stat: 'smarts', minAge: 14, elective: true, opens: 'planning and environment' },
+  { id: 'drama', label: 'Drama', stat: 'creative', minAge: 14, elective: true, opens: 'arts courses' },
+  { id: 'commerce', label: 'Business studies', stat: 'smarts', minAge: 14, elective: true, opens: 'a head start in business' },
+  { id: 'languages', label: 'Languages', stat: 'smarts', minAge: 14, elective: true, opens: 'work abroad' }
 ];
+// Subjects taken right now: everything for your age, or English, math and four electives.
+function subjectList(p) {
+  const chosen = (p.school && p.school.electives) || [];
+  if (p.age >= 14 && chosen.length === 4) return SCHOOL_SUBJECTS.filter(x => x.id === 'english' || x.id === 'math' || chosen.includes(x.id));
+  return SCHOOL_SUBJECTS.filter(x => !x.elective && p.age >= x.minAge);
+}
 const SUBJECTS_BY_ID = Object.fromEntries(SCHOOL_SUBJECTS.map(x => [x.id, x]));
 
 // minSmarts and wealth decide whether a school will take you.
@@ -43,7 +57,7 @@ const MAX_CLUBS = 2;
 defineActionGroup('School', { order: 8, cap: 3, desc: 'Class, teachers and classmates.' });
 
 function freshSchool() {
-  return { place: null, stage: null, subjects: {}, focus: null, clubs: [], popularity: 50, teacher: 50, reports: [] };
+  return { place: null, stage: null, subjects: {}, focus: null, clubs: [], popularity: 50, teacher: 50, reports: [], electives: [], plan: null, finals: null };
 }
 
 function schoolStage(p) {
@@ -183,8 +197,7 @@ EVENTS_BY_ID[SCHOOL_CHOICE_EVENT.id] = SCHOOL_CHOICE_EVENT;
 function updateSubjects(s) {
   const p = s.person;
   const sc = p.school;
-  for (const sub of SCHOOL_SUBJECTS) {
-    if (p.age < sub.minAge) continue;
+  for (const sub of subjectList(p)) {
     const target = p.education.grades * 0.6 + p.stats[sub.stat] * 0.4 + (sc.focus === sub.id ? 15 : 0);
     const now = sc.subjects[sub.id];
     sc.subjects[sub.id] = clamp(Math.round(now === undefined ? target + rand(-8, 8) : now + (target - now) * 0.5 + rand(-4, 4)), 0, 100);
@@ -267,8 +280,8 @@ function educationButtons(p) {
   if (p.education.enrolled === 'college') return `<div class="row">${btn('drop_out', 'Drop out')}</div>`;
   if (p.age < 18 || p.education.enrolled) return '';
   if (p.education.level === 'none') return `<div class="muted small">It's never too late to go back.</div><div class="row">${btn('ged', 'Take the GED ($300)')}</div>`;
-  if (p.education.level === 'highschool') return `<div class="muted small">Tuition is ${fmtMoney(COLLEGE_TUITION)} a year for ${COLLEGE_YEARS} years. You can apply at any age.</div><div class="row"><button onclick="uiCareer('college')">Apply to college</button></div>`;
-  return '';
+  if (p.education.level === 'highschool') return `<div class="muted small">You can apply at any age.</div><div class="row"><button onclick="uiCareer('college')">Apply to college</button></div>`;
+  return `<div class="row wrap">${actBtn('Postgraduate courses', 'popup_open', ['postgrad'])}</div>`;
 }
 
 function renderSchoolTab() {
@@ -282,13 +295,17 @@ function renderSchoolTab() {
   if (inSchool(p)) record += kv('School', `${SCHOOL_PLACES[sc.place].label} (${SCHOOL_PLACES[sc.place].kind})`);
   if (inCollege(p)) {
     const m = MAJORS.find(x => x.id === e.major);
-    record += kv('Major', m ? m.label : 'General Studies') + kv('Year', `${e.collegeYears + 1} of ${COLLEGE_YEARS}`);
+    record += (e.place ? kv('Place', PLACES_BY_ID[e.place].label) : '') + kv(e.program ? 'Course' : 'Degree', e.program ? POSTGRAD_BY_ID[e.program].label : m ? m.label : 'General Studies') + kv('Year', `${e.collegeYears + 1} of ${e.courseYears || COLLEGE_YEARS}`);
   }
   if (e.enrolled) {
     record += `<div class="school-grade"><span class="grade-letter grade-${gradeLetter(e.grades)}">${gradeLetter(e.grades)}</span><div>${statBar('Overall grade', e.grades)}${statBar('Teachers', sc.teacher)}${statBar('Popularity', sc.popularity)}</div></div>`;
   }
   record += kv('Highest level', EDUCATION_LABELS[e.level]);
+  if (e.postgrad.length) record += kv('Postgraduate', e.postgrad.map(x => POSTGRAD_BY_ID[x].label).join(', '));
+  if (e.certs.length || e.certNow) record += kv('Certificates', e.certs.map(x => CERTS_BY_ID[x].label).concat(e.certNow ? [`${CERTS_BY_ID[e.certNow].label} (studying)`] : []).join(', '));
+  if (sc.finals) record += kv('Finals', Object.entries(sc.finals).map(([id, v]) => `${SUBJECTS_BY_ID[id].label} ${gradeLetter(v)}`).join(', '));
   record += educationButtons(p);
+  if (p.age >= 18 && !p.prison) record += `<div class="row wrap">${actBtn('Certificates', 'popup_open', ['certificates'])}</div>`;
 
   const acts = availableSchoolActions(G);
   const full = groupFull(G, 'School');

@@ -79,15 +79,36 @@ const FIRST_NAMES = {
 
 const LAST_NAMES = ['Rivera', 'Chen', 'Patel', 'Okafor', 'Novak', 'Silva', 'Kim', 'Haddad', 'Morgan', 'Ito', 'Brennan', 'Costa', 'Andersen', 'Mensah', 'Reyes', 'Kowalski', 'Sharma', 'Duarte', 'Walsh', 'Nakamura', 'Fischer', 'Adeyemi', 'Lindqvist', 'Moreau'];
 
+// field: see STUDY_FIELDS in college.js.
 const MAJORS = [
-  { id: 'business',  label: 'Business' },
-  { id: 'cs',        label: 'Computer Science', minSmarts: 45 },
-  { id: 'engineering', label: 'Engineering', minSmarts: 50 },
-  { id: 'nursing',   label: 'Nursing' },
-  { id: 'education', label: 'Education' },
-  { id: 'medicine',  label: 'Medicine', minSmarts: 70 },
-  { id: 'law',       label: 'Law', minSmarts: 60 },
-  { id: 'arts',      label: 'Fine Arts' }
+  { id: 'business',  label: 'Business', field: 'business' },
+  { id: 'cs',        label: 'Computer Science', field: 'computing', minSmarts: 45 },
+  { id: 'engineering', label: 'Mechanical Engineering', field: 'engineering', minSmarts: 50 },
+  { id: 'nursing',   label: 'Nursing', field: 'health' },
+  { id: 'education', label: 'Education', field: 'society' },
+  { id: 'medicine',  label: 'Medicine', field: 'health', minSmarts: 70 },
+  { id: 'law',       label: 'Law', field: 'society', minSmarts: 60 },
+  { id: 'arts',      label: 'Fine Art and Design', field: 'arts' },
+  { id: 'pharmacy',  label: 'Pharmacy', field: 'health', minSmarts: 55 },
+  { id: 'psychology', label: 'Psychology', field: 'health', minSmarts: 45 },
+  { id: 'biology',   label: 'Biology', field: 'science', minSmarts: 45 },
+  { id: 'physics',   label: 'Physics', field: 'science', minSmarts: 60 },
+  { id: 'environment', label: 'Environmental Science', field: 'science', minSmarts: 40 },
+  { id: 'civil',     label: 'Civil Engineering', field: 'engineering', minSmarts: 50 },
+  { id: 'aerospace', label: 'Aerospace Engineering', field: 'engineering', minSmarts: 65 },
+  { id: 'data',      label: 'Data Science', field: 'computing', minSmarts: 55 },
+  { id: 'accounting', label: 'Accounting', field: 'business', minSmarts: 40 },
+  { id: 'finance',   label: 'Finance', field: 'business', minSmarts: 50 },
+  { id: 'socialwork', label: 'Social Work', field: 'society' },
+  { id: 'politics',  label: 'Politics', field: 'society', minSmarts: 45 },
+  { id: 'journalism', label: 'Journalism', field: 'society', minSmarts: 40 },
+  { id: 'music_deg', label: 'Music', field: 'arts' },
+  { id: 'film',      label: 'Film', field: 'arts' },
+  { id: 'architecture', label: 'Architecture', field: 'engineering', minSmarts: 50 },
+  { id: 'electrics', label: 'Electrical and Plumbing', field: 'trades' },
+  { id: 'culinary',  label: 'Culinary Arts', field: 'trades' },
+  { id: 'building',  label: 'Building and Carpentry', field: 'trades' },
+  { id: 'motor',     label: 'Motor Vehicle', field: 'trades' }
 ];
 const COLLEGE_TUITION = 12000;
 const COLLEGE_YEARS = 4;

@@ -320,12 +320,13 @@ function careerAction(s, act) {
       if (p.education.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
       if (p.education.enrolled) return { ok: false, text: "You're already enrolled." };
       if (s.pendingEvent) return { ok: false, text: 'Deal with what is in front of you first.' };
-      setPendingEvent(s, 'pick_major');
+      s.nextPopup = { id: 'college_place', args: [] };
       return { ok: true, text: null };
     case 'drop_out':
       if (p.education.enrolled !== 'college') return { ok: false, text: 'Not enrolled in college.' };
       p.education.enrolled = null;
-      p.education.major = null;
+      if (!p.education.program) p.education.major = null;
+      p.education.program = null;
       adjust(s, { happiness: -4, stress: -8 });
       text = 'You dropped out of college.';
       break;

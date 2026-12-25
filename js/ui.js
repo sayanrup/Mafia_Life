@@ -329,7 +329,7 @@ function statusLines() {
   if (e.enrolled === 'high') edu = `High school (${gradeLetter(e.grades)})`;
   if (e.enrolled === 'college') {
     const m = MAJORS.find(x => x.id === e.major);
-    edu = `College, ${m ? m.label : ''} year ${e.collegeYears + 1} (${gradeLetter(e.grades)})`;
+    edu = `${e.program ? POSTGRAD_BY_ID[e.program].label : `College, ${m ? m.label : ''}`}, year ${e.collegeYears + 1} (${gradeLetter(e.grades)})`;
   } else if (e.level === 'college' && e.major) {
     const m = MAJORS.find(x => x.id === e.major);
     edu = `Degree in ${m ? m.label : 'General Studies'}`;

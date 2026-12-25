@@ -61,44 +61,23 @@ function yearSchool(s) {
   if (e.enrolled === 'primary' || e.enrolled === 'high') {
     driftGrades(p);
     if (p.age >= 18 && e.enrolled === 'high') {
+      const passes = sitFinals(s);
       e.enrolled = null;
-      if (e.grades >= 35) {
+      s.eventQueue.push('finals_results');
+      if (passes >= 4) {
         e.level = 'highschool';
         log(s, `You graduated high school with a ${gradeLetter(e.grades)} average.`, 'milestone');
         adjust(s, { happiness: 6 });
         s.eventQueue.push('hs_graduation');
       } else {
-        log(s, `Your grades weren't good enough to graduate high school. You can still earn a GED later.`, 'school');
+        log(s, `You failed too many finals to graduate. You can still earn a GED later.`, 'school');
         adjust(s, { happiness: -8 });
       }
     }
     return;
   }
 
-  if (e.enrolled === 'college') {
-    e.collegeYears++;
-    const parentsPay = s.familyWealth >= 100000 && parents(s).length > 0;
-    if (parentsPay) {
-      log(s, `Your family covered ${fmtMoney(COLLEGE_TUITION)} in tuition this year.`, 'school');
-    } else {
-      p.debt += COLLEGE_TUITION;
-    }
-    driftGrades(p, 4);
-    adjust(s, { smarts: rand(1, 3), stress: 3 });
-    if (e.collegeYears >= COLLEGE_YEARS) {
-      e.enrolled = null;
-      const major = MAJORS.find(m => m.id === e.major);
-      if (e.grades >= 40) {
-        e.level = 'college';
-        log(s, `You graduated from college with a degree in ${major ? major.label : 'General Studies'}!`, 'milestone');
-        adjust(s, { happiness: 10, smarts: 3 });
-      } else {
-        e.major = null;
-        log(s, 'You flunked out of college in your final year.', 'school');
-        adjust(s, { happiness: -12 });
-      }
-    }
-  }
+  if (e.enrolled === 'college') yearCollege(s);
 }
 
 function gradeLetter(g) {
