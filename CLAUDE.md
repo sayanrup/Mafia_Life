@@ -68,6 +68,8 @@ Conventions:
 | #49 | The 7 phases built: registries, 37 more actions, law, hobbies and health, love, money, legacy |
 | #50 | Smarts fix (IQ sets learning speed), the School tab, `docs/v2/` plan |
 | #51 | `docs/build/` prompts, generator and play tests; Verdant findings for ages 18 to 50 |
+| #52 | The 8 build phases applied |
+| #53 | Career audit fixes, one press a year, stocking up, choosing tenants, `docs/next/PLAN.md` |
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
@@ -97,6 +99,15 @@ All 8 prompts are applied (one commit each) and each passes `verify.py`. They br
 
 - `docs/build/checks/` and `smoke.js` are the play tests; run `python3 docs/build/tools/verify.py 8`. It also checks files by checksum, so **once game code is changed again its file check will fail by design**; the play tests in `checks/` still apply (`node docs/build/smoke.js <url> docs/build/fixture_old_save.json docs/build/checks/all.js`). `docs/haiku/` checks are superseded by `checks/old/`.
 - New screens use `registerPopup` / `registerAct` (`js/popups.js`), never inline handlers. Content is data: careers, businesses, hustles, young events and specialisms are one call each. Money you own is added through `NET_WORTH_HOOKS`, budget rows through `FLOW_HOOKS`.
+
+## Next: docs/next/PLAN.md
+
+Seven builds (housing development, legacy, Fortune, children, careers third pass, investing and things, fame/travel/events/crime) and 12 numbered decisions. **Wait for the owner's answers before building the parts that depend on them.** It replaces the phase order in `docs/v2/`.
+
+- **Rule from the owner: every option is one press a year.** Only stocking up is repeated, as five different lines (`BIZ_GOODS`).
+- Careers: `CAREER_PATHS` links jobs, `startLevel` decides where you start, `promotionGate` guards the last two steps, `pace` is years per level, `course` is a trade course, `fast` is a graduate's start.
+- The game code has changed since `docs/build/` was generated, so `verify.py` fails its file check. Use `docs/build/smoke.js` with `checks/bN.js` (b9 covers this pass) and `checks/old/`.
+- When a balance check in `checks/b7.js` or `b8.js` fails, tune the numbers, not the check.
 
 ## Current plan: docs/v2/ (match Verdant's depth and layout)
 

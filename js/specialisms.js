@@ -123,7 +123,77 @@ spec('studio', { careers: ['artist', 'musician', 'writer', 'photographer', 'desi
     ['walk', 'Do nothing on purpose', 'It is part of the work.', null, { block: -22, stress: -6, creative: 1 }, 'On day four, by the canal, it arrived.']],
   year: (s, j) => { if (j.skill.block > 70) { j.performance = clamp(j.performance - 9, 0, 100); return 'Nothing has come for months. You have cleaned everything.'; } } });
 
+spec('sales', { careers: ['retail', 'callcentre', 'hairdresser', 'sales', 'realtor'], title: 'Your customers',
+  meters: [['charm', 'Charm', 35, -1], ['regulars', 'Regulars', 20, -2], ['target', 'Targets met', 35, -3]],
+  actions: [
+    ['pitch', 'Go for the big sale', 'It is all in the pause.', 'charm', { target: 10, money: 2500, output: 8, win: 1 }, 'You stopped talking at exactly the right moment.', { target: -5, stress: 4, win: -1 }, 'You talked them into it, and then out of it.'],
+    ['honest', 'Talk someone out of buying', 'They did not need it.', null, { regulars: 11, karma: 4, target: -2 }, 'She came back with her sister, her mother and a list.'],
+    ['floor', 'Sort out the floor', 'Dust, labels, one mystery box.', null, { output: 6, boss: 5 }, 'You found eleven things nobody knew you sold.'],
+    ['complaint', 'Take the worst complaint', 'He has brought a folder.', 'charm', { boss: 7, regulars: 6, progress: 7 }, 'By the end he was showing you photographs of his boat.', { stress: 7 }, 'He read you the whole folder.']] });
+
+spec('haul', { careers: ['warehouse', 'driver', 'trucker', 'postal', 'farmhand', 'cleaner'], title: 'The round',
+  meters: [['pace', 'Pace', 40, -2], ['care', 'Care', 40, -1], ['ache', 'Aches', 10, 5, true]],
+  actions: [
+    ['double', 'Take a double shift', 'Extra pay, extra everything.', null, { money: 2600, pace: 6, ache: 12, boss: 5 }, 'You saw both sunrises.'],
+    ['short', 'Find a better way round', 'Nobody has looked at it in years.', 'smarts', { pace: 9, output: 8, progress: 9, win: 1 }, 'It saved forty minutes a day. They named it after somebody else.', { stress: 3, win: -1 }, 'There was a reason nobody went that way.'],
+    ['check', 'Check on someone on your round', 'The curtains had not moved.', null, { care: 9, karma: 7 }, 'She had fallen on Tuesday. It was Wednesday. You were in time.'],
+    ['stretch', 'Look after your back', 'It is the only one you get.', null, { ache: -22, health: 2 }, 'You lift with your knees now, and tell everyone about it.']],
+  year: (s, j) => { if (j.skill.ache > 65) { adjust(s, { health: -3 }); return 'You made a noise getting out of a chair.'; } } });
+
+spec('care', { careers: ['carer', 'social'], title: 'Your people',
+  meters: [['trust', 'Trust', 35, -1], ['skill', 'Know-how', 30, -1], ['weight', 'The weight of it', 20, 7, true]],
+  actions: [
+    ['visit', 'Make the difficult visit', 'Nobody answers at first.', 'trust', { trust: 8, output: 7, progress: 9, win: 1 }, 'The door opened as wide as the chain. It was enough.', { weight: 9, win: -1 }, 'You left a card. You drove past again on the way home.'],
+    ['fight', 'Fight the office for them', 'Form nineteen, again.', 'smarts', { trust: 9, karma: 6, boss: -3 }, 'They got the flat. It has a window that opens.', { stress: 6 }, 'They lost form nineteen.'],
+    ['learn', 'Do the training', 'Two days, one very good sandwich.', null, { skill: 10, progress: 5 }, 'One sentence of it changed how you knock on doors.'],
+    ['letgo', 'Leave work at work', 'Harder than it sounds.', null, { weight: -25, stress: -7 }, 'You sat in the car until the song ended, and went in as yourself.']],
+  year: (s, j) => { if (j.skill.weight > 70) { adjust(s, { stress: 6, happiness: -5 }); return 'You carry all of them home with you now.'; } } });
+
+spec('office', { careers: ['office', 'hr', 'projects', 'civil', 'planner', 'diplomat'], title: 'The building',
+  meters: [['order', 'Getting things done', 35, -2], ['allies', 'People who owe you', 25, -2], ['paper', 'Paperwork', 25, 6, true]],
+  actions: [
+    ['deliver', 'Land something big on time', 'It has never been done.', 'order', { order: 7, output: 9, progress: 10, win: 1 }, 'It was finished on the day it was meant to be. People came to look.', { stress: 6, paper: 8, win: -1 }, 'It was finished in the sense that everyone stopped.'],
+    ['favour', 'Do a quiet favour', 'Do not mention it. They will.', null, { allies: 10, karma: 2 }, 'Three months later a door opened before you knocked.'],
+    ['meeting', 'Say the true thing in the meeting', 'Everyone is thinking it.', 'happiness', { boss: 8, allies: 6, progress: 6 }, 'There was a silence, and then somebody said, "Thank you."', { boss: -7 }, 'There was a silence. It is still going on.'],
+    ['clear', 'Clear the desk', 'All of it. Even the bottom drawer.', null, { paper: -28, stress: -4 }, 'You found a letter from 2009, and answered it.']],
+  year: (s, j) => { if (j.skill.paper > 75) { j.performance = clamp(j.performance - 7, 0, 100); return 'You can no longer see your desk, or be seen from it.'; } } });
+
+spec('board', { careers: ['consultant', 'executive'], title: 'The top floor',
+  choose: { title: 'What are you known for?', options: [['growth', 'Growth', 'More. Of everything.', 1.12], ['rescue', 'Rescues', 'They ring you when it is on fire.', 1.2], ['people', 'People', 'They would follow you out of a window.', 1], ['cuts', 'Cuts', 'The room goes quiet when you come in.', 1.25]] },
+  meters: [['vision', 'Judgement', 35, -1], ['boardm', 'The board', 45, -3], ['staff', 'The staff', 45, -2]],
+  actions: [
+    ['bet', 'Bet the year on one idea', 'Yours.', 'vision', { vision: 7, boardm: 10, money: 20000, progress: 12, win: 1 }, 'They called it obvious, afterwards. It is the best thing they can call it.', { boardm: -14, stress: 9, win: -1 }, 'It is taught now, as an example.'],
+    ['walk', 'Walk the floors', 'Without a camera.', null, { staff: 10, vision: 4 }, 'The night cleaner told you what was wrong with the company. He was right.'],
+    ['cut', 'Cut a tenth', 'It is a number. They have names.', null, { boardm: 9, staff: -14, karma: -7, output: 8 }, 'You signed them one at a time. It took all day. You thought it should.'],
+    ['dinner', 'Dinner with the chair', 'Fish, and a question with no question mark.', 'looks', { boardm: 9, boss: 6 }, 'You both agreed about someone who was not there.', { boardm: -5 }, 'You agreed about someone who was, it turned out, there.']],
+  year: (s, j) => { if (j.skill.boardm < 20 && chance(0.35)) { j.warnings++; return 'The board has started to meet without telling you.'; } } });
+
+spec('lab', { careers: ['labtech', 'scientist', 'ecologist'], title: 'The work',
+  choose: { title: 'Choose your question', options: [['cure', 'Something that heals', 'Slow, and full of forms.', 1.1], ['stars', 'Something enormous', 'Nobody will use it. Everyone will look up.', 0.95], ['industry', 'Something that sells', 'There is a very good canteen.', 1.25], ['wild', 'Something alive', 'It bites.', 0.95]] },
+  meters: [['method', 'Method', 35, -1], ['papers', 'Name in the field', 10, -2], ['grant', 'Funding', 35, -7]],
+  actions: [
+    ['experiment', 'Run the big experiment', 'Nine months, one answer.', 'method', { method: 6, papers: 12, progress: 10, happiness: 5, win: 1 }, 'You were the only person in the world who knew. You waited an hour before you told anyone.', { method: 5, happiness: -4, win: -1 }, 'It was the fridge. The fridge had been off since March.'],
+    ['apply', 'Write the grant', 'Sixty pages about why.', 'smarts', { grant: 24, progress: 5 }, 'They gave you all of it, and a pen.', { stress: 6 }, 'Reviewer two did not care for it.'],
+    ['fudge', 'Tidy up a number', 'It is nearly true.', 'crime', { papers: 14, karma: -9, progress: 8 }, 'Nobody checked. That is the worst part.', { papers: -16, boss: -18, karma: -9 }, 'A student in another country checked.'],
+    ['teach', 'Explain it to children', 'They ask better questions.', null, { papers: 3, karma: 4, happiness: 4 }, '"But why?" she said, nine times, and by the ninth you did not know either.']],
+  year: (s, j) => { if (j.skill.grant < 10) { j.performance = clamp(j.performance - 9, 0, 100); return 'There is no money left for glassware. You are washing the old ones.'; } } });
+
+spec('air', { careers: ['pilot', 'cabin'], title: 'In the air',
+  choose: { title: 'Choose your routes', options: [['short', 'Short hops', 'Home for dinner. Six landings.', 1], ['long', 'Long haul', 'You are never sure what day it is.', 1.15], ['cargo', 'Cargo', 'Roses do not complain.', 1.08], ['private', 'Private jets', 'They are four hours late and it is your fault.', 1.2]] },
+  meters: [['hours', 'Flying hours', 20, 0], ['calm', 'Calm', 45, -1], ['jet', 'Jet lag', 20, 8, true]],
+  actions: [
+    ['storm', 'Fly through the bad one', 'There is always one.', 'calm', { hours: 8, calm: 7, output: 9, progress: 9, win: 1 }, 'You put it down like a cup on a saucer. Somebody clapped. For once it was fair.', { stress: 10, calm: -6, win: -1 }, 'You went around twice. Nobody was hurt. Your hands shook in the hotel.'],
+    ['extra', 'Take the extra rota', 'Someone has a wedding.', null, { hours: 10, money: 5000, jet: 14 }, 'You had breakfast three times and dinner never.'],
+    ['sim', 'Ask for more simulator time', 'Everything fails, on purpose.', null, { calm: 9, progress: 5 }, 'Both engines, at night, over water. You were almost bored.'],
+    ['ground', 'Ask for a month on the ground', 'Trees. A bed that does not move.', null, { jet: -32, stress: -7, happiness: 3 }, 'You slept through a whole Tuesday, in the same country as your shoes.']],
+  year: (s, j) => { if (j.skill.jet > 75) { adjust(s, { health: -3, happiness: -3 }); return 'You woke in the dark and did not know which hotel, or which ocean.'; } } });
+
 /* ---------------- Engine ---------------- */
+
+function specAverage(d, job) {
+  const good = d.meters.filter(m => !m[4]);
+  return good.reduce((t, m) => t + job.skill[m[0]], 0) / good.length;
+}
 
 function ensureSpec(job) {
   const d = specOf(job);
@@ -200,9 +270,7 @@ registerSystem({
     if (!d) return;
     for (const [id, , , drift] of d.meters) j.skill[id] = clamp(j.skill[id] + (drift || 0), 0, 100);
     // A strong record moves you up faster.
-    const good = d.meters.filter(m => !m[4]);
-    const avg = good.reduce((t, m) => t + j.skill[m[0]], 0) / good.length;
-    j.progress = clamp(Math.round(j.progress + (avg - 35) / 8), 0, 100);
+    j.progress = clamp(Math.round(j.progress + (specAverage(d, j) - 35) / 8), 0, 100);
     const line = d.year && d.year(s, j);
     if (line) log(s, line, 'career');
   }

@@ -30,11 +30,14 @@ function jobBlockers(s, c) {
   const out = [];
   const min = Math.min(c.minAge || 16, c.teen ? 15 : 99);
   if (p.age < min) out.push(`Needs age ${min}`);
+  if (c.oldest && p.age > c.oldest && !(p.careerYears || {})[c.id]) out.push(`They do not take new people after ${c.oldest}`);
   if (c.req === 'highschool' && e.level === 'none') out.push('Needs a high school diploma');
   if (c.req === 'college' && e.level !== 'college') out.push('Needs a college degree');
   else if (c.req === 'college' && c.majors && !c.majors.includes(e.major)) out.push(`Needs a degree in ${c.majors.slice(0, 3).map(id => MAJORS.find(m => m.id === id).label).join(' or ')}`);
   if (c.minTier && e.level === 'college' && (e.place ? PLACES_BY_ID[e.place].tier : 2) < c.minTier && !(e.postgrad || []).length) out.push('Needs a stronger university, or a postgraduate degree');
-  if (c.postgrad && !(e.postgrad || []).includes(c.postgrad) && !(e.postgrad || []).includes('doctorate')) out.push(`Needs ${POSTGRAD_BY_ID[c.postgrad].label.toLowerCase()}`);
+  // A doctorate stands in for a master's, never for a professional school. Years at the top stand in for an MBA.
+  const stands = (c.postgrad === 'masters' && (e.postgrad || []).includes('doctorate')) || (c.postgrad === 'mba' && (p.bestLevel || 0) >= 4);
+  if (c.postgrad && !(e.postgrad || []).includes(c.postgrad) && !stands) out.push(`Needs ${POSTGRAD_BY_ID[c.postgrad].label.toLowerCase()}`);
   if (c.cert && !(e.certs || []).includes(c.cert)) out.push(`Needs the ${CERTS_BY_ID[c.cert].label.toLowerCase()} certificate`);
   if (c.cleanRecord && p.crime.record > 0) out.push('Needs a clean criminal record');
   for (const [k, stat, name] of [['minSmarts', 'smarts', 'Smarts'], ['minCreative', 'creative', 'Creative'], ['minFitness', 'fitness', 'Fitness'], ['minLooks', 'looks', 'Looks']]) {
@@ -58,8 +61,14 @@ function refreshJobBoard(s) {
   const size = young ? 5 : Math.round(12 + economyOf(s).score / 4);
   const open = pool.filter(c => !jobBlockers(s, c).length);
   // At least three you could get, and always one that uses your degree.
-  const picks = open.filter(c => c.majors && c.majors.includes(p.education.major)).slice(0, 3);
-  for (const c of open) if (picks.length < 6 && !picks.includes(c)) picks.push(c);
+  const next = CAREER_PATHS.filter(x => ((p.careerYears || {})[x[0]] || 0) >= x[1]).map(x => x[2]);
+  const useful = c => (c.majors || c.course || []).includes(p.education.major) || next.includes(c.id);
+  const picks = open.filter(useful).slice(0, 4);
+  // The same job somewhere else, and one goal that is just out of reach.
+  if (p.job && !p.job.partTime) { const same = CAREERS_BY_ID[p.job.careerId]; if (!picks.includes(same)) picks.push(same); }
+  const goal = pool.find(c => next.includes(c.id) && !picks.includes(c));
+  if (goal) picks.push(goal);
+  for (const c of open) if (picks.length < 9 && !picks.includes(c)) picks.push(c);
   for (const c of pool) if (picks.length < size && !picks.includes(c)) picks.push(c);
   s.jobBoard = picks.map(c => ({ careerId: c.id, partTime: young, employer: pick(EMPLOYERS[c.field]) }));
 }
@@ -76,6 +85,8 @@ function hireChance(s, c, partTime, score) {
   if (e.postgrad && e.postgrad.length) v += 5;
   if (p.interns && p.interns[c.field] >= p.age) v += 25;
   v -= p.crime.record * 8 + (p.law && p.law.heat > 40 ? 10 : 0);
+  if (startLevel(s, c).level) v += 8;
+  if ((c.course || []).includes(e.major)) v += 12;
   if (partTime) v += 25;
   return Math.round(clamp(v, 5, 96));
 }
@@ -117,7 +128,7 @@ function applyBlocker(s, idx) {
   const post = s.jobBoard[idx];
   if (!post) return 'That opening is gone.';
   if (p.prison) return 'Not from in here.';
-  if (p.education.enrolled && !post.partTime) return 'You can only work part-time while you study.';
+  if (p.education.enrolled && !p.education.evening && !post.partTime) return 'You can only work part-time while you study.';
   if (usedThisYear(s, 'apply_' + post.careerId)) return "You've already applied there this year.";
   if ((s.applied || 0) >= 4) return 'Four applications a year is enough for anyone. Try again next year.';
   const b = meetsJobRequirements(s, CAREERS_BY_ID[post.careerId]);
@@ -145,14 +156,27 @@ function applyForJob(s, idx, score) {
   return { ok: true, title: 'You start Monday', text };
 }
 
+// Where you would start, and why. The same job keeps your level; related
+// work, a course or a degree can save you the first steps.
+function startLevel(s, c) {
+  const p = s.person;
+  const years = p.careerYears || {};
+  let best = { level: 0, why: '' };
+  const offer = (level, why) => { if (level > best.level) best = { level, why }; };
+  if (p.peak && p.peak[c.id]) offer(p.peak[c.id], 'you have done this job before');
+  for (const [from, need, to, level] of CAREER_PATHS) if (to === c.id && (years[from] || 0) >= need) offer(level, `your ${Math.floor(years[from])} years as a ${CAREERS_BY_ID[from].name.toLowerCase()} count`);
+  if (c.course && c.course.includes(p.education.major) && p.education.level === 'college') offer(1, 'your course counts as the apprenticeship');
+  if (c.fast && p.education.level === 'college') offer(c.fast, 'graduates start higher');
+  if (!c.postgrad && ((p.experience || {})[c.field] || 0) >= 6) offer(1, `you know ${JOB_FIELDS[c.field].toLowerCase()} work`);
+  return best;
+}
 function startJob(s, c, post) {
   const p = s.person;
   const prev = p.job;
   if (prev) endJob(s, 'left for something new');
-  const known = (p.experience || {})[c.field] || 0;
-  // Experience in the field lets you start higher up.
-  const level = post.partTime ? 0 : clamp(Math.floor(known / 4), 0, 3);
-  p.job = freshJob(c, { level, partTime: !!post.partTime, employer: post.employer });
+  const level = post.partTime ? 0 : startLevel(s, c).level;
+  const samePay = prev && !prev.partTime && prev.careerId === c.id ? (prev.raise || 1) * (1 + rand(3, 12) / 100) : 1;
+  p.job = freshJob(c, { level, raise: samePay, partTime: !!post.partTime, employer: post.employer });
   adjust(s, { happiness: 6 });
   log(s, `You started work as ${jobTitle(p.job)} at ${post.employer}, on ${fmtMoney(jobSalary(p.job))} a year.`, 'career');
 }
@@ -167,9 +191,15 @@ function freshTeam() {
     return { role, first: firstNameFor(gender), last: pick(LAST_NAMES), bond: role === 'rival' ? rand(20, 45) : rand(40, 65) };
   });
 }
+function notePeak(p) {
+  if (!p.job || p.job.partTime) return;
+  p.peak[p.job.careerId] = Math.max(p.peak[p.job.careerId] || 0, p.job.level);
+  p.bestLevel = Math.max(p.bestLevel || 0, p.job.level);
+}
 function endJob(s, why) {
   const p = s.person;
   if (!p.job) return;
+  notePeak(p);
   p.workHistory.push({ title: jobTitle(p.job), employer: p.job.employer, years: p.job.years, pay: jobSalary(p.job), why });
   if (p.workHistory.length > 12) p.workHistory.shift();
   p.job = null;
@@ -232,6 +262,20 @@ registerAct('work', (s, id) => {
   return { ok: true, title: a.label, text: `${text}${d[0] ? ` Output ${d[0] > 0 ? '+' : ''}${Math.round(d[0])}.` : ''}${d[1] ? ` Promotion progress +${Math.round(d[1])}.` : ''}` };
 });
 
+// The last two steps have to be earned, not waited for. Returns what is missing.
+function promotionGate(s) {
+  const j = s.person.job;
+  const c = CAREERS_BY_ID[j.careerId];
+  const need = Math.max(1, Math.ceil(c.pace[j.level] * 0.8));
+  if (j.levelYears < need) return `Needs ${need} year${need > 1 ? 's' : ''} at this level. You have ${j.levelYears}.`;
+  if (j.level === 3 && j.performance < 70 && j.bond < 70) return 'Needs output of 70, or the boss on your side at 70.';
+  if (j.level === 4) {
+    if (j.performance < 78) return `The top job needs output of 78. Yours is ${Math.round(j.performance)}.`;
+    const d = typeof ensureSpec === 'function' ? ensureSpec(j) : null;
+    if (d) { const avg = specAverage(d, j); if (avg < 58) return `The top job needs a stronger record. Your average below is ${Math.round(avg)} of 58.`; }
+  }
+  return null;
+}
 function promotionOdds(s) {
   const j = s.person.job;
   return Math.round(clamp(j.progress * 0.5 + j.performance * 0.25 + (j.bond - 50) / 3 + (economyOf(s).score - 55) / 5, 5, 92));
@@ -244,12 +288,12 @@ registerPopup('promotion', s => {
   return {
     title: 'Ask for promotion', text: top ? 'There is nothing above you but the roof.' : `Next: ${c.ladder[j.level + 1]}, from ${fmtMoney(c.salary[j.level + 1])}. Progress ${Math.round(j.progress)} of 100, output ${Math.round(j.performance)}.`, meter: j.progress || 1,
     options: top ? [] : [{ label: 'Make your case', desc: `About a ${promotionOdds(s)}% chance. A no costs you some standing.`, act: 'promotion_ask', args: [],
-      locked: usedThisYear(s, 'work_promo') ? 'You asked this year.' : j.progress < 50 ? 'Needs progress of 50. Good work builds it every year.' : null }]
+      locked: usedThisYear(s, 'work_promo') ? 'You asked this year.' : j.progress < 50 ? 'Needs progress of 50. Good work builds it every year.' : promotionGate(s) }]
   };
 });
 registerAct('promotion_ask', s => {
   const j = s.person.job;
-  if (!j || usedThisYear(s, 'work_promo') || j.progress < 50) return null;
+  if (!j || usedThisYear(s, 'work_promo') || j.progress < 50 || promotionGate(s)) return null;
   markUsed(s, 'work_promo');
   if (rand(1, 100) <= promotionOdds(s)) { promote(s); return { ok: true, title: 'Promoted', text: `You are now ${jobTitle(j)} on ${fmtMoney(jobSalary(j))} a year. The chair is worse. The door is better.` }; }
   j.progress = clamp(j.progress - 15, 0, 100);
@@ -267,6 +311,7 @@ function promote(s) {
   j.progress = 0;
   j.raise = Math.max(1, (j.raise || 1) * 0.94);
   if (jobSalary(j) < before) j.raise *= before / jobSalary(j);
+  notePeak(s.person);
   if (j.level === c.ladder.length - 1) s.person.topJob = jobTitle(j);
   adjust(s, { happiness: 9 });
   log(s, `You were promoted to ${jobTitle(j)}, on ${fmtMoney(jobSalary(j))} a year.`, 'career');
@@ -423,20 +468,22 @@ function yearWork(s) {
   }
   p.workYears = (p.workYears || 0) + 1;
   p.experience[c.field] = (p.experience[c.field] || 0) + (j.partTime ? 0.5 : 1);
+  p.careerYears[c.id] = (p.careerYears[c.id] || 0) + (j.partTime ? 0.5 : 1);
+  if (c.cleanRecord && p.crime.record > 0 && !j.partTime) { loseJob(s, `Your employer found your criminal record. You are no longer ${/^[AEIOU]/.test(jobTitle(j)) ? 'an' : 'a'} ${jobTitle(j).toLowerCase()}.`, 'dismissed'); return; }
   j.years++;
   j.levelYears++;
   const drag = p.stats.stress > 75 ? 6 : 0;
   j.performance = clamp(Math.round(j.performance + (58 - j.performance) * 0.12 + rand(-6, 6) + (p.stats.smarts - 50) / 20 - drag - (j.burnout > 70 ? 8 : 0)), 0, 100);
   j.burnout = clamp(j.burnout - 6 + (p.stats.stress > 65 ? 12 : 0) - (j.hours === 'home' ? 4 : j.hours === 'four' ? 10 : 0), 0, 100);
   adjust(s, { stress: c.stress - 2 - (j.partTime ? 1 : 0) - (j.hours === 'four' ? 3 : j.hours === 'home' ? 1 : 0) });
-  if (!j.partTime) j.progress = clamp(Math.round(j.progress + (j.performance - 35) / 4 + (j.hours === 'home' ? -3 : 0)), 0, 100);
+  if (!j.partTime && j.level < c.pace.length) j.progress = clamp(Math.round(j.progress + 100 / c.pace[j.level] * clamp(0.15 + j.performance / 95, 0.2, 1.15) + (j.hours === 'home' ? -3 : 0)), 0, 100);
   j.team.forEach(t => { t.bond = clamp(t.bond - 3, 0, 100); });
   // Pension: your share comes out of pay in yearMoney.
   if (!j.partTime && j.pension > 0) p.pensionPot = Math.round((p.pensionPot || 0) * 1.05 + jobSalary(j) * (j.pension + 3) / 100);
   else if (p.pensionPot) p.pensionPot = Math.round(p.pensionPot * 1.05);
   // A raise for good work, when there is money about.
   if (j.performance >= 68 && chance(0.5 * economyFactor(s))) { const r = rand(2, 5); j.raise = (j.raise || 1) * (1 + r / 100); }
-  if (!j.partTime && j.progress >= 100 && j.levelYears >= 2 && j.level < c.ladder.length - 1 && chance(0.55)) promote(s);
+  if (!j.partTime && j.progress >= 100 && j.level < c.ladder.length - 1 && !promotionGate(s) && chance(0.5)) promote(s);
   // Losing it: bad work, or bad times.
   if (j.performance < 25) {
     j.warnings++;
@@ -464,13 +511,32 @@ function ensureWork(s) {
   p.interns = p.interns || {};
   p.pensionPot = p.pensionPot || 0;
   p.workYears = p.workYears || (p.job ? p.job.years : 0);
+  p.careerYears = p.careerYears || (p.job ? { [p.job.careerId]: p.job.years } : {});
+  p.peak = p.peak || {};
+  p.bestLevel = p.bestLevel || 0;
   s.jobBoard = (s.jobBoard || []).filter(x => CAREERS_BY_ID[x.careerId]);
   s.jobBoard.forEach(x => { x.employer = x.employer || pick(EMPLOYERS[CAREERS_BY_ID[x.careerId].field]); });
   if (p.job && !CAREERS_BY_ID[p.job.careerId]) p.job = null;
   // Three-level jobs from before this phase become levels 1, 3 and 5.
+  if (p.job && p.job.v) notePeak(p);
   if (p.job && !p.job.v) p.job = freshJob(CAREERS_BY_ID[p.job.careerId], Object.assign({}, p.job, { level: [0, 2, 4][p.job.level] || 0, v: 2 }));
 }
 registerSystem({ id: 'work', order: 8, init: ensureWork, migrate: ensureWork, heir: (oldS, ns) => ensureWork(ns) });
+
+/* ---------------- Where a job leads ---------------- */
+
+registerPopup('career_map', (s, id) => {
+  const c = CAREERS_BY_ID[id];
+  if (!c) return null;
+  const p = s.person;
+  const j = p.job && p.job.careerId === id ? p.job : null;
+  const ladder = c.ladder.map((t, i) => `<div class="kv"><span class="${j && j.level === i ? '' : 'muted'}">${j && j.level === i ? '<b>You are here:</b> ' : ''}${t}</span><span>${fmtMoney(c.salary[i])}</span></div>`).join('');
+  const years = (p.careerYears || {})[id] || 0;
+  const out = CAREER_PATHS.filter(x => x[0] === id);
+  const total = c.pace.reduce((a, b) => a + b, 0);
+  return { title: `${c.name}: the path`, text: `About ${c.pace[0]} years to the first step, and around ${total} to the top for someone very good. The last two steps need strong work, not just time.`, html: `${ladder}${out.length ? '<h3 style="margin-top:14px">It can lead to</h3>' : ''}`,
+    options: out.map(([, need, to, level]) => { const t = CAREERS_BY_ID[to]; const miss = jobBlockers(s, t); return { label: `${t.name}, starting as ${t.ladder[level].toLowerCase()}`, desc: `After ${need} years here (you have ${Math.floor(years)}). ${miss.length ? `Also: ${miss.join('. ')}.` : 'You have everything else.'}`, act: 'popup_open', args: ['career_map', to] }; }) };
+});
 
 /* ---------------- The Career screen ---------------- */
 
@@ -491,6 +557,7 @@ function renderCareer() {
     html += `<div class="card"><h2>${esc(jobTitle(j))}</h2><div class="muted">${esc(cap(j.employer))}, ${JOB_FIELDS[c.field].toLowerCase()}</div>
       ${kv('Pay before tax', `${fmtMoney(jobSalary(j))} a year`)}${kv('Time here', `${j.years} year${j.years === 1 ? '' : 's'}`)}
       ${statBar('Output', j.performance)}${j.partTime ? '' : statBar('Progress to promotion', j.progress)}${statBar('Boss', j.bond)}${statBar('Burnout', j.burnout, true)}
+      ${j.partTime ? '' : `<div class="row wrap">${actBtn('Where this leads', 'popup_open', ['career_map', j.careerId])}</div>`}
       ${j.warnings ? `<div class="warn small">You have ${j.warnings} warning${j.warnings > 1 ? 's' : ''}.</div>` : ''}</div>
       ${typeof renderSpecialism === 'function' && !j.partTime ? renderSpecialism(G) : ''}
       <div class="card"><h2>This year at work</h2><div class="opts">${Object.entries(WORK_ACTIONS).map(([id, a]) => act(id, a)).join('')}
@@ -520,9 +587,10 @@ function renderJobBoard() {
     <div class="chips" style="margin:8px 0">${chip(BOARD_FIELD === 'all', 'Any field', 'uiBoard(\'field\', \'all\')')}${fields.map(f => chip(BOARD_FIELD === f, JOB_FIELDS[f], `uiBoard('field', '${f}')`)).join('')}</div>
     <div class="opts">${shown.map(({ x, i, c, b }) => {
       const k = x.partTime ? 0.4 : 1;
-      const used = usedThisYear(G, 'apply_' + c.id) ? 'You applied this year.' : p.education.enrolled && !x.partTime ? 'Only part-time work while you study.' : null;
-      return optionButton({ label: `${x.partTime ? 'Part-time ' : ''}${x.partTime ? c.name.toLowerCase() : c.name}`, desc: `${cap(x.employer)}. Steady: ${c.stability >= 75 ? 'very' : c.stability >= 50 ? 'fairly' : 'not very'}.`, act: 'apply', args: [i],
-        fx: [[`${fmtMoney(c.salary[0] * k)} to start`], ...(x.partTime ? [] : [[`${fmtMoney(c.salary[c.salary.length - 1])} at the top`]])], locked: b.length ? `${b.join('. ')}.` : used });
+      const start = x.partTime ? { level: 0, why: '' } : startLevel(G, c);
+      const used = usedThisYear(G, 'apply_' + c.id) ? 'You applied this year.' : p.education.enrolled && !p.education.evening && !x.partTime ? 'Only part-time work while you study.' : null;
+      return optionButton({ label: `${x.partTime ? 'Part-time ' : ''}${x.partTime ? c.name.toLowerCase() : c.name}`, desc: `${cap(x.employer)}. Steady: ${c.stability >= 75 ? 'very' : c.stability >= 50 ? 'fairly' : 'not very'}.${start.level ? ` You would start as ${c.ladder[start.level].toLowerCase()}: ${start.why}.` : ''}`, act: 'apply', args: [i],
+        fx: [[`${fmtMoney(c.salary[start.level] * k)} to start`], ...(x.partTime ? [] : [[`${fmtMoney(c.salary[c.salary.length - 1])} at the top`]])], locked: b.length ? `${b.join('. ')}.` : used });
     }).join('') || '<div class="muted">Nothing here right now. Try "Show all" to see what you could work toward.</div>'}</div>
     ${p.age >= 17 && p.age <= 28 ? `<div class="row wrap">${actBtn('Internships', 'popup_open', ['internships'])}</div>` : ''}</div>`;
 }

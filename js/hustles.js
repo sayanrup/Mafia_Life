@@ -5,7 +5,7 @@
      skills: {}, crowd, rep, burnout, work: { name, progress, quality },
      works: [{ name, result, age, tail }], earned, years, paused,
      office, raised, stake }] }
-   At most four in a lifetime. Six moves a year each. Hours a week over
+   At most four in a lifetime. Six moves a year each, and each option once a year. Hours a week over
    60 (job, studies and hustles together) wear you out.
    ============================================================ */
 
@@ -128,9 +128,11 @@ registerAct('hustle_work', (s, id, what) => {
   const d = HUSTLES_BY_ID[id];
   if (!h || h.paused) return null;
   const w = h.work;
-  if (what === 'rest') { if (!useHustleMove(s, id)) return null; h.burnout = clamp(h.burnout - 25, 0, 100); adjust(s, { stress: -6 }); return { ok: true, title: 'A rest', text: 'You did something with no point to it at all. Burnout -25.' }; }
+  // One press a year for everything, so each has to be worth a year.
+  if (what !== 'drop' && usedThisYear(s, `hu_${id}_${what}`)) return null;
+  if (what === 'rest') { if (!useHustleMove(s, id, 'rest')) return null; h.burnout = clamp(h.burnout - 35, 0, 100); adjust(s, { stress: -6 }); return { ok: true, title: 'A rest', text: 'You did something with no point to it at all. Burnout -35.' }; }
   if (what === 'start') {
-    if (w || !useHustleMove(s, id)) return null;
+    if (w || !useHustleMove(s, id, 'start')) return null;
     const used = h.works.map(x => x.name);
     const free = d.work.names.filter(n => !used.includes(n));
     const name = free.length ? pick(free) : `${pick(d.work.names)}, again`;
@@ -140,19 +142,18 @@ registerAct('hustle_work', (s, id, what) => {
   if (!w) return null;
   const tired = h.burnout > 70 ? 0.5 : 1;
   if (what === 'push') {
-    if (!useHustleMove(s, id)) return null;
-    const g = Math.round((18 + skillAvg(d, h) / 6 + rand(-4, 6)) * tired);
+    if (!useHustleMove(s, id, 'push')) return null;
+    const g = Math.round((24 + skillAvg(d, h) / 7 + rand(-4, 6)) * tired);
     w.progress = clamp(w.progress + g, 0, 100);
-    h.burnout = clamp(h.burnout + 7, 0, 100);
-    const k = pick(d.skills)[0];
-    h.skills[k] = clamp(h.skills[k] + rand(1, 2), 0, 100);
+    h.burnout = clamp(h.burnout + 14, 0, 100);
+    for (const k of d.skills) h.skills[k[0]] = clamp(h.skills[k[0]] + rand(1, 2), 0, 100);
     return { ok: true, title: w.name, text: `${pick(['It moved.', 'Slowly, and then all at once.', 'You looked up and it was dark.', 'Two good days, one bad one.'])} Progress +${g}.` };
   }
   if (what === 'polish') {
-    if (!useHustleMove(s, id)) return null;
-    const g = Math.round((8 + skillAvg(d, h) / 7 + rand(-2, 4)) * tired * (1.2 - w.quality / 130));
+    if (!useHustleMove(s, id, 'polish')) return null;
+    const g = Math.round((12 + skillAvg(d, h) / 9 + rand(-3, 4)) * tired * (1.2 - w.quality / 130));
     w.quality = clamp(w.quality + Math.max(1, g), 0, 100);
-    h.burnout = clamp(h.burnout + 5, 0, 100);
+    h.burnout = clamp(h.burnout + 9, 0, 100);
     return { ok: true, title: w.name, text: `${pick(['It was better in the morning, which is rare.', 'You took out the clever part.', 'Something small, moved a little to the left.'])} Quality +${Math.max(1, g)}.` };
   }
   if (what === 'release') return id === 'politics' ? standForOffice(s, h, d) : releaseWork(s, h, d);
@@ -296,18 +297,19 @@ function renderHustleCard(h) {
   if (h.paused) return `${head}<div class="row wrap">${actBtn('Go back to it', 'hustle_pause', [h.id])}${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
   const left = hustleMoves(G, h.id);
   const none = left <= 0 ? 'No moves left this year.' : null;
+  const did = k => usedThisYear(G, `hu_${h.id}_${k}`) ? 'Done this year.' : null;
   const w = h.work;
   const goal = h.id === 'politics' ? d.ladder[h.office + 1] : null;
   const o = [];
-  if (!w) o.push(optionButton({ label: d.work.start, desc: h.id === 'politics' && goal ? `Next office: ${goal[0]}.` : `Every ${d.work.noun} starts here.`, act: 'hustle_work', args: [h.id, 'start'], locked: h.id === 'politics' && !goal ? 'You have reached the top.' : none }));
+  if (!w) o.push(optionButton({ label: d.work.start, desc: h.id === 'politics' && goal ? `Next office: ${goal[0]}.` : `Every ${d.work.noun} starts here.`, act: 'hustle_work', args: [h.id, 'start'], locked: h.id === 'politics' && !goal ? 'You have reached the top.' : did('start') || none }));
   else {
-    if (w.progress < 100) o.push(optionButton({ label: d.work.push, desc: 'Progress. You can do this more than once.', act: 'hustle_work', args: [h.id, 'push'], locked: none }));
-    o.push(optionButton({ label: d.work.polish, desc: 'Quality. This is where good ones come from.', act: 'hustle_work', args: [h.id, 'polish'], locked: none }));
+    if (w.progress < 100) o.push(optionButton({ label: d.work.push, desc: 'A year of steady progress.', act: 'hustle_work', args: [h.id, 'push'], locked: did('push') || none }));
+    o.push(optionButton({ label: d.work.polish, desc: 'Quality. This is where good ones come from.', act: 'hustle_work', args: [h.id, 'polish'], locked: did('polish') || none }));
     o.push(optionButton({ label: d.work.release, desc: w.progress >= 100 ? 'It is ready. Are you?' : '', act: 'hustle_work', args: [h.id, 'release'], locked: w.progress < 100 ? `${Math.round(w.progress)}% finished.` : none }));
     o.push(optionButton({ label: 'Abandon it', desc: 'Not everything needs to be finished.', act: 'hustle_work', args: [h.id, 'drop'] }));
   }
   for (const m of d.moves) o.push(optionButton({ label: m[1], desc: m[2], act: 'hustle_do', args: [h.id, m[0]], fx: m[4].money < 0 ? [[fmtMoney(-m[4].money), 'cost']] : m[4].heat ? [['Heat', 'down']] : [], locked: usedThisYear(G, `hu_${h.id}_${m[0]}`) ? 'Done this year.' : m[4].money < 0 && G.person.money < -m[4].money ? `Needs ${fmtMoney(-m[4].money)}.` : none }));
-  o.push(optionButton({ label: 'Rest', desc: 'Burnout -25.', act: 'hustle_work', args: [h.id, 'rest'], locked: h.burnout < 5 ? 'You are fresh.' : none }));
+  o.push(optionButton({ label: 'Rest', desc: 'Burnout -35.', act: 'hustle_work', args: [h.id, 'rest'], locked: did('rest') || (h.burnout < 5 ? 'You are fresh.' : none) }));
   return `${head}${kvRow('Next', next ? `${next[1]} at ${next[0].toLocaleString('en-US')} ${d.crowd}` : goal ? `${goal[0]}, ${fmtMoney(goal[1])} a year` : 'Nothing above this')}
     ${h.id === 'startup' ? kvRow('Company value', `${fmtMoney(startupValue(h))}, you own ${h.stake}%`) : ''}
     ${d.skills.map(k => statBar(k[1], h.skills[k[0]])).join('')}${statBar('Reputation', h.rep)}${h.id === 'politics' ? statBar('Support', h.support) : ''}${statBar('Burnout', h.burnout, true)}

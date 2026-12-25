@@ -6,7 +6,7 @@
    s.homeMarket = [{ id, name, tier, kind, area, price, cond, fault, deal }]
    person.homes = [{ id, name, tier, kind, area, value, mortgage, rate,
      years, rented, cond, fault, rentLevel, tenant, work, done: [],
-     paid, spent, units, sale }]
+     paid, spent, units, sale, short (holiday let), applicants: [] }]
    person gains rental (where you rent), agent (letting agent id),
      landlord: { rent, years }, propertyMarks: [], projects: []
    ============================================================ */
@@ -100,8 +100,12 @@ const RENTALS = [
   { id: 'penthouse', label: 'City penthouse', cost: 84000, joy: 4, desc: 'The doorman knows your name.' }
 ];
 function rentCost(s) {
-  const r = RENTALS.find(x => x.id === s.person.rental);
-  return r ? r.cost : RENT_PER_YEAR;
+  const p = s.person;
+  const r = RENTALS.find(x => x.id === p.rental);
+  if (r) return r.cost;
+  // Nobody chose a place yet: people take what they can afford, up to a one-bed.
+  const third = (p.job ? takeHome(jobSalary(p.job)) : p.retired ? p.pension : 0) / 3;
+  return clamp(Math.round(third / 100) * 100, RENTALS[0].cost, RENT_PER_YEAR);
 }
 
 /* ---------------- Numbers ---------------- */
@@ -209,10 +213,13 @@ function toggleRent(s, homeId) {
   const h = homeById(s, homeId);
   if (!h) return { ok: false, text: 'You do not own that home.' };
   if (livesIn(s, h)) return { ok: false, text: 'You live there. Move out before letting it.' };
+  h.short = false;
+  h.applicants = [];
   if (h.rented) { h.rented = false; const t = h.tenant; h.tenant = null; return { ok: true, text: t ? `${t.name} moved out of your ${h.name.toLowerCase()}.` : `Your ${h.name.toLowerCase()} is off the letting market.` }; }
   h.rented = true;
   h.sale = null;
-  return { ok: true, text: `Your ${h.name.toLowerCase()} is listed to let. A tenant should arrive when you age up.` };
+  if (!s.person.agent) makeApplicants(s, h);
+  return { ok: true, text: s.person.agent ? `Your agent has listed your ${h.name.toLowerCase()}. A tenant should arrive when you age up.` : `You put a card in the window. Three people have already rung about your ${h.name.toLowerCase()}. Open it again to choose.` };
 }
 // Sell right away for `price` (default: what a buyer would pay today).
 function sellHome(s, homeId, price) {
@@ -308,7 +315,9 @@ registerPopup('home', (s, id) => {
   else {
     if (['house', 'flat'].includes(h.kind) && !here) o.push({ label: 'Live here', act: 'home_live', args: [id], locked: h.tenant ? 'A tenant lives here.' : null });
     if (!here) o.push({ label: h.rented ? (h.tenant ? 'End the tenancy' : 'Stop letting') : 'Let it out', desc: h.rented ? '' : `About ${fmtMoney(marketRent(s, h))} a year.`, act: 'home_let', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
-    if (h.rented) go('Set the rent', `Now ${Math.round(h.rentLevel * 100)}% of the going rate.`, 'home_rent');
+    if (['house', 'flat'].includes(h.kind) && !here && !h.tenant) o.push({ label: h.short ? 'Stop holiday lets' : 'Holiday lets', desc: h.short ? '' : `Up to ${fmtMoney(marketRent(s, h) * 1.6)} in a good year, much less in a bad one. Wears the place out, and tires you.`, act: 'home_short', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
+    if (h.applicants && h.applicants.length && !h.tenant) go('Choose a tenant', 'Three people want it.', 'home_applicants');
+    if (h.rented && !h.short) go('Set the rent', `Now ${Math.round(h.rentLevel * 100)}% of the going rate.`, 'home_rent');
     if (h.tenant) go('Your tenant', `${esc(h.tenant.name)}, ${TENANTS.find(t => t.id === h.tenant.type).label.toLowerCase()}.`, 'home_tenant');
     go('Renovate', 'Adds value, rent and condition.', 'home_reno', h.work ? `Work under way: ${h.work.left} year${h.work.left > 1 ? 's' : ''} left.` : null);
     const fix = Math.round((100 - h.cond) * h.value * 0.0006 / 100) * 100;
@@ -343,6 +352,44 @@ registerAct('home_split', (s, id) => {
   if (!h || h.units > 1 || s.person.money < c) return null;
   s.person.money -= c; h.spent += c; h.units = 2; h.kind = 'block'; h.value = Math.round(h.value * 1.12); h.name = `Pair of flats (${h.name.toLowerCase()})`;
   return { ok: true, text: 'One front door, two doorbells, twice the opinions.' };
+});
+// Without an agent you choose who gets the keys.
+registerPopup('home_applicants', (s, id) => {
+  const h = homeById(s, id);
+  if (!h || h.tenant || !h.applicants || !h.applicants.length) return null;
+  return { title: 'Three people came to look', text: `For your ${h.name.toLowerCase()} in ${AREAS[h.area]}. You can only go on what you see.`,
+    options: h.applicants.map((t, i) => ({ label: `${esc(t.name)}, ${t.work}`, desc: t.hint, fx: [[`Offers ${fmtMoney(marketRent(s, h) * t.offer)} a year`]], act: 'applicant_take', args: [id, i] })), close: 'Keep looking' };
+});
+registerAct('applicant_take', (s, id, i) => {
+  const h = homeById(s, id);
+  const t = h && h.applicants && h.applicants[i];
+  if (!t || h.tenant) return null;
+  h.tenant = { name: t.name, type: t.type, years: 0, bond: 60, owed: 0 };
+  h.rentLevel = t.offer;
+  h.applicants = [];
+  log(s, `${t.name} moved into your ${h.name.toLowerCase()}.`, 'money');
+  return { ok: true, title: 'You handed over the keys', text: `${t.name} walked through every room with one hand on the wall.` };
+});
+const APPLICANT_HINTS = {
+  dream: ['Brought references, and a cake.', 'Asked where the stopcock was. Knew what a stopcock was.', 'Has lived in one place for nine years. The landlord cried.'], good: ['Arrived on time, with a pen.', 'Asked about the neighbours before the view.', 'Steady, polite, in a slight hurry.'],
+  fair: ['Between jobs, but only just.', 'Asked if the walls were thin. Did not say why.', 'References to follow.'], bad: ['Wants to move in today. Tonight, if possible.', 'Asked twice whether you live nearby.', 'Can pay in cash. Would like to pay in cash.']
+};
+function makeApplicants(s, h) {
+  const jobs = ['nurse', 'student', 'plumber', 'teacher', 'drummer', 'accountant', 'chef', 'driver', 'writer', 'electrician', 'dentist', 'retired sailor'];
+  h.applicants = Array.from({ length: 3 }, () => {
+    const t = newTenant(s, h);
+    // The keenest offers do not always come from the best people.
+    const offer = { dream: 0.95, good: 1, fair: 1.05, bad: 1.15 }[t.type] + rand(-5, 5) / 100;
+    return { name: t.name, type: t.type, work: pick(jobs), offer: Math.round(offer * 20) / 20, hint: pick(APPLICANT_HINTS[chance(0.85) ? t.type : pick(Object.keys(APPLICANT_HINTS))]) };
+  });
+}
+registerAct('home_short', (s, id) => {
+  const h = homeById(s, id);
+  if (!h || h.tenant || livesIn(s, h)) return null;
+  h.short = !h.short;
+  h.rented = h.short;
+  h.applicants = [];
+  return { ok: true, text: h.short ? 'You bought nine identical mugs and a picture of a boat. Strangers will sleep here now.' : 'You took the picture of the boat down.' };
 });
 registerPopup('home_rent', (s, id) => {
   const h = homeById(s, id);
@@ -469,8 +516,13 @@ function yearHome(s, h, notes) {
     }
   }
   let rent = 0;
-  if (h.rented && !h.work) {
-    if (!h.tenant) { if (chance(p.agent ? 0.95 : 0.8)) { h.tenant = newTenant(s, h); notes.push(`${h.tenant.name} moved into your ${h.name.toLowerCase()}.`); } }
+  if (h.short && h.rented && !h.work) {
+    rent = Math.round(marketRent(s, h) * rand(50, 165) / 100 * economyFactor(s));
+    h.cond = clamp(h.cond - 7, 0, 100);
+    if (!p.agent) adjust(s, { stress: 3 });
+    if (chance(0.3)) notes.push(pick(['A guest left a review of the kettle.', 'Somebody\'s stag party met your neighbours.', 'A couple got engaged in your spare home. They took a towel.']));
+  } else if (h.rented && !h.work) {
+    if (!h.tenant) { if (chance(p.agent ? 0.95 : 0.8)) { h.tenant = newTenant(s, h); notes.push(`${h.tenant.name} moved into your ${h.name.toLowerCase()}.`); h.applicants = []; } }
     else {
       const t = h.tenant;
       const type = TENANTS.find(x => x.id === t.type);
@@ -480,7 +532,7 @@ function yearHome(s, h, notes) {
       h.cond = clamp(h.cond - type.wear, 0, 100);
       t.bond = clamp(t.bond - (h.rentLevel - 1) * 30 - (h.cond < 40 ? 10 : 0) + 2, 0, 100);
       if (chance(0.25)) notes.push(`${t.name} ${pick(type.lines)}.`);
-      if (chance(0.1 + (60 - t.bond) / 200 + Math.max(0, h.rentLevel - 1) * 0.8)) { notes.push(`${t.name} moved out of your ${h.name.toLowerCase()}.`); h.tenant = null; }
+      if (chance(0.1 + (60 - t.bond) / 200 + Math.max(0, h.rentLevel - 1) * 0.8)) { notes.push(`${t.name} moved out of your ${h.name.toLowerCase()}.`); h.tenant = null; if (!p.agent) makeApplicants(s, h); }
     }
     if (p.agent && h.cond < AGENTS[p.agent].floor) { const gap = AGENTS[p.agent].floor - h.cond; const c = Math.round(gap * h.value * 0.0006); h.cond = AGENTS[p.agent].floor; rent -= c; h.spent += c; }
   }
@@ -575,7 +627,7 @@ function renderProperty() {
   if (p.age >= 18 && !G.homeMarket.length) refreshHomeMarket(G);
   const where = p.prison ? 'Prison cell' : p.age < 18 || p.housing === 'parents' ? 'With your parents' : p.housing === 'owned' ? `Your own ${homeById(G, p.homeId) ? homeById(G, p.homeId).name.toLowerCase() : 'home'}` : `${(RENTALS.find(r => r.id === p.rental) || { label: 'Rented flat' }).label}, ${fmtMoney(rentCost(G))} a year`;
   const homes = p.homes.map(h => {
-    const state = livesIn(G, h) ? 'You live here' : h.work ? `Builders in, ${h.work.left} yr left` : h.tenant ? `Let to ${esc(h.tenant.name)}` : h.rented ? 'Looking for a tenant' : h.sale ? `For sale at ${fmtMoney(h.sale)}` : 'Empty';
+    const state = livesIn(G, h) ? 'You live here' : h.work ? `Builders in, ${h.work.left} yr left` : h.tenant ? `Let to ${esc(h.tenant.name)}` : h.short ? 'Holiday lets' : h.applicants && h.applicants.length ? 'Three people want it' : h.rented ? 'Looking for a tenant' : h.sale ? `For sale at ${fmtMoney(h.sale)}` : 'Empty';
     return optionButton({ label: `${h.name}, ${AREAS[h.area]}`, desc: `${state}. Worth ${fmtMoney(h.value)}${h.mortgage ? `, ${fmtMoney(h.mortgage)} owed` : ''}.`, act: 'popup_open', args: ['home', h.id], fx: h.kind === 'land' ? [] : [[`Condition ${Math.round(h.cond)}`, h.cond < 45 ? 'down' : '']].concat(h.fault ? [['Has a fault', 'down']] : []) });
   }).join('') || '<div class="muted">You don\'t own any property yet.</div>';
   const tiers = ['all', 'Starter', 'Family', 'Luxury', 'Business', 'Land'];
