@@ -16,7 +16,7 @@
 const JOB_FIELDS = {
   service: 'Service', trades: 'Trades', office: 'Office', tech: 'Technology', health: 'Health', public: 'Public service',
   law: 'Law', education: 'Education', science: 'Science', creative: 'Creative', media: 'Media', finance: 'Finance',
-  engineering: 'Engineering', property: 'Property', aviation: 'Aviation', kitchen: 'Kitchens'
+  engineering: 'Engineering', gaming: 'Gaming', property: 'Property', aviation: 'Aviation', kitchen: 'Kitchens'
 };
 
 const LADDERS = {
@@ -142,6 +142,13 @@ job('filmcrew', 'creative', 'film crew member', 'graduate', 32000, 240000, { cre
 job('journalist', 'media', 'journalist', ['Junior reporter', 'Reporter', 'Senior reporter', 'Correspondent', 'Editor', 'Editor-in-chief'], 36000, 165000, DEG(['journalism', 'politics'], { smarts: 48, creative: 35, stress: 5, stability: 42 }));
 job('presenter', 'media', 'radio presenter', 'creative', 28000, 260000, { creative: 50, smarts: 30, stability: 30 });
 
+/* ---------- Gaming ---------- */
+job('tester', 'gaming', 'game tester', ['Bug finder', 'Game tester', 'Senior tester', 'Test lead', 'Quality manager', 'Head of quality'], 27000, 92000, { teen: true, age: 15, smarts: 25, stress: 2, stability: 45 });
+job('esports', 'gaming', 'professional gamer', ['Ranked hopeful', 'Substitute', 'Starting player', 'Team captain', 'Star player', 'World champion'], 15000, 980000, { age: 16, smarts: 35, hobby: 'gaming', stress: 6, stability: 28, oldest: 28, pace: [1, 2, 2, 3, 3] });
+job('caster', 'gaming', 'match commentator', 'creative', 24000, 260000, { smarts: 35, looks: 30, hobby: 'gaming', stability: 36 });
+job('gamecoach', 'gaming', 'esports coach', ['Analyst', 'Assistant coach', 'Coach', 'Head coach', 'Performance director', 'General manager'], 34000, 310000, { age: 20, smarts: 50, hobby: 'gaming', stress: 5, stability: 40 });
+job('community', 'gaming', 'community manager', 'service', 34000, 104000, { req: 'highschool', smarts: 35, stress: 4, stability: 50 });
+
 /* ---------- Property and aviation ---------- */
 job('realtor', 'property', 'estate agent', 'service', 30000, 240000, { cert: 'realty', smarts: 32, stability: 38 });
 job('surveyor', 'property', 'surveyor', 'graduate', 50000, 145000, DEG(['civil', 'architecture'], { smarts: 45, stability: 70 }));
@@ -151,6 +158,7 @@ job('pilot', 'aviation', 'pilot', ['Cadet pilot', 'First officer', 'Senior first
 /* Work that leads to other work: [from, years, to, level you start at].
    You still need whatever the new job asks for. */
 const CAREER_PATHS = [
+  ['esports', 3, 'gamecoach', 2], ['esports', 2, 'caster', 2], ['tester', 3, 'gamedev', 1], ['tester', 2, 'community', 1], ['community', 4, 'marketer', 2], ['caster', 4, 'presenter', 2], ['gamecoach', 5, 'executive', 1],
   ['paralegal', 3, 'lawyer', 1], ['police', 6, 'lawyer', 1], ['assistant', 2, 'teacher', 1], ['teacher', 6, 'lecturer', 1], ['scientist', 5, 'lecturer', 1], ['nurse', 5, 'doctor', 1], ['paramedic', 4, 'nurse', 1], ['paramedic', 5, 'doctor', 1], ['carer', 3, 'nurse', 1], ['carer', 3, 'social', 1],
   ['labtech', 3, 'scientist', 1], ['labtech', 3, 'pharmacist', 1], ['itsupport', 3, 'webdev', 1], ['itsupport', 3, 'security', 1], ['webdev', 3, 'programmer', 1], ['programmer', 4, 'datasci', 2], ['programmer', 4, 'security', 2], ['programmer', 4, 'gamedev', 2], ['datasci', 4, 'trader', 1],
   ['teller', 4, 'accountant', 1], ['accountant', 4, 'analyst', 2], ['analyst', 3, 'banker', 1], ['analyst', 3, 'trader', 1], ['banker', 6, 'executive', 3], ['consultant', 6, 'executive', 3], ['projects', 8, 'executive', 2], ['marketer', 8, 'executive', 2], ['engineer', 10, 'executive', 2], ['programmer', 10, 'executive', 2],
@@ -169,5 +177,5 @@ const EMPLOYERS = {
   tech: ['Papercrane', 'Bluepoint Systems', 'Oddly Useful', 'Foxglove Labs'], health: ['St Brigid Hospital', 'Riverbank Clinic', 'Lakeshore Health'],
   public: ['the city', 'the county', 'the state'], law: ['Vance & Okoro', 'Marsh Whitlock', 'Tilly Crane LLP'], education: ['Elm Road School', 'Harbor Academy', 'the university'],
   science: ['the Greyfield Institute', 'Tern Research', 'Hollow Hill Lab'], creative: ['yourself', 'Paper Moon Studio', 'the Third Floor'], media: ['The Harbor Post', 'Radio Nine', 'The Lantern'],
-  finance: ['Greywater Capital', 'First Harbor Bank', 'Corbel & Finch'], engineering: ['Span & Arch', 'Keystone Engineering', 'Aldgate Dynamics'], property: ['Key & Lintel', 'Threshold Homes'], aviation: ['Heron Air', 'Skylark Airways']
+  finance: ['Greywater Capital', 'First Harbor Bank', 'Corbel & Finch'], engineering: ['Span & Arch', 'Keystone Engineering', 'Aldgate Dynamics'], property: ['Key & Lintel', 'Threshold Homes'], aviation: ['Heron Air', 'Skylark Airways'], gaming: ['Nine Lives Esports', 'Team Marmot', 'Papercrane Games', 'The Long Queue']
 };

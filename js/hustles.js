@@ -15,7 +15,8 @@ function weekHours(s) {
   const p = s.person;
   let t = p.education.enrolled ? 25 : 0;
   if (p.job) t += p.job.partTime ? 15 : p.job.hours === 'four' ? 32 : 40;
-  for (const h of p.hustles.list) if (!h.paused) t += HUSTLES_BY_ID[h.id].hours;
+  for (const h of p.hustles.list) if (!h.paused) t += HUSTLES_BY_ID[h.id].hours + (h.jobs || []).length * 5;
+  for (const g of p.gigs || []) t += GIGS[g.id][5];
   for (const b of p.biz || []) t += b.manager ? 3 : 18;
   return t;
 }
@@ -63,6 +64,8 @@ function startHustle(s, id, picks) {
   if (h.choices.money === 'angel') { s.person.money += 50000; h.stake = 88; h.raised = 50000; }
   s.person.hustles.started.push(id);
   s.person.hustles.list.push(h);
+  ensureProjects(h);
+  refreshOpenings(s, h);
   log(s, `You started out as ${/^(Author|Actor)/.test(d.name) ? 'an' : 'a'} ${{ music: 'musician', games: 'game maker', restaurant: 'restaurant owner', startup: 'start-up founder', politics: 'politician', farm: 'farmer', practice: 'practice owner' }[id] || d.name.toLowerCase()}.`, 'milestone');
   return { ok: true, title: d.name, text: pick(['You told three people. Two of them asked about your real job.', 'You cleared a table and sat down at it. It has begun.', 'Nobody is watching yet. It is the best time.']) };
 }
@@ -74,7 +77,7 @@ function applyHustleFx(s, h, d, fx, good) {
   const stats = {};
   const out = [];
   for (const [k, v] of Object.entries(fx)) {
-    if (d.skills.some(x => x[0] === k)) { const g = v > 0 ? Math.max(1, Math.round(v * (1.15 - h.skills[k] / 110))) : v; h.skills[k] = clamp(h.skills[k] + g, 0, 100); out.push(`${d.skills.find(x => x[0] === k)[1]} ${g > 0 ? '+' : ''}${g}`); }
+    if (d.skills.some(x => x[0] === k)) { const g = v > 0 ? Math.max(1, Math.round(v * (2.1 - h.skills[k] / 55))) : v; h.skills[k] = clamp(h.skills[k] + g, 0, 100); out.push(`${d.skills.find(x => x[0] === k)[1]} ${g > 0 ? '+' : ''}${g}`); }
     else if (k === 'crowd') { const g = v > 0 ? Math.round((crowdSize(d) * 0.05 + h.crowd * 0.5) * v / 100 * (0.6 + h.rep / 125)) + rand(1, 8) : Math.round(h.crowd * v / 100); h.crowd = Math.max(0, h.crowd + g); out.push(`${g >= 0 ? '+' : ''}${g.toLocaleString('en-US')} ${d.crowd}`); }
     else if (k === 'rep') { h.rep = clamp(h.rep + v, 0, 100); out.push(`Reputation ${v > 0 ? '+' : ''}${v}`); }
     else if (k === 'burnout') { h.burnout = clamp(h.burnout + v, 0, 100); out.push(`Burnout ${v > 0 ? '+' : ''}${v}`); }
@@ -88,7 +91,7 @@ function applyHustleFx(s, h, d, fx, good) {
   adjust(s, stats);
   return out;
 }
-function startupValue(h) { return Math.round((h.crowd * 260 + skillAvg(HUSTLES_BY_ID.startup, h) * 9000 + h.raised * 0.8) * (0.6 + h.rep / 120)); }
+function startupValue(h) { return Math.round((h.crowd * 260 + skillAvg(HUSTLES_BY_ID.startup, h) * 4500 + h.raised * 0.8) * (0.6 + h.rep / 120)); }
 function raiseMoney(s, h, out) {
   const v = Math.max(120000, startupValue(h));
   const got = Math.round(v * 0.12);
@@ -141,7 +144,7 @@ registerAct('hustle_work', (s, id, what) => {
     const g = Math.round((24 + skillAvg(d, h) / 7 + rand(-4, 6)) * tired);
     w.progress = clamp(w.progress + g, 0, 100);
     h.burnout = clamp(h.burnout + 14, 0, 100);
-    for (const k of d.skills) h.skills[k[0]] = clamp(h.skills[k[0]] + rand(1, 2), 0, 100);
+    for (const k of d.skills) h.skills[k[0]] = clamp(h.skills[k[0]] + practice(h.skills[k[0]], 4), 0, 100);
     return { ok: true, title: w.name, text: `${pick(['It moved.', 'Slowly, and then all at once.', 'You looked up and it was dark.', 'Two good days, one bad one.'])} Progress +${g}.` };
   }
   if (what === 'polish') {
@@ -239,14 +242,17 @@ const HUSTLE_EVENTS = [
   ['Someone copied you. They did it worse, and got more attention.', { crowd: -3, burnout: 5 }], ['A stranger wrote to say you got them through a bad year.', { rep: 5, burnout: -12 }], ['You were asked to speak at your old school. Nobody remembered you, and then everybody did.', { rep: 4, crowd: 3 }],
   ['Your oldest fan turned eighty and asked for a photograph.', { rep: 3, happiness: 3 }], ['An old opinion of yours was found and passed around.', { rep: -10, crowd: -5 }], ['A cousin wants a job.', { burnout: 5 }], ['You had one perfect day of work. You will spend years trying to repeat it.', { quality: 8, burnout: -5 }], ['A rival said something kind about you, in public, which was worse.', { rep: 6 }]
 ];
+// Quick at first, slow near the top.
+const practice = (have, v) => Math.max(have >= 92 ? 0 : 1, Math.round(v * (1.35 - have / 85) + Math.random() - 0.5));
 function yearHustle(s, h) {
   const d = HUSTLES_BY_ID[h.id];
   h.years++;
+  if (!h.paused) for (const k of d.skills) h.skills[k[0]] = clamp(h.skills[k[0]] + practice(h.skills[k[0]], 2.5), 0, 100);
   const crowdLoss = h.paused ? 0.18 : h.id === 'politics' ? 0.03 : 0.04;
   h.crowd = Math.max(0, Math.round(h.crowd * (1 - crowdLoss)));
   h.burnout = clamp(h.burnout - 12, 0, 100);
   h.rep = clamp(Math.round(h.rep + (45 - h.rep) * 0.06), 0, 100);
-  let income = 0;
+  let income = settleJobs(s, h);
   for (const w of h.works) { income += w.tail; w.tail = w.tail < 50 ? 0 : Math.round(w.tail * Math.min(0.75, d.tail + 0.1)); }
   if (!h.paused) {
     const t = hustleTier(d, h);
@@ -257,6 +263,7 @@ function yearHustle(s, h) {
     if (chance(0.4)) { const e = pick(HUSTLE_EVENTS); applyHustleFx(s, h, d, e[1], true); log(s, e[0], 'career'); }
     if (h.burnout > 80) { adjust(s, { health: -3, happiness: -6 }); log(s, `You cannot look at your ${d.work.noun} without feeling ill. You need a rest.`, 'health'); }
   }
+  if (h.stocked) { income += Math.round(h.stocked * economyFactor(s) * rand(75, 125) / 100); h.stocked = 0; }
   if (income > 0) { s.person.money += Math.round(income * 0.8); h.earned += income; }
   else if (income < 0) payOrOwe(s.person, -income);
   h.last = income;
@@ -303,12 +310,14 @@ function renderHustleCard(h) {
     o.push(optionButton({ label: 'Abandon it', desc: 'Not everything needs to be finished.', act: 'hustle_work', args: [h.id, 'drop'] }));
   }
   for (const m of d.moves) o.push(optionButton({ label: m[1], desc: m[2], act: 'hustle_do', args: [h.id, m[0]], fx: m[4].money < 0 ? [[fmtMoney(-m[4].money), 'cost']] : m[4].heat ? [['Heat', 'down']] : [], locked: usedThisYear(G, `hu_${h.id}_${m[0]}`) ? 'Done this year.' : m[4].money < 0 && G.person.money < -m[4].money ? `Needs ${fmtMoney(-m[4].money)}.` : none }));
+  if (HUSTLE_GOODS[h.id]) o.unshift(optionButton({ label: `Stock up (${HUSTLE_GOODS[h.id].filter((_, i) => usedThisYear(G, `hs_${h.id}_${i}`)).length}/${HUSTLE_GOODS[h.id].length})`, icon: '📦', desc: HUSTLE_GOODS[h.id].map((_, i) => hgood(h.id, i).name).join(', ') + '.', act: 'popup_open', args: ['hustle_stock', h.id] }));
   o.push(optionButton({ label: 'Rest', desc: 'Burnout -35.', act: 'hustle_work', args: [h.id, 'rest'], locked: did('rest') || (h.burnout < 5 ? 'You are fresh.' : null) }));
   return `${head}${kvRow('Next', next ? `${next[1]} at ${next[0].toLocaleString('en-US')} ${d.crowd}` : goal ? `${goal[0]}, ${fmtMoney(goal[1])} a year` : 'Nothing above this')}
     ${h.id === 'startup' ? kvRow('Company value', `${fmtMoney(startupValue(h))}, you own ${h.stake}%`) : ''}
+    ${renderHired(h)}<p class="eyebrow" style="margin-top:14px">How good you are</p>
     ${d.skills.map(k => statBar(k[1], h.skills[k[0]])).join('')}${statBar('Reputation', h.rep)}${h.id === 'politics' ? statBar('Support', h.support) : ''}${statBar('Burnout', h.burnout, true)}
     ${w ? `<p class="eyebrow" style="margin-top:12px">${cap(d.work.noun)}: ${esc(w.name)}</p>${statBar('Progress', w.progress)}${statBar('Quality', w.quality)}` : ''}
-    <p class="eyebrow" style="margin-top:12px">This year, each once</p><div class="opts">${o.join('')}</div>
+    <p class="eyebrow" style="margin-top:14px">Your own ${d.work.noun}, and everything else</p><div class="opts">${o.join('')}</div>
     ${h.works.length ? `<p class="eyebrow" style="margin-top:14px">So far</p>${h.works.slice(-6).reverse().map(x => kvRow(esc(x.name), `${{ flop: 'Flop', fine: 'Fine', hit: 'Hit', smash: 'Sensation' }[x.result]}, age ${x.age}`)).join('')}` : ''}
     <div class="row wrap">${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
 }
@@ -323,4 +332,4 @@ function renderHustles() {
       ${kvRow('Your week', `<span class="${hours > 60 ? 'debt' : ''}">${hours} of 60 hours</span>`)}
       ${groups.map(g => `<p class="eyebrow" style="margin-top:12px">${g}</p><div class="opts">${HUSTLES.filter(d => d.group === g && !list.some(h => h.id === d.id)).map(d => optionButton({ icon: d.icon, label: d.name, desc: d.desc, fx: [[`${d.hours} hours a week`]].concat(d.cost ? [[fmtMoney(d.cost), 'cost']] : []), act: 'popup_open', args: ['hustle_new', d.id, 0, {}], locked: hustleBlocker(G, d) })).join('')}</div>`).join('')}</div>`;
 }
-registerTab({ id: 'hustles', label: 'Hustles', order: 42, show: s => s.person.age >= 13, render: () => renderHustles() });
+registerTab({ id: 'hustles', label: 'Hustles', order: 42, show: s => s.person.age >= 13, render: () => renderCareer() });

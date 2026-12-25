@@ -52,7 +52,7 @@ module.exports = async (page, fail) => {
   // Through real clicks: a move at work, then an interview.
   await page.click('.opt:has-text("Take a case")');
   await page.click('#popup-root .close');
-  await page.evaluate(() => { G.used = {}; G.applied = 0; G.jobBoard = [{ careerId: 'office', partTime: false, employer: 'Pell Associates' }]; render(); });
+  await page.evaluate(() => { G.used = {}; G.applied = 0; G.jobBoard = [{ careerId: 'office', partTime: false, employer: 'Pell Associates' }]; CAREER_TAB = 'full'; render(); });
   await page.click('.opt:has-text("Pell Associates")');
   for (let i = 0; i < 3; i++) await page.click('#popup-root .opt >> nth=0');
   if (!/got the job|went with somebody else/.test(await page.textContent('#popup-root'))) fail('interview should end in an answer');

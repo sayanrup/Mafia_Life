@@ -332,9 +332,9 @@ function renderNav() {
 function renderSubtabs() {
   if (TAB === 'more' || TAB === 'settings') return '';
   const open = navTabs();
-  const list = currentHub().tabs.map(id => open.find(t => t.id === id) || (TAB_NEEDS[id] && { id, label: TAB_NEEDS[id][0], locked: true })).filter(Boolean).sort((a, b) => !!a.locked - !!b.locked);
+  const list = currentHub().tabs.filter(id => id !== 'hustles').map(id => open.find(t => t.id === id) || (TAB_NEEDS[id] && { id, label: TAB_NEEDS[id][0], locked: true })).filter(Boolean).sort((a, b) => !!a.locked - !!b.locked);
   if (list.length < 2) return '';
-  return `<div class="chips subtabs">${list.map(t => t.locked ? `<button class="chip shut" ${actAttr('popup_open', 'tab_locked', t.id)}>${px('🔒')}${t.label}</button>` : `<button class="chip ${TAB === t.id ? 'on' : ''}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id])}${t.label}</button>`).join('')}</div>`;
+  return `<div class="chips subtabs">${list.map(t => t.locked ? `<button class="chip shut" ${actAttr('popup_open', 'tab_locked', t.id)}>${px('🔒')}${t.label}</button>` : `<button class="chip ${TAB === t.id || (TAB === 'hustles' && t.id === 'career') ? 'on' : ''}" onclick="uiTab('${t.id}')">${px(TAB_ICONS[t.id])}${t.label}</button>`).join('')}</div>`;
 }
 
 function renderBanner() {

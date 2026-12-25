@@ -316,3 +316,10 @@ button.pills { background: none; border: 0; padding: 0; text-align: left; font: 
 
 /* Locked screens on the menu. */
 .tile.shut, .chip.shut { opacity: .62; box-shadow: none; background: var(--paper-2); } .tile.shut .px.lg { filter: grayscale(1); } .tile.shut small .px { width: 12px; height: 12px; }
+
+/* Career: four tabs, all in view. */
+.career-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; overflow: visible; } .career-tabs .chip { flex-direction: column; gap: 3px; padding: 7px 2px; border-radius: 11px; font-size: 13px; justify-content: center; }
+
+.career-tabs .chip { position: relative; } .badge { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+.card .career-tabs { margin: 12px 0; } .amount { margin-bottom: 12px; }
+.with-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; } .with-btn > button:last-child { min-width: 84px; }

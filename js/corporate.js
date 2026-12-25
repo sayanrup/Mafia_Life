@@ -184,22 +184,24 @@ registerAct('corp_answer', (s, id, i) => {
 
 // Float your own business on the exchange.
 function floatBlocker(b) {
-  if (b.own < 100) return 'Already listed.';
+  if (b.listed) return 'Already listed.';
   if (b.years < 5) return `Needs five years of trading. It has ${b.years}.`;
   if (!b.last || b.last.sales < 750000) return 'Needs sales of $750,000 a year.';
   if (b.last.profit <= 0) return 'Needs a year in profit.';
   return null;
 }
-registerPopup('corp_float', s => ({ title: 'Go public', text: 'Sell part of a business to strangers. You keep running it, and they keep an eye on you.', options: s.person.biz.map(b => ({ label: `Float 40% of ${b.name}`, desc: `About ${fmtMoney(bizValue(b) * 0.4 * 1.35)} for you.`, act: 'corp_ipo', args: [b.id], locked: floatBlocker(b) })) }));
-registerAct('corp_ipo', (s, id) => {
+registerPopup('corp_float', s => ({ title: 'Go public', text: 'Sell part of a business to strangers. You keep running it, and they keep an eye on you.', options: s.person.biz.flatMap(b => [20, 40].map(v => ({ label: `Float ${v}% of ${esc(b.name)}`, desc: `About ${fmtMoney(bizValue(b) * b.own / 100 * v / 100 * 1.35)} for you. You would keep ${Math.round(b.own * (100 - v) / 100)}%, and that share of every payout.`, act: 'corp_ipo', args: [b.id, v], locked: floatBlocker(b) }))) }));
+registerAct('corp_ipo', (s, id, v) => {
+  v = v === 20 ? 20 : 40;
   const b = bizById(s, id);
   if (!b || floatBlocker(b)) return null;
-  const got = Math.round(bizValue(b) * 0.4 * 1.35 * economyFactor(s));
-  b.own = 60;
+  const got = Math.round(bizValue(b) * b.own / 100 * v / 100 * 1.35 * economyFactor(s));
+  b.own = Math.round(b.own * (100 - v) / 100);
+  b.listed = true;
   b.fame = clamp(b.fame + 15, 0, 100);
   s.person.money += got;
   adjust(s, { happiness: 12, stress: 6 });
-  log(s, `${b.name} went public. You sold 40% for ${fmtMoney(got)}.`, 'milestone');
+  log(s, `${b.name} went public. You sold ${v}% for ${fmtMoney(got)}.`, 'milestone');
   return { ok: true, title: 'You rang the bell', text: `It was heavier than it looked. ${fmtMoney(got)}, and four thousand new people who want to know how you are.` };
 });
 

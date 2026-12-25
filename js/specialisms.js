@@ -168,6 +168,16 @@ spec('board', { careers: ['consultant', 'executive'], title: 'The top floor',
     ['dinner', 'Dinner with the chair', 'Fish, and a question with no question mark.', 'looks', { boardm: 9, boss: 6 }, 'You both agreed about someone who was not there.', { boardm: -5 }, 'You agreed about someone who was, it turned out, there.']],
   year: (s, j) => { if (j.skill.boardm < 20 && chance(0.35)) { j.warnings++; return 'The board has started to meet without telling you.'; } } });
 
+spec('esports', { careers: ['esports', 'gamecoach', 'caster', 'tester', 'community'], title: 'The game',
+  choose: { title: 'Choose your game', options: [['shooter', 'Fast ones, with aiming', 'It is over in a tenth of a second.', 1.1], ['strategy', 'Slow ones, with armies', 'Forty minutes, and one mistake.', 1], ['cards', 'Cards', 'You can blame the cards.', 0.95], ['football', 'Pretend football', 'Your uncle finally understands.', 1.05]] },
+  meters: [['aim', 'Hands', 32, -2], ['read', 'Reading the game', 28, 0], ['tilt', 'Temper', 18, 4, true]],
+  actions: [
+    ['grind', 'Play ten hours a day', 'Somebody brings soup.', null, { aim: 9, tilt: 7, output: 7, health: -1 }, 'You do it in your sleep. You have been told that you do it in your sleep.'],
+    ['tape', 'Study the others', 'He always goes left when he is frightened.', 'smarts', { read: 10, progress: 8, output: 5 }, 'You knew what he would do before he did. He asked how.', { read: 3, stress: 3 }, 'You studied him for a month. He retired.'],
+    ['cup', 'Enter a big cup', 'Lights, smoke, a trophy like a radiator.', 'aim', { progress: 13, output: 9, money: 9000, win: 1 }, 'You won, and there was paper falling out of the ceiling, and it was for you.', { tilt: 12, happiness: -4, win: -1 }, 'Out in the first round. You watched the rest of it from a sofa in the corridor.'],
+    ['outside', 'Go outside', 'It is very well rendered.', null, { tilt: -24, health: 2, stress: -6 }, 'You saw a duck. You looked at it for a long time.']],
+  year: (s, j) => { if (j.skill.tilt > 70) { j.bond = clamp(j.bond - 8, 0, 100); return 'You threw a keyboard. It was not your keyboard.'; } if (s.person.age > 30 && j.careerId === 'esports') { j.skill.aim = clamp(j.skill.aim - 9, 0, 100); return 'He is sixteen, and faster. He says that he had your poster.'; } } });
+
 spec('lab', { careers: ['labtech', 'scientist', 'ecologist'], title: 'The work',
   choose: { title: 'Choose your question', options: [['cure', 'Something that heals', 'Slow, and full of forms.', 1.1], ['stars', 'Something enormous', 'Nobody will use it. Everyone will look up.', 0.95], ['industry', 'Something that sells', 'There is a very good canteen.', 1.25], ['wild', 'Something alive', 'It bites.', 0.95]] },
   meters: [['method', 'Method', 35, -1], ['papers', 'Name in the field', 10, -2], ['grant', 'Funding', 35, -7]],
