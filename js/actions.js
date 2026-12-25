@@ -107,6 +107,12 @@ function doActivity(s, id) {
 
 /* ---------------- People ---------------- */
 
+// Other files can add person actions:
+//   PERSON_ACTION_HOOKS.push((s, n, acts) => acts.push({ id, label }))
+//   PERSON_ACTION_HANDLERS[id] = (s, n) => 'result text' or { ok: false, text }
+const PERSON_ACTION_HOOKS = [];
+const PERSON_ACTION_HANDLERS = {};
+
 function personActions(s, n) {
   const p = s.person;
   const acts = [];
@@ -123,6 +129,7 @@ function personActions(s, n) {
   if ((n.role === 'spouse' || n.role === 'partner') && p.age >= 18 && p.age <= 48) acts.push({ id: 'baby', label: 'Try for a baby' });
   if (n.role === 'spouse') acts.push({ id: 'divorce', label: 'Divorce' });
   if (n.role === 'ex' && !partnerOf(s)) acts.push({ id: 'reconcile', label: 'Get back together' });
+  for (const hook of PERSON_ACTION_HOOKS) hook(s, n, acts);
   return acts;
 }
 
@@ -168,6 +175,7 @@ function doPersonAction(s, personId, actId) {
     case 'argue':
       adjustCloseness(n, -rand(8, 15));
       adjust(s, { stress: 3 });
+      n.grudge = (n.grudge || 0) + 1;
       text = `You got into a heated argument with ${n.first}.`;
       break;
     case 'propose':
@@ -214,8 +222,13 @@ function doPersonAction(s, personId, actId) {
         text = `${n.first} wasn't interested in getting back together.`;
       }
       break;
-    default:
-      return { ok: false, text: 'Unknown action.' };
+    default: {
+      const handler = PERSON_ACTION_HANDLERS[actId];
+      if (!handler) return { ok: false, text: 'Unknown action.' };
+      const res = handler(s, n);
+      if (typeof res !== 'string') return res;
+      text = res;
+    }
   }
   markUsed(s, key);
   log(s, text, 'social');

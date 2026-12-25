@@ -312,6 +312,7 @@ function renderPersonCard(n) {
           <div class="muted small">${roleLabel(n)} &middot; ${n.alive ? `Age ${n.age}` : 'Deceased'}${n.job ? ` &middot; ${n.job}` : ''}</div></div>
       </div>
       ${n.alive ? statBar('Relationship', n.closeness) : ''}
+      ${typeof personCardExtra === 'function' ? personCardExtra(n) : ''}
       ${acts.length ? `<div class="chip-row">${acts.map(a => {
         const used = usedThisYear(G, `p_${n.id}_${a.id}`);
         return `<button class="chip" ${used ? 'disabled' : ''} onclick="uiPerson('${n.id}','${a.id}')">${a.label}</button>`;
@@ -326,7 +327,8 @@ function renderPeople() {
     if (!list.length) return '';
     return `<div class="card"><h2>${g.label}</h2>${list.map(renderPersonCard).join('')}</div>`;
   }).join('');
-  return groups || '<div class="card muted">Nobody in your life yet. Try making a friend in Activities.</div>';
+  const tools = typeof renderPeopleTools === 'function' ? renderPeopleTools() : '';
+  return tools + (groups || '<div class="card muted">Nobody in your life yet. Try making a friend in Actions.</div>');
 }
 
 /* ---------------- Career tab ---------------- */

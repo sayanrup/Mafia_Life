@@ -89,6 +89,7 @@ function uiDropHobby(id) { commit(dropHobby(G, id)); }
 function uiCheckup() { commit(fullCheckup(G)); }
 function uiTreat(id) { commit(treatCondition(G, id)); }
 function uiInsurance(tier) { commit(setInsurance(G, tier)); }
+function uiEveryone(group) { commit(timeWithEveryone(G, group)); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }
