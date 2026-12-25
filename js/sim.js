@@ -103,7 +103,7 @@ function yearMoney(s) {
       p.housing = 'renting';
       log(s, 'With no family home to return to, you started renting a place of your own.', 'money');
     }
-    if (p.housing === 'renting' && !p.prison) costs += RENT_PER_YEAR;
+    if (p.housing === 'renting' && !p.prison) costs += rentCost(s);
     if (p.housing === 'parents' && p.age >= 26) adjust(s, { happiness: -2 });
   }
 
