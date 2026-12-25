@@ -186,7 +186,10 @@ function adjustCloseness(npc, amount) {
   if (npc) npc.closeness = clamp(npc.closeness + amount, 0, 100);
 }
 function netWorth(s) {
-  return s.person.money - s.person.debt;
+  const p = s.person;
+  const savings = p.bank ? p.bank.savings : 0;
+  const homes = (p.homes || []).reduce((t, h) => t + h.value - h.mortgage, 0);
+  return p.money + savings + homes - p.debt;
 }
 function fullName(n) {
   return `${n.first} ${n.last}`;

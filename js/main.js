@@ -90,6 +90,13 @@ function uiCheckup() { commit(fullCheckup(G)); }
 function uiTreat(id) { commit(treatCondition(G, id)); }
 function uiInsurance(tier) { commit(setInsurance(G, tier)); }
 function uiEveryone(group) { commit(timeWithEveryone(G, group)); }
+function uiDeposit(fraction) { commit(deposit(G, fraction)); }
+function uiWithdraw() { commit(withdrawAll(G)); }
+function uiLoan(amount) { commit(takeLoan(G, amount)); }
+function uiBuyHome(id) { commit(buyHome(G, id)); }
+function uiMoveInto(id) { commit(moveInto(G, id)); }
+function uiToggleRent(id) { commit(toggleRent(G, id)); }
+function uiSellHome(id) { if (confirm('Sell this home?')) commit(sellHome(G, id)); }
 function uiPerson(pid, act) { commit(doPersonAction(G, pid, act)); }
 function uiApply(i) { commit(applyForJob(G, i)); }
 function uiCareer(act) { commit(careerAction(G, act)); }

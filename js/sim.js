@@ -207,10 +207,11 @@ function yearMoney(s) {
 
   p.money = Math.round(p.money + income - costs);
 
-  if (p.debt > 0) p.debt = Math.round(p.debt * 1.05);
+  if (p.debt > 0) p.debt = Math.round(p.debt * (1 + (typeof debtRate === 'function' ? debtRate(s) : 0.05)));
   if (p.money < 0) {
     p.debt += -p.money;
     p.money = 0;
+    p.flags.shortfall = true;
     adjust(s, { stress: 6, happiness: -3 });
     log(s, `You couldn't cover your costs this year, so the shortfall went onto your debt (now ${fmtMoney(p.debt)}).`, 'money');
   }
