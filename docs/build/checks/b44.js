@@ -1,0 +1,30 @@
+// Rents: shown, follow the area up and down (also under a lease), and go up with every renovation.
+module.exports = async (page, fail) => {
+  const r = await page.evaluate(() => {
+    const out = { bad: [] }; const own = (kind, extra) => { G = newLife({ first: 'Tara', last: 'Reed' }); const p = G.person; p.age = 35; p.money = 2e6; p.education.enrolled = null; G.pendingEvent = null; G.eventQueue = []; G.nextPopup = null; G.used = {}; SETTINGS.guide = 'off'; const h = normalHome(Object.assign({ id: 'h1', name: 'Mobile home', kind: kind || 'house', area: 'hillcrest', value: 200000, mortgage: 0, rate: 0.05, years: 0, cond: 80 }, extra || {})); p.homes = [h]; return h; };
+    const let_ = (h, lease) => { h.rented = true; h.tenant = { name: 'Malik Rivera', type: 'good', years: 0, bond: 70, owed: 0, lease, rent: marketRent(G, h) }; if (!TENANTS.some(t => t.id === 'good')) h.tenant.type = TENANTS[0].id; return h.tenant; };
+    const mean = f => { let t = 0; for (let i = 0; i < 300; i++) t += f(); return t / 300; };
+    // Areas: five years of each, from the same start.
+    out.area = {}; for (const ph of Object.keys(AREA_PHASES)) out.area[ph] = Math.round(100 * mean(() => { own(); const a = G.areas.hillcrest; a.phase = ph; a.rent = 1; a.was = 1; for (let i = 0; i < 5; i++) yearAreaRent(G, 'hillcrest'); return a.rent; }));
+    // Under a lease the rent moves the same way, and never more than a step.
+    const lease = (ph) => { const h = own(); const t = let_(h, 4); const a = G.areas.hillcrest; a.phase = ph; a.left = 9; a.rent = 1; t.rent = marketRent(G, h); const r0 = t.rent; let worst = 0; for (let i = 0; i < 3 && h.tenant === t; i++) { const w = t.rent; yearAreaRent(G, 'hillcrest'); yearHome(G, h, []); worst = Math.max(worst, Math.abs(t.rent / w - 1)); } if (worst > 0.0805) out.bad.push('too big a step ' + worst); return t.rent / r0; };
+    out.up = Math.round(100 * mean(() => lease('rising'))); out.down = Math.round(100 * mean(() => lease('fading')));
+    { const h = own(); const t = let_(h, 3); G.areas.hillcrest = { phase: 'rising', left: 9, rent: 1.4, was: 1 }; const m0 = G.person.money; const n = []; yearHome(G, h, n); out.note = n.some(x => /rent on your/.test(x)); out.moved = t.moved > 0; out.paid = G.person.money > m0; }
+    // Every renovation raises the rent, at once, for whoever lives there, by about what it said.
+    for (const x of RENOVATIONS) { const h = own(x[8].split(' ')[0]); const t = let_(h, 3); const r0 = t.rent; const say = Math.round(r0 * (rentAfter(G, h, x) / marketRent(G, h) - 1)); if (x[7]) { h.tenant = null; const g0 = marketRent(G, h); h.rented = false; ACTS.reno_do(G, 'h1', x[0]); if (!h.work) out.bad.push('no work ' + x[0]); finishReno(G, h, x); if (marketRent(G, h) <= g0) out.bad.push('no more rent ' + x[0]); continue; } const v = ACTS.reno_do(G, 'h1', x[0]); if (!v || t.rent <= r0 || Math.abs(t.rent - r0 - say) > 3) out.bad.push(`${x[0]} ${r0} ${t.rent} said ${say}`); if (x[0] !== 'paint' && ACTS.reno_do(G, 'h1', x[0]) !== null) out.bad.push('twice ' + x[0]); }
+    out.kinds = ['house', 'flat', 'shop', 'block', 'garage'].map(k => RENOVATIONS.filter(x => x[8].split(' ').includes(k)).length).join();
+    // The books add up.
+    { const h = own('house', { mortgage: 100000, years: 20 }); let_(h, 3); G.person.agent = Object.keys(AGENTS).pop(); h.cond = 30; const L = G.person.landlord; Object.assign(L, { rent: 0, got: 0, fix: 0, run: 0 }); yearHome(G, h, []); out.books = L.got - L.fix === L.rent && L.fix > 0 && L.run > 0; const t = landlordRows(L); if (/undefined|NaN/.test(t)) out.bad.push('books text'); }
+    // An area from an old save has no rent of its own yet.
+    { const h = own(); G.areas.hillcrest = { phase: 'fading', left: 3 }; delete G.person.landlord.got; out.old = marketRent(G, h) > 0 && rentIndex(G, 'hillcrest') === 0.85 && /Rent last year/.test(landlordRows(G.person.landlord)); }
+    // On the screen: rent in the list and in the home, buttons under their row and inside the card.
+    { const h = own(); let_(h, 2); G.person.homes.push(normalHome({ id: 'h2', name: 'Cottage', kind: 'house', area: 'garden', value: 150000, mortgage: 0, rate: 0.05, years: 0, cond: 80 })); G.pendingEvent = null; TAB = 'property'; POPUP = null; render(); const t = document.querySelector('.content').innerText; out.shown = /Rent \$[\d,]+ a year/.test(t) && /Would let for/.test(t); if (/undefined|NaN/.test(t)) out.bad.push('screen text');
+      for (const w of document.querySelectorAll('.with-btn')) { const o = w.querySelector('.opt').getBoundingClientRect(); const c = w.closest('.card').getBoundingClientRect(); for (const b of w.querySelectorAll('.side button')) { const q = b.getBoundingClientRect(); if (q.top < o.bottom - 1 || q.right > c.right - 8 || q.height < 34) out.bad.push('button ' + b.textContent); } } out.rows = document.querySelectorAll('.with-btn').length;
+      POPUP = { id: 'home', args: ['h1'] }; render(); const x = document.querySelector('#popup-root').innerText; out.home = /Rent you get/.test(x) && /Each month/.test(x) && /Going rate/.test(x); if (/undefined|NaN/.test(x)) out.bad.push('home text'); POPUP = null; render(); }
+    return out;
+  });
+  console.log('B44:', JSON.stringify(r)); if (r.bad.length) fail(r.bad.slice(0, 8).join(' | '));
+  if (!(r.area.rising > 103 && r.area.fancy > 103 && r.area.crowded < 95 && r.area.fading < 95 && Math.abs(r.area.settled - 100) < 4)) fail('areas ' + JSON.stringify(r.area)); if (r.up < 106 || r.down > 97) fail(`leases ${r.up} ${r.down}`);
+  for (const k of ['note', 'moved', 'paid', 'books', 'old', 'shown', 'home']) if (!r[k]) fail(k); if (r.rows !== 2 || r.kinds.split(',').some(x => x < 2)) fail(`rows ${r.rows} kinds ${r.kinds}`);
+  await page.click('.with-btn button:has-text("Renovate") >> nth=0'); await page.click('#popup-root .opt:has-text("New kitchen")'); if (!(await page.textContent('#popup-root')).includes('a year now')) fail('renovate by hand'); await page.click('#popup-root .close'); if (!(await page.textContent('#popup-root')).includes('1 done so far')) fail('back to the list');
+};

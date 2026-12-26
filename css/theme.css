@@ -147,7 +147,6 @@ button { transition: transform .12s ease, background-color .15s ease, filter .12
 /* Inside a card the list runs to its edges. */
 .card .opts { margin: 8px -15px 0; border-radius: 0; background: var(--line); box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line); } .card .opts:last-child { margin-bottom: -14px; border-radius: 0 0 var(--r-m) var(--r-m); box-shadow: 0 -1px 0 var(--line); } .card .opt { padding-left: 15px; }
 .card > .opts:first-child { margin-top: -14px; box-shadow: none; border-radius: var(--r-m); } .card > .opt { border-radius: 14px; background: var(--paper); }
-.with-btn .opt { border-radius: 14px; background: var(--paper); }
 .opt::after { content: ''; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--sel-edge); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .opt:disabled::after { display: none; } .opt:disabled .oi, .opt:disabled b, .opt:disabled .fx { opacity: .5; } .opt b .px { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; } .opt small { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.4; margin-top: 1px; }
 .opt:disabled { opacity: 1; cursor: not-allowed; background: var(--key); }
@@ -283,7 +282,8 @@ summary { cursor: pointer; padding: 12px 4px; font: 500 14.5px var(--font); colo
 
 .career-tabs .chip { position: relative; } .badge { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
 .card .career-tabs { margin: 10px 0 12px; } .amount { margin-bottom: 12px; }
-.with-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; } .with-btn .side { display: grid; gap: 6px; width: 92px; } .with-btn .side button { padding: 6px; font-size: 13px; min-height: 44px; }
+/* Buttons that belong to a row sit under it, in line with its words. */
+.with-btn { background: var(--key); } .with-btn .side { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 15px 13px 58px; } .with-btn .side button { min-height: 36px; padding: 5px 14px; font-size: 12.5px; }
 
 .league > div { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); } .league .me { background: var(--sel-1); border-radius: 8px; font-weight: 650; } .league i { font-style: normal; } .league .gap { display: block; text-align: center; color: var(--ink-3); padding: 2px; }
 
