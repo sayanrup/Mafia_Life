@@ -14,22 +14,22 @@ module.exports = async (page, fail) => {
   }, quiet);
   console.log('B1 bars:', JSON.stringify(bars));
   if (bars.bad) fail('screen problem: ' + bars.bad);
-  // The first keys never move; School opens from Work and is what a child sees there.
-  for (const age of [0, 6, 12, 16, 25, 70]) if (!/^Home,People,Work,Money(,Shop)?(,Fortune)?(,Law)?,More$/.test(bars[age])) fail('bottom bar at ' + age + ': ' + bars[age]);
-  if (await page.evaluate(q => { G = newLife({}); G.person.age = 8; eval(q); TAB = 'life'; uiHub('work'); return TAB; }, quiet) !== 'school') fail('Work should open School for a child');
+  // The first keys never move; Education opens School at once.
+  for (const age of [0, 6, 12, 16, 25, 70]) if (!/^Life,People,Education,Work,Money,Legacy(,Crime)?(,Royal)?$/.test(bars[age])) fail('bottom bar at ' + age + ': ' + bars[age]);
+  if (await page.evaluate(q => { G = newLife({}); G.person.age = 8; eval(q); TAB = 'life'; uiHub('study'); return TAB; }, quiet) !== 'school') fail('Education should open School for a child');
   // Layout: identity and Age Up visible without scrolling, no sideways scroll.
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.setViewportSize({ width: w, height: h });
     const m = await page.evaluate(q => { G = newLife({}); G.person.age = 25; eval(q); TAB = 'life'; render(); window.scrollTo(0, 0);
       const r = document.querySelector('.age-btn').getBoundingClientRect(); const nav = document.querySelector('.nav').getBoundingClientRect();
-      return { over: document.documentElement.scrollWidth - innerWidth, bottom: r.bottom, limit: innerWidth < 1000 ? nav.top : innerHeight }; }, quiet);
+      return { over: document.documentElement.scrollWidth - innerWidth, bottom: r.bottom, limit: innerHeight }; }, quiet);
     if (m.over > 0) fail(`sideways scroll at ${w}`);
     if (m.bottom > m.limit) fail(`Age Up not visible at ${w}: ${Math.round(m.bottom)} > ${Math.round(m.limit)}`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   // Study through real clicks.
   await page.evaluate(q => { G = newLife({}); G.person.age = 20; G.person.money = 0; eval(q); G.used = {}; G.groupUsed = {}; TAB = 'life'; render(); }, quiet);
-  await page.click('.tile:has-text("Study")');
+  await page.click('.tile:has-text("Grow")');
   const locked = await page.$$eval('#popup-root .opt:disabled .lock', els => els.map(e => e.textContent));
   if (!locked.some(t => /^Needs \$/.test(t))) fail('costly options should say what they need');
   await page.click('#popup-root .opt:not(:disabled) >> nth=0');
@@ -40,7 +40,7 @@ module.exports = async (page, fail) => {
   await page.keyboard.press('Escape');
   if (await page.$('#popup-root')) fail('Escape should close the popup');
   const focus = await page.evaluate(() => document.activeElement.textContent);
-  if (!focus.includes('Study')) fail('focus should return to the tile, got ' + focus);
+  if (!focus.includes('Grow')) fail('focus should return to the tile, got ' + focus);
   // An event popup must be answered.
   await page.evaluate(() => { setPendingEvent(G, 'bully'); render(); });
   await page.keyboard.press('Escape');

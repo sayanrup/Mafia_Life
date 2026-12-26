@@ -137,7 +137,7 @@ function applyBlocker(s, idx) {
   if (!post) return 'That opening is gone.';
   if (p.prison) return 'Not from in here.';
   if (isPro(s) && !post.partTime) return 'You already have a contract, in sport.';
-  if (p.education.enrolled && !p.education.evening && !post.partTime) return 'You study in the daytime. Change to nights or online first (School).';
+  if (p.education.enrolled && !p.education.evening && !post.partTime) return 'You study in the daytime. Change to nights or online first (Education).';
   if (usedThisYear(s, 'apply_' + post.careerId)) return "You've already applied there this year.";
   if ((s.applied || 0) >= 4) return 'Four applications a year is enough for anyone. Try again next year.';
   const b = meetsJobRequirements(s, CAREERS_BY_ID[post.careerId]);
@@ -608,7 +608,7 @@ function renderJobBoard() {
     <div class="opts">${shown.map(({ x, i, c, b }) => {
       const k = x.partTime ? 0.4 : 1;
       const start = x.partTime ? { level: 0, why: '' } : startLevel(G, c);
-      const used = usedThisYear(G, 'apply_' + c.id) ? 'You applied this year.' : p.education.enrolled && !p.education.evening && !x.partTime ? 'You study in the daytime. Change to nights or online first (School).' : null;
+      const used = usedThisYear(G, 'apply_' + c.id) ? 'You applied this year.' : p.education.enrolled && !p.education.evening && !x.partTime ? 'You study in the daytime. Change to nights or online first (Education).' : null;
       return optionButton({ label: `${x.partTime ? 'Part-time ' : ''}${x.partTime ? c.name.toLowerCase() : start.level ? c.ladder[start.level] : c.name}`, desc: `${cap(x.employer)}. Steady: ${c.stability >= 75 ? 'very' : c.stability >= 50 ? 'fairly' : 'not very'}.${start.level ? ` ${cap(c.name)}: ${start.why}.` : ''}`, act: 'apply', args: [i],
         fx: [[`${fmtMoney(c.salary[start.level] * k)} to start`], ...(x.partTime ? [] : [[`${fmtMoney(c.salary[c.salary.length - 1])} at the top`]])], locked: b.length ? `${b.join('. ')}.` : used });
     }).join('') || '<div class="muted">Nothing here right now. Try "Show all" to see what you could work toward.</div>'}</div>

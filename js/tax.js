@@ -28,7 +28,7 @@ const riskWord = v => (v >= 0.13 ? 'High' : v >= 0.06 ? 'Real' : v >= 0.025 ? 'S
 registerPopup('accountant', s => {
   const b = s.person.books;
   const t = taxPaid(s);
-  return { title: 'Who does your tax?', icon: '🧾', text: `About ${fmtMoney(t)} of tax this year, on everything that comes in.`, options: Object.entries(ACCOUNTANTS).map(([id, a]) => ({ label: a[0], icon: a[1], desc: a[5], fx: [[a[2] ? `${fmtMoney(a[2])} a year` : 'Free', a[2] ? 'cost' : ''], ...(a[3] ? [[`Gets back about ${fmtMoney(t * a[3])}`]] : []), [`Risk: ${riskWord(a[4]).toLowerCase()}`, a[4] >= 0.06 ? 'down' : '']], act: 'acc_set', args: [id], locked: b.accountant === id ? 'You have this one.' : id === 'office' && !(staffOf(s) || {}).books ? 'Hire an accountant for the family office first (Fortune, Office).' : null })) };
+  return { title: 'Who does your tax?', icon: '🧾', text: `About ${fmtMoney(t)} of tax this year, on everything that comes in.`, options: Object.entries(ACCOUNTANTS).map(([id, a]) => ({ label: a[0], icon: a[1], desc: a[5], fx: [[a[2] ? `${fmtMoney(a[2])} a year` : 'Free', a[2] ? 'cost' : ''], ...(a[3] ? [[`Gets back about ${fmtMoney(t * a[3])}`]] : []), [`Risk: ${riskWord(a[4]).toLowerCase()}`, a[4] >= 0.06 ? 'down' : '']], act: 'acc_set', args: [id], locked: b.accountant === id ? 'You have this one.' : id === 'office' && !(staffOf(s) || {}).books ? 'Hire an accountant for the family office first (Legacy, Family office).' : null })) };
 });
 registerAct('acc_set', (s, id) => { if (!ACCOUNTANTS[id] || s.person.age < 18 || (id === 'office' && !(staffOf(s) || {}).books)) return null; s.person.books.accountant = id; return { ok: true, title: ACCOUNTANTS[id][0], text: { shark: 'He asked for nothing in writing. He asked for it twice.', none: 'You bought a new shoebox. Remember to use it: it is a button, on this screen, every year.', big4: 'They gave you a pen, a lunch, and a contract as thick as a loaf.' }[id] || 'They read your papers, and closed their eyes for a moment.', stay: true }; });
 registerPopup('tax_style', s => ({ title: 'What do you tell them?', icon: '🕯️', text: 'The tax office reads nearly everything. It reads slowly.', options: Object.entries(TAX_STYLES).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[5], fx: [[x[2] ? `Gets back ${Math.round(x[2] * 100)}% more` : 'Nothing extra'], [`Risk ${x[3] ? `+${Math.round(x[3] * 100)}%` : 'none'}`, x[3] > 0.05 ? 'down' : '']], act: 'tax_say', args: [id], locked: s.person.books.style === id ? 'This is what you do.' : null })) }));
@@ -58,7 +58,7 @@ function yearTax(s) {
   const st = TAX_STYLES[b.style];
   let back = Math.round(b.yearTax * (a[3] + st[2]));
   if (a[2]) { if (payOrOwe(p, a[2])) { log(s, `You could not pay ${a[0].toLowerCase()}. You have the shoebox back.`, 'money'); b.accountant = 'none'; } }
-  else if (b.accountant === 'none' && b.filed !== s.year - 1 && b.yearTax > 2000) { const late = Math.round(clamp(b.yearTax * 0.02, 100, 2000)); payOrOwe(p, late); back = 0; log(s, `You forgot your tax return. They did not. ${fmtMoney(late)} (Law, Tax).`, 'money'); }
+  else if (b.accountant === 'none' && b.filed !== s.year - 1 && b.yearTax > 2000) { const late = Math.round(clamp(b.yearTax * 0.02, 100, 2000)); payOrOwe(p, late); back = 0; log(s, `You forgot your tax return. They did not. ${fmtMoney(late)} (Legacy, Tax and record).`, 'money'); }
   p.money += back;
   b.back = back;
   if (b.yearTax > 1500 && chance(taxRisk(b))) auditYou(s, a, st);

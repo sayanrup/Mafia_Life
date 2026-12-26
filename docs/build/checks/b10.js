@@ -1,36 +1,18 @@
-// The shell: bar, pins, sheet, sizes, creation, slots, journal, autoplay, story order.
+// The shell: bar, creation, slots, journal, autoplay, story order.
 module.exports = async (page, fail) => {
   const life = age => page.evaluate(a => { G = newLife({ first: 'Ada', last: 'Fox' }); G.person.age = a; G.person.money = 90000; while (G.pendingEvent) resolvePendingEvent(G, G.pendingEvent.choices[0].idx); G.banner = null; POPUP = null; G.nextPopup = null; SETTINGS.pins = []; TAB = 'life'; render(); }, age);
   await life(30);
-  const v = sel => page.$$eval(sel, e => e.length);
-  if (await v('.bar .slot') !== 12) fail('twelve slots');
-  await page.click('.slot.empty >> nth=0');
-  await page.click('#popup-root .opt:has-text("Property")');
-  if (await v('.slot.pinned') !== 1) fail('pin from an empty slot');
-  await page.click('.slot.pinned');
-  if (await page.evaluate(() => TAB) !== 'property') fail('pinned key opens its screen');
-  await page.click('.sheet-head button:has-text("Back")');
-  if (await page.evaluate(() => TAB) !== 'life') fail('Back');
-  await page.click('.nav .more');
-  const hold = async sel => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(950); await page.mouse.up(); };
-  await hold('.everything .tile:has-text("Hustles")');
-  if (await v('.slot.pinned') !== 2 || await page.evaluate(() => TAB) !== 'more') fail('hold a tile to pin it, without opening it');
-  await hold('.slot.pinned');
-  if (await v('.slot.pinned') !== 1) fail('hold a key to unpin it');
-  await page.click('.sheet-head .round');
-  if (await page.evaluate(() => TAB) !== 'life') fail('Close goes home');
-  for (const t of ['Small', 'Bars', 'Full']) { await page.click('.det-row .wide'); if (!(await page.textContent('.det-row .wide')).includes(t)) fail('stat size ' + t); }
-  await page.click('button[aria-label="Keep stats in view"]'); if (!await page.$('.pinned-bar')) fail('pinned stats'); await page.click('button[aria-label="Keep stats in view"]');
-  await page.click('button[aria-label="Bigger text"]'); if (await page.evaluate(() => document.documentElement.dataset.text) !== 'large') fail('A+'); await page.click('button[aria-label="Smaller text"]');
-  await page.click('.fold', { force: true }); const h = await page.evaluate(() => document.querySelector('.nav').offsetHeight); if (h > 80) fail('one-row bar is ' + h); await page.click('.fold', { force: true });
+  // The bar: umbrellas, one row, and the year. The new shell itself is in b40.
+  const h = await page.evaluate(() => document.querySelector('.nav').offsetHeight); if (h > 80) fail('one-row bar is ' + h);
+  if (await page.$('.slot, .fold, .who-tools, .det-row')) fail('old buttons');
   // The story reads downwards and shows the newest line.
   const st = await page.evaluate(() => { for (let i = 0; i < 40; i++) log(G, 'Line ' + i, 'info'); TAB = 'life'; document.querySelector('.story').remove(); render(); const s = document.querySelector('.story'); return [s.innerText.trim().endsWith('Line 39'), s.scrollTop > 0]; });
   if (!st[0] || !st[1]) fail('story order ' + st);
   // Slots and the journal. Typed text is escaped.
-  await page.click('.tile:has-text("Journal")'); await page.fill('#journal-text', '</textarea><b id="bad">x</b>'); await page.click('#popup-root .opt');
-  await page.click('.tile:has-text("Journal")'); if (await page.$('#bad') || !(await page.inputValue('#journal-text')).includes('bad')) fail('journal'); await page.keyboard.press('Escape');
-  await page.click('.tile:has-text("Save / Load")'); await page.click('#popup-root .opt >> nth=0'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
-  await page.evaluate(() => { POPUP = null; G.person.age = 77; render(); }); await page.click('.tile:has-text("Save / Load")'); await page.click('#popup-root .opt:has-text("Load Ada")');
+  await page.click('.menu-btn'); await page.click('.always .opt:has-text("Journal")'); await page.fill('#journal-text', '</textarea><b id="bad">x</b>'); await page.click('#popup-root .opt'); await page.evaluate(() => { POPUP = null; TAB = 'life'; render(); });
+  await page.click('.menu-btn'); await page.click('.always .opt:has-text("Journal")'); if (await page.$('#bad') || !(await page.inputValue('#journal-text')).includes('bad')) fail('journal'); await page.keyboard.press('Escape'); await page.click('.sheet-head .round >> nth=0');
+  await page.click('.menu-btn'); await page.click('.always .opt:has-text("Save and load")'); await page.click('#popup-root .opt >> nth=0'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.click('.sheet-head .round >> nth=0');
+  await page.evaluate(() => { POPUP = null; G.person.age = 77; render(); }); await page.click('.menu-btn'); await page.click('.always .opt:has-text("Save and load")'); await page.click('#popup-root .opt:has-text("Load Ada")');
   if (await page.evaluate(() => G.person.age) !== 30) fail('load a slot');
   // Autoplay stops by itself.
   await life(20); await page.click('.auto'); const until = Date.now() + 15000; while (Date.now() < until && await page.evaluate(() => !!AUTO)) await page.waitForTimeout(200);

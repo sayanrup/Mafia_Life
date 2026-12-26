@@ -29,7 +29,7 @@ module.exports = async (page, fail) => {
     G = ns; TAB = 'legacy'; render();
     out.moreTab = document.querySelector('.content').textContent.includes('Dynasty total');
     TAB = 'life'; G.person.age = Math.max(G.person.age, 10); render();
-    out.thisYear = !!document.querySelector('.this-year');
+    out.thisYear = !!document.querySelector('.needs');
     return out;
   });
   console.log('P7:', JSON.stringify(r));

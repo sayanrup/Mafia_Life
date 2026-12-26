@@ -66,7 +66,7 @@ const BIZ_GONE = {
   id: 'biz_gone', milestone: true, minAge: 18, maxAge: 120,
   setup: s => s.person.bizNews || { name: 'The business', how: 'broke', why: '', got: 0 },
   title: (s, c) => `${c.name} is gone`,
-  text: (s, c) => (c.how === 'voted' ? `The other owners met without you. It took eleven minutes. Your part came to ${fmtMoney(c.got)}. You can see it under Work, Business, with the ones that you have had.` : `Three years of bills, and nothing to pay them with. The chairs were sold in lots of ten. ${c.why} You can see it under Work, Business, with the ones that you have had.`),
+  text: (s, c) => (c.how === 'voted' ? `The other owners met without you. It took eleven minutes. Your part came to ${fmtMoney(c.got)}. You can see it under Work, Businesses, with the ones that you have had.` : `Three years of bills, and nothing to pay them with. The chairs were sold in lots of ten. ${c.why} You can see it under Work, Businesses, with the ones that you have had.`),
   choices: [{ label: 'Keep the sign', effect: s => { s.person.bizNews = null; adjust(s, { happiness: 2 }); return 'It is in the garage. It still lights up, if you hit it.'; } }, { label: 'Start again, one day', effect: s => { s.person.bizNews = null; adjust(s, { smarts: 2, stress: -4 }); return 'You wrote down everything that you would do differently. It was two pages, and mostly about chairs.'; } }]
 };
 for (const e of [BIZ_TROUBLE, BIZ_GONE]) { EVENTS.push(e); EVENTS_BY_ID[e.id] = e; }

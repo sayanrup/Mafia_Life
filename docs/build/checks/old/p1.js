@@ -23,9 +23,9 @@ module.exports = async (page, fail) => {
   if (r.tiles < 4) fail('too few tiles');
   if (r.creative === undefined) fail('no creative stat');
   if (!r.iqLine) fail('IQ not shown at 10');
-  if (!r.labels.includes('Everything') || !r.labels.includes('Career')) fail('tab labels');
-  await page.evaluate(() => { uiTab('life'); uiLogFilter('work'); });
+  if (!r.labels.includes('Menu') || !r.labels.includes('Jobs and hustles')) fail('tab labels');
+  await page.evaluate(() => { uiTab('life'); openPopup('story'); uiLogFilter('work'); });
   const chips = await page.$$eval('.log-filters .chip', bs => bs.length);
   if (chips !== 6) fail('log filter chips');
-  await page.evaluate(() => { uiTab('life'); });
+  await page.evaluate(() => { closePopup(); uiLogFilter('all'); uiTab('life'); });
 };

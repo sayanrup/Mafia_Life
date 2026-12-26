@@ -91,13 +91,13 @@ function fxTags(fx) {
 function optionButton(o) {
   const locked = !!o.locked;
   return `<button class="opt" ${locked ? 'disabled' : ''} ${actAttr(o.act, ...(o.args || []))}>
-    <b>${px(o.icon || iconFor(`${o.label} ${o.desc || ''}`))} ${o.label}</b>
-    ${locked ? `<small class="lock">${o.locked}</small>` : o.desc ? `<small>${o.desc}</small>` : ''}${fxTags(o.fx)}</button>`;
+    <span class="oi">${px(o.icon || iconFor(`${o.label} ${o.desc || ''}`))}</span><span class="ob"><b>${o.label}</b>
+    ${locked ? `<small class="lock">${o.locked}</small>` : o.desc ? `<small>${o.desc}</small>` : ''}${fxTags(o.fx)}</span></button>`;
 }
 
 function popupShell(title, inner, close, rootId, text, icon) {
   return `<div class="scrim" id="${rootId}"><div class="popup" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(String(title || 'Popup').replace(/<[^>]+>/g, ''))}">
-    ${title ? `<div class="pop-head"><h2>${icon === '' ? '' : `${px(icon || iconFor(title))} `}${title}</h2>${text ? `<p>${text}</p>` : ''}</div>` : text ? `<p>${text}</p>` : ''}${close ? '<button class="round" data-act="popup_close" data-args="[]" aria-label="Close">✕</button>' : ''}${inner}${close ? `<button class="close" data-act="popup_close" data-args="[]">${close === 'Continue' ? 'Continue &rarr;' : `&larr; ${close}`}</button>` : ''}</div></div>`;
+    ${title ? `<div class="pop-head"><h2>${icon === '' ? '' : `${px(icon || iconFor(title))} `}${title}</h2>${text ? `<p>${text}</p>` : ''}</div>` : text ? `<p>${text}</p>` : ''}${close ? '<button class="round" data-act="popup_close" data-args="[]" aria-label="Close">' + glyph('x') + '</button>' : ''}${inner}${close ? `<button class="close" data-act="popup_close" data-args="[]">${close === 'Continue' ? 'Continue &rarr;' : `&larr; ${close}`}</button>` : ''}</div></div>`;
 }
 
 function renderPopup() {

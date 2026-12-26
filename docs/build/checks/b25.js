@@ -14,8 +14,8 @@ module.exports = async (page, fail) => {
     kid(30); G.person.education.enrolled = null; G.person.money = 1e6; Object.assign(G.person.stats, { smarts: 80, creative: 80, looks: 80, karma: 80 }); let n = 0; for (const d of HUSTLES) if (startHustle(G, d.id, {}).ok) n++; out.many = n; const d = HUSTLES_BY_ID.music; hustleOf(G, 'music').paused = false; let m = 0; for (const k of ['start', 'push', 'polish', 'rest']) if (ACTS.hustle_work(G, 'music', k)) m++; for (const x of d.moves) if (ACTS.hustle_do(G, 'music', x[0])) m++; out.moves = m;
     const pay = []; for (let i = 0; i < 60; i++) { kid(18); startHustle(G, 'music', {}); G.person.money = 0; ACTS.hustle_do(G, 'music', 'busk'); yearHustle(G, hustleOf(G, 'music')); pay.push(G.person.money); } out.busk = [Math.min(...pay), Math.max(...pay)];
     // Everything is on the menu from birth, and every locked tile says why.
-    out.menu = [0, 10, 30].map(age => { kid(Math.max(5, age)); G.person.age = age; G.person.education.enrolled = null; POPUP = null; TAB = 'more'; render(); return [document.querySelectorAll('.tile').length, document.querySelectorAll('.tile.shut').length]; });
-    for (const id of Object.keys(TAB_NEEDS)) seen(POPUPS.tab_locked(G, id)); const listed = EVERYTHING_GROUPS.flatMap(g => g[2]); out.miss = listed.filter(id => !TAB_NEEDS[id] && !['life', 'people', 'settings', 'inside'].includes(id));
+    out.menu = [0, 10, 30].map(age => { kid(Math.max(5, age)); G.person.age = age; G.person.education.enrolled = null; POPUP = null; TAB = 'more'; render(); return [document.querySelectorAll('.found .opt').length, document.querySelectorAll('.found .dim').length]; });
+    for (const id of Object.keys(TAB_NEEDS)) seen(POPUPS.tab_locked(G, id)); const listed = HUBS.filter(h => !h.extra && h.id !== 'more').flatMap(h => h.tabs); out.miss = listed.filter(id => !TAB_NEEDS[id] && !['life', 'people', 'settings', 'inside'].includes(id));
     kid(0); G.person.education.enrolled = null; G.person.age = 0; TAB = 'more'; POPUP = null; render(); return out;
   });
   console.log('B25:', JSON.stringify(r));
@@ -23,5 +23,5 @@ module.exports = async (page, fail) => {
   if (r.free.some((n, i) => n < [2, 3, 4, 5][i])) fail('free exercise ' + r.free); if (r.hobby.length < 6 || !r.start || !r.tab) fail('hobbies at six ' + r.hobby);
   if (r.parts < 45 || r.parts > 90) fail('school parts won ' + r.parts); if (r.head[1] < r.head[0] + 12) fail('head start ' + r.head); if (r.many < 12 || r.moves < 8) fail(`caps ${r.many} ${r.moves}`);
   if (r.busk[0] < 3000 || r.busk[1] > 9000) fail('buskers earn ' + r.busk); if (r.miss.length) fail('no reason for ' + r.miss); if (r.menu.some(m => m[0] < 24) || r.menu[0][1] <= r.menu[2][1]) fail('menu ' + JSON.stringify(r.menu));
-  await page.click('.tile.shut:has-text("Garage")'); if (!(await page.textContent('#popup-root')).includes('Opens at 14')) fail('locked tile'); await page.keyboard.press('Escape');
+  await page.click('.nav-btn:has-text("Money")'); await page.click('.hub .opt:has-text("Vehicles")'); if (!(await page.textContent('#popup-root')).includes('Opens at 14')) fail('locked tile'); await page.keyboard.press('Escape');
 };
