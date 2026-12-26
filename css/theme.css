@@ -107,6 +107,10 @@ button { transition: transform .12s ease, background-color .15s ease, filter .12
 /* ---------- Small facts in a row ---------- */
 .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; } .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 9px; background: var(--paper-2); color: var(--ink-2); }
 
+/* ---------- Dating: a face, and numbers ---------- */
+.app-face { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; } .app-face .avatar { width: 92px; height: 92px; margin: 0; flex: none; border-radius: 26px; } .app-face .quote { margin: 0; text-align: left; }
+.date-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 10px 0 6px; } .date-stats div { display: grid; grid-template-columns: 1fr auto; gap: 4px; font-size: 12px; color: var(--ink-2); } .date-stats b { color: var(--ink); } .date-stats .meter { grid-column: 1 / -1; }
+
 /* ---------- Umbrella lists and the menu ---------- */
 .opts.hub { margin-bottom: 16px; } .hub .opt { padding-top: 12px; padding-bottom: 12px; min-height: 58px; } .hub .oi { width: 36px; height: 36px; } .hub .ob b { font-size: 14.5px; } .hub .ob small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dim { opacity: .6; } .hub .end { position: absolute; right: 12px; top: 50%; margin-top: -7px; width: 14px; height: 14px; color: var(--ink-3); } .hub .opt:has(.end)::after { display: none; } .hub .opt[hidden], .opts.hub[hidden] { display: none; }
 .content > .eyebrow { margin: 0 4px 7px; }

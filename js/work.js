@@ -129,6 +129,7 @@ registerAct('apply', (s, idx) => {
   const qs = INTERVIEW_QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 3);
   return { popup: 'interview', args: [idx, 0, 0, qs] };
 });
+POPUP_LEAVE.interview = (s, idx) => { if (s.jobBoard[idx]) s.jobBoard.splice(idx, 1); return { ok: false, title: 'You left', text: 'You stood up, thanked them, and walked into a cupboard. You waited in there until they had gone.' }; };
 registerAct('interview_answer', (s, idx, round, score, qs) => round + 1 < qs.length ? { popup: 'interview', args: [idx, round + 1, score, qs] } : applyForJob(s, idx, score));
 
 function applyBlocker(s, idx) {
@@ -360,6 +361,7 @@ registerPopup('raise_offer', (s, pct) => pct < 1
   ? { title: 'A slow shake of the head', text: '"Not this year." It was said kindly, which made it worse.', options: [{ label: 'Take it well', act: 'raise_done', args: [0, false] }], close: null }
   : { title: `They offer ${pct}%`, text: `That would make it ${fmtMoney(jobSalary(s.person.job) * (1 + pct / 100))} a year.`, close: null,
     options: [{ label: 'Accept', act: 'raise_done', args: [pct, false] }, { label: `Ask for ${pct * 2}%`, desc: 'They may agree, or take the offer back.', act: 'raise_done', args: [pct * 2, true] }] });
+POPUP_LEAVE.raise_offer = (s, pct) => (pct < 1 ? null : ACTS.raise_done(s, pct, false)); // saying nothing is a yes
 registerAct('raise_done', (s, pct, pushy) => {
   const j = s.person.job;
   if (!j) return null;

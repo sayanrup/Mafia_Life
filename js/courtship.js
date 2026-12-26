@@ -7,13 +7,20 @@
    person.prospects = [{ uid, first, last, gender, age, job, trait,
      look, spark, match, dates, good, met, bio, told }]
      spark: how keen they are, 0-100. match: hidden until three dates.
-   A partner keeps `match`, and may be `engaged`, with `prenup`.
+   A partner keeps `match` and `st` (their stats), and may be `engaged`,
+   with `prenup` and `paper` (which terms).
+   person.seekAges = [indexes of AGE_RANGES]; person.appLine
    ============================================================ */
 
 // The one place that decides who may be with whom.
+// Adults may ask for one range of ages or several. Every range starts at 18 or later.
+const AGE_RANGES = [[18, 24, '18 to 24'], [25, 34, '25 to 34'], [35, 44, '35 to 44'], [45, 54, '45 to 54'], [55, 64, '55 to 64'], [65, 82, '65 and over']];
+const agesWord = s => { const l = (s.person.seekAges || []).filter(i => AGE_RANGES[i]); return l.length ? l.map(i => AGE_RANGES[i][2]).join(', ') : 'about your own'; };
 function dateAge(s, spread) {
   const a = s.person.age;
   if (a < 18) return clamp(a + rand(-1, 1), 16, 17);
+  const asked = (s.person.seekAges || []).filter(i => AGE_RANGES[i]);
+  if (asked.length) { const r = AGE_RANGES[pick(asked)]; return Math.max(18, rand(r[0], r[1])); }
   return Math.max(18, a + rand(-(spread || 5), spread || 5));
 }
 function dateGender(s) {
@@ -28,7 +35,28 @@ const COURT_JOBS = ['nurse', 'baker', 'pilot', 'librarian', 'plumber', 'violinis
 
 function newProspect(s, met, lo) {
   const g = dateGender(s);
-  return { uid: uid('q'), first: firstNameFor(g), last: pick(LAST_NAMES), gender: g, age: dateAge(s, 6), job: pick(COURT_JOBS), trait: pick(PARTNER_TRAITS).id, look: randomLook(), spark: clamp(rand(lo || 30, 68) + Math.round((s.person.stats.looks - 50) / 8 + styleOf(s) / 6), 20, 85), match: rand(40, 92), dates: 0, good: 0, met, bio: pick(BIOS), told: false };
+  const q = { uid: uid('q'), first: firstNameFor(g), last: pick(LAST_NAMES), gender: g, age: dateAge(s, 6), job: pick(COURT_JOBS), trait: pick(PARTNER_TRAITS).id, look: randomLook(), spark: clamp(rand(lo || 30, 68) + Math.round((s.person.stats.looks - 50) / 8 + styleOf(s) / 6), 20, 85), match: rand(40, 92), dates: 0, good: 0, met, bio: pick(BIOS), told: false };
+  ensureDateStats(q);
+  // What you share brings you closer; a great many years between you does not.
+  q.match = clamp(q.match + (shares(s, q) ? 9 : -2) + Math.round((14 - Math.abs(q.st.smarts - s.person.stats.smarts) / 2) / 3) - Math.max(0, Math.round((Math.abs(q.age - s.person.age) - 12) / 3)), 20, 96);
+  return q;
+}
+const DATE_STATS = [['looks', 'Looks', '--s-looks'], ['smarts', 'Smarts', '--s-smarts'], ['fit', 'Fitness', '--s-fitness'], ['kind', 'Kindness', '--s-karma'], ['fun', 'Fun', '--s-happiness']];
+const DATE_PAY = { nurse: 62, baker: 34, pilot: 138, librarian: 48, plumber: 66, violinist: 41, accountant: 82, vet: 104, 'bus driver': 45, teacher: 58, chef: 47, architect: 96, florist: 33, judge: 171, postman: 46, 'marine biologist': 71, tailor: 37, engineer: 108, photographer: 44, farmer: 52, dentist: 152, translator: 55, 'stage hand': 36, clockmaker: 39 };
+const DATE_KIDS = ['Would like children', 'Does not want children', 'Is not sure about children', 'Has a child already'];
+// The same person always has the same numbers, also in saves from before there were any.
+function ensureDateStats(q) {
+  if (q.st) return q.st;
+  const h = k => hashId(`${q.first}${q.last}${q.job}${k}`) % 100;
+  const v = k => clamp(28 + Math.round(h(k) * 0.66), 20, 96);
+  q.st = { looks: v('l'), smarts: clamp(v('s') + (/judge|dentist|engineer|architect|vet|biologist|pilot/.test(String(q.job).toLowerCase()) ? 12 : 0), 20, 98), fit: v('f'), kind: clamp(v('k') + (/nurse|teacher|vet/i.test(q.job) ? 12 : 0), 20, 98), fun: v('u'), earns: (DATE_PAY[String(q.job).toLowerCase()] || 50) * 1000 + h('e') * 90, likes: HOBBIES[h('h') % HOBBIES.length].id, kids: q.age > 60 ? 3 : h('c') % (q.age < 24 ? 3 : 4) };
+  return q.st;
+}
+const shares = (s, q) => s.person.hobbies.active.includes(ensureDateStats(q).likes);
+function dateStats(s, q) {
+  const st = ensureDateStats(q);
+  const hobby = HOBBIES.find(x => x.id === st.likes);
+  return `<div class="date-stats">${DATE_STATS.map(([k, l, c]) => `<div><span>${l}</span><b>${st[k]}</b><span class="meter"><i style="width:${st[k]}%;--c:var(${c})"></i></span></div>`).join('')}</div>${kvRow('Earns', `${fmtMoney(st.earns)} a year`)}${kvRow('Likes', `${hobby ? (hobby.label || hobby.name) : 'Quiet'}${shares(s, q) ? ', like you' : ''}`)}${kvRow('Children', DATE_KIDS[st.kids])}`;
 }
 const anA = w => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
 function prospectById(s, id) { return (s.person.prospects || []).find(q => q.uid === id); }
@@ -43,7 +71,7 @@ const MEET = {
   out: ['Go out, and stay out', '🍸', 'Wear the good shoes.', () => null, 32, 'at a bar', 80],
   table: ['A table for one', '🍽️', 'With a book. A proper one. You never know.', () => null, 38, 'at the next table', 45]
 };
-registerPopup('meet', s => ({ title: 'Meet somebody', icon: '👋', text: `${(s.person.prospects || []).length} of ${MAX_PROSPECTS} people in your life right now who might be something.`, options: Object.entries(MEET).map(([k, m]) => ({ label: m[0], icon: m[1], desc: m[2], fx: m[6] ? [[fmtMoney(m[6]), 'cost']] : [], act: 'meet_do', args: [k], locked: courtBlocker(s) || (s.person.prospects.length >= MAX_PROSPECTS ? 'That is plenty of people to be charming to.' : null) || (usedThisYear(s, 'meet_' + k) ? 'Once a year.' : null) || m[3](s) || (s.person.money < m[6] ? `Needs ${fmtMoney(m[6])}.` : null) })).concat([{ label: 'The app', icon: '📱', desc: 'Four faces a year, and a sentence each.', act: 'app_open', locked: courtBlocker(s) || (usedThisYear(s, 'meet_app') ? 'You have seen everybody in a ten-mile circle.' : null) }]) }));
+registerPopup('meet', s => ({ title: 'Meet somebody', icon: '👋', text: `${(s.person.prospects || []).length} of ${MAX_PROSPECTS} people in your life right now who might be something.`, options: Object.entries(MEET).map(([k, m]) => ({ label: m[0], icon: m[1], desc: m[2], fx: m[6] ? [[fmtMoney(m[6]), 'cost']] : [], act: 'meet_do', args: [k], locked: courtBlocker(s) || (s.person.prospects.length >= MAX_PROSPECTS ? 'That is plenty of people to be charming to.' : null) || (usedThisYear(s, 'meet_' + k) ? 'Once a year.' : null) || m[3](s) || (s.person.money < m[6] ? `Needs ${fmtMoney(m[6])}.` : null) })).concat([{ label: 'The app', icon: '📱', desc: `Faces, stats, ages: ${agesWord(s)}.`, act: 'popup_open', args: ['app_home'], locked: courtBlocker(s) }]) }));
 registerAct('meet_do', (s, k) => {
   const m = MEET[k];
   const p = s.person;
@@ -55,20 +83,46 @@ registerAct('meet_do', (s, k) => {
   p.prospects.push(q);
   return { ok: true, title: `${q.first}, ${q.age}`, text: `${cap(anA(q.job))}, ${q.met}. ${pick([`${q.first} laughed before you had finished. It is a good sign, or a bad joke.`, `You talked by the coats until there was only one coat.`, `${q.first} wrote a number on your hand, and you have not washed it.`])}`, stay: true };
 });
-registerAct('app_open', s => { if (courtBlocker(s) || usedThisYear(s, 'meet_app')) return null; markUsed(s, 'meet_app'); s.person.deck = Array.from({ length: 4 }, () => newProspect(s, 'on the app', 30)); return { popup: 'app' }; });
+/* ---------------- The app ---------------- */
+
+const APP_LINES = { joke: ['Something funny', '🤡', '"I have eleven spoons, and no explanation."'], honest: ['The plain truth', '📜', '"I am quite tired, and I would like to meet somebody nice."'], bold: ['Something bold', '🔥', '"Friday. Eight. Wear shoes."'], kind: ['Something kind', '🕊️', '"I will carry the heavy bag."'], curious: ['A question', '🔎', '"What did you want to be, when you were nine?"'] };
+const APP_PLUS = 180;
+const appFaces = s => (usedThisYear(s, 'app_plus') ? 10 : 6);
+const appBlock = s => courtBlocker(s) || (usedThisYear(s, 'meet_app') && !(s.person.deck || []).length ? 'You have seen everybody this year.' : null);
+registerPopup('app_home', s => {
+  const p = s.person;
+  const left = (p.deck || []).length;
+  return { title: 'The app', icon: '📱', text: `${p.prospects.length} of ${MAX_PROSPECTS} people in your life who might be something.`, options: [
+    { label: left ? `Go on looking: ${left} left` : `Look: ${appFaces(s)} faces`, icon: '👀', desc: 'Who they are, what they are like, and what you share.', act: 'app_open', args: [], locked: appBlock(s) },
+    { label: `Ages: ${agesWord(s)}`, icon: '🎂', desc: 'Choose one range, or several.', act: 'popup_open', args: ['app_ages'], locked: courtBlocker(s) },
+    { label: `What you wrote: ${APP_LINES[p.appLine || 'honest'][0].toLowerCase()}`, icon: '✍️', desc: APP_LINES[p.appLine || 'honest'][2], act: 'popup_open', args: ['app_line'], locked: courtBlocker(s) },
+    { label: 'Who do you fall for?', icon: '💭', desc: SEEK_WORDS[p.seek] || 'Not sure yet.', act: 'popup_open', args: ['seek'] },
+    { label: 'The paid one, for a year', icon: '⭐', desc: 'Ten faces, not six, and you can see who has already said yes.', fx: [[fmtMoney(APP_PLUS), 'cost']], act: 'app_plus', args: [], locked: courtBlocker(s) || (usedThisYear(s, 'app_plus') ? 'You have it.' : usedThisYear(s, 'meet_app') ? 'Next year. Buy it before you look.' : p.money < APP_PLUS ? `Needs ${fmtMoney(APP_PLUS)}.` : null) }] };
+});
+registerPopup('app_ages', s => { const l = s.person.seekAges || []; return { title: 'How old?', icon: '🎂', text: 'Choose as many as you like. With none chosen, it is people of about your own age.', options: AGE_RANGES.map((r, i) => ({ label: r[2], icon: l.includes(i) ? '✅' : '👤', desc: l.includes(i) ? 'Yes. Tap to take it off.' : '', act: 'app_age', args: [i] })).concat([{ label: 'About my own age', icon: '🔁', act: 'app_age', args: [-1], locked: l.length ? null : 'As it is now.' }]), close: 'Done' }; });
+registerAct('app_age', (s, i) => { const p = s.person; if (p.age < 18) return null; if (i === -1) p.seekAges = []; else if (AGE_RANGES[i]) p.seekAges = (p.seekAges || []).includes(i) ? p.seekAges.filter(x => x !== i) : (p.seekAges || []).concat(i).sort(); return { popup: 'app_ages' }; });
+registerPopup('app_line', s => ({ title: 'One line about you', icon: '✍️', text: 'Some people like a joke. Some people close the app.', options: Object.entries(APP_LINES).map(([k, l]) => ({ label: l[0], icon: l[1], desc: l[2], act: 'app_line', args: [k], locked: (s.person.appLine || 'honest') === k ? 'What it says now.' : null })) }));
+registerAct('app_line', (s, k) => { if (!APP_LINES[k] || s.person.age < 18) return null; s.person.appLine = k; return { popup: 'app_home' }; });
+registerAct('app_plus', s => { if (courtBlocker(s) || usedThisYear(s, 'app_plus') || usedThisYear(s, 'meet_app') || s.person.money < APP_PLUS) return null; markUsed(s, 'app_plus'); s.person.money -= APP_PLUS; return { popup: 'app_home' }; });
+registerAct('app_open', s => { if (appBlock(s)) return null; if (!(s.person.deck || []).length) { markUsed(s, 'meet_app'); s.person.deck = Array.from({ length: appFaces(s) }, () => { const q = newProspect(s, 'on the app', 30); q.said = chance(appOdds(s, q)); return q; }); } return { popup: 'app' }; });
+// How likely they are to say yes: how keen they are, and whether they liked your line.
+function appOdds(s, q) { const line = s.person.appLine || 'honest'; return clamp(0.24 + q.spark / 170 + (LIKES[q.trait] === line ? 0.2 : HATES[q.trait] === line ? -0.14 : 0), 0.08, 0.92); }
 registerPopup('app', s => {
   const d = (s.person.deck || [])[0];
   if (!d) return null;
-  return { title: `${esc(d.first)}, ${d.age}`, icon: '📱', text: `${cap(d.job)}.`, html: `<div class="avatar face-big">${renderAvatar(d.look, d.age)}</div><p class="quote center" style="margin:12px 0 14px">"${d.bio}"</p>`, options: [{ label: 'Yes', icon: '💚', act: 'app_do', args: [true] }, { label: 'No', icon: '✋', act: 'app_do', args: [false] }], close: 'Put it away' };
+  const plus = usedThisYear(s, 'app_plus');
+  return { title: `${esc(d.first)}, ${d.age}`, icon: '📱', text: `${cap(d.job)}. ${s.person.deck.length} left to see.`, html: `<div class="app-face"><div class="avatar face-big">${renderAvatar(d.look, d.age)}</div><p class="quote">"${d.bio}"</p></div>${plus && d.said ? '<div class="pills"><span class="pill">Has already said yes</span></div>' : ''}${dateStats(s, d)}<div style="height:10px"></div>`, options: [{ label: 'Yes', icon: '💚', act: 'app_do', args: [true] }, { label: 'Yes, very much', icon: '⭐', desc: 'Once a year. They will know.', act: 'app_do', args: ['very'], locked: usedThisYear(s, 'app_very') ? 'Once a year.' : null }, { label: 'No', icon: '✋', act: 'app_do', args: [false] }], close: 'Put it away' };
 });
 registerAct('app_do', (s, yes) => {
   const p = s.person;
+  if (courtBlocker(s) || (yes === 'very' && usedThisYear(s, 'app_very'))) return null;
+  if (yes && p.prospects.length >= MAX_PROSPECTS) return { ok: false, text: 'You are already being charming to six people.', stay: true };
   const d = (p.deck || []).shift();
   if (!d) return null;
   const next = p.deck.length ? { popup: 'app' } : null;
-  if (!yes) return next;
-  if (p.prospects.length >= MAX_PROSPECTS) return { ok: false, text: 'You are already being charming to six people.' };
-  if (chance(0.3 + d.spark / 180)) { p.prospects.push(d); d.spark = clamp(d.spark + 4, 0, 100); return { ok: true, title: 'They said yes too', text: `${d.first} wrote first. It said: "Hello. I have never known what to do with an artichoke." You will find them under People.`, stay: !!next }; }
+  if (!yes) return next || { popup: 'app_home' };
+  if (yes === 'very') markUsed(s, 'app_very');
+  if (d.said || (yes === 'very' && chance(0.55))) { delete d.said; p.prospects.push(d); d.spark = clamp(d.spark + (yes === 'very' ? 10 : 4), 0, 100); return { ok: true, title: 'They said yes too', text: `${d.first} wrote first. It said: "Hello. I have never known what to do with an artichoke." You will find them under People, Romance.`, stay: !!next }; }
   return next || { ok: false, text: 'Nothing. The telephone lay there, being a telephone.' };
 });
 
@@ -105,7 +159,7 @@ registerPopup('prospect', (s, id) => {
   if (q.good >= 3) o.push({ label: 'Ask them to be yours', icon: '💞', desc: 'You have practised it in the mirror. The mirror said yes.', act: 'court_ask', args: [id], locked: lock || (usedThisYear(s, 'court_ask_' + id) ? 'You asked. Give it a year.' : null) });
   for (const [k, d] of Object.entries(COURT_DATES)) o.push({ label: d[0], icon: d[1], desc: d[5], fx: d[2] ? [[fmtMoney(d[2]), 'cost']] : [], act: 'court_date', args: [id, k], locked: lock || (left <= 0 ? 'Three times a year. Leave them wanting a fourth.' : null) || (usedThisYear(s, `court_${k}`) ? 'You did that this year.' : null) || (k === 'away' && q.good < 2 ? 'Too soon. Even for you.' : null) || (s.person.money < d[2] ? `Needs ${fmtMoney(d[2])}.` : null) });
   o.push({ label: 'Say goodbye', icon: '🚪', desc: 'Kindly.', act: 'court_end', args: [id] });
-  return { title: `<span class="avatar">${renderAvatar(q.look, q.age)}</span>${esc(q.first)} ${esc(q.last)}`, icon: '', text: `${q.age}, ${anA(q.job)}. You met ${q.met}.`, html: `<p class="quote" style="margin:0 0 8px">"${q.bio}"</p>` + statBar('Spark', q.spark) + kvRow('Good dates', `${q.good} of ${q.dates}`) + kvRow('What they are like', q.dates >= 2 ? t.label : 'Too early to say') + kvRow('Right for you', q.dates >= 3 ? (q.match >= 80 ? 'Very' : q.match >= 62 ? 'Yes, mostly' : 'If you are honest, no') : 'Three dates will tell') + '<div style="height:8px"></div>', options: o };
+  return { title: `<span class="avatar">${renderAvatar(q.look, q.age)}</span>${esc(q.first)} ${esc(q.last)}`, icon: '', text: `${q.age}, ${anA(q.job)}. You met ${q.met}.`, html: `<p class="quote" style="margin:0 0 8px">"${q.bio}"</p>` + statBar('Spark', q.spark) + dateStats(s, q) + kvRow('Good dates', `${q.good} of ${q.dates}`) + kvRow('What they are like', q.dates >= 2 ? t.label : 'Too early to say') + kvRow('Right for you', q.dates >= 3 ? (q.match >= 80 ? 'Very' : q.match >= 62 ? 'Yes, mostly' : 'If you are honest, no') : 'Three dates will tell') + '<div style="height:8px"></div>', options: o };
 });
 registerAct('court_date', (s, id, k) => {
   const q = prospectById(s, id);
@@ -123,6 +177,7 @@ registerPopup('court_scene', (s, id, k, n) => {
   if (!q || !c) return null;
   return { title: `${COURT_DATES[k][0]} with ${esc(q.first)}`, icon: COURT_DATES[k][1], text: c[0].replace(/\{n\}/g, esc(q.first)), options: c.slice(1).map(r => ({ label: r[0].replace(/\{n\}/g, esc(q.first)), act: 'court_reply', args: [id, k, r[1]] })), close: null };
 });
+POPUP_LEAVE.court_scene = (s, id) => { const q = prospectById(s, id); if (!q) return null; q.spark = clamp(q.spark - 5, 13, 100); return { ok: false, title: q.first, text: `You said that you had left something in the oven. "What?" said ${q.first}. You could not think of anything that goes in an oven.` }; };
 registerAct('court_reply', (s, id, k, tag) => {
   const q = prospectById(s, id);
   const d = COURT_DATES[k];
@@ -144,7 +199,7 @@ registerAct('court_ask', (s, id) => {
   markUsed(s, 'court_ask_' + id);
   if (!chance(clamp(0.35 + q.spark / 150, 0.2, 0.97))) { q.spark = clamp(q.spark - 10, 0, 100); return { ok: false, title: q.first, text: '"Not yet," said ' + q.first + ', and held on to your sleeve, which was confusing.' }; }
   const n = addPerson(s, 'partner', { first: q.first, last: q.last, gender: q.gender, age: q.age, job: cap(q.job), closeness: clamp(50 + Math.round(q.match / 5), 55, 80) });
-  Object.assign(n, { trait: q.trait, match: q.match, trust: rand(58, 72), passion: clamp(q.spark, 55, 95), look: q.look });
+  Object.assign(n, { trait: q.trait, match: q.match, trust: rand(58, 72), passion: clamp(q.spark, 55, 95), look: q.look, st: ensureDateStats(q) });
   p.prospects = [];
   p.deck = [];
   adjust(s, { happiness: 14, stress: -6 });
@@ -176,11 +231,32 @@ registerAct('propose_do', (s, id, r, m) => {
   log(s, `${n.first} said yes.`, 'love');
   return { ok: true, title: 'Yes', text: `${RINGS[r][4]} ${n.first} said yes before you had got to the end, and then made you say the end.` };
 });
+// What each of you takes if it ends: [name, icon, line, their part of what is yours, how easily they agree]
+const PAPERS = { fair: ['A third', '⚖️', 'A third of it is theirs. Nobody has ever cried over a third.', 0.33, 0.88], tenth: ['A tenth', '📜', 'They take a tenth, and the good saucepan.', 0.1, 0.6], own: ['Each keeps their own', '🔐', 'What was yours is yours. It is not a romantic sentence.', 0, 0.42] };
+const paperShare = n => (n.prenup ? (typeof n.paper === 'string' && PAPERS[n.paper] ? PAPERS[n.paper][3] : 0) : null);
+const paperOdds = (s, n, k, lawyer) => clamp(PAPERS[k][4] + (['ambitious', 'independent', 'intellectual'].includes(n.trait) ? 0.25 : ['jealous', 'loyal'].includes(n.trait) ? -0.08 : 0) + ((n.trust || 60) - 60) / 160 + (lawyer ? 0.14 : 0), 0.08, 0.96);
+const paperBlock = (s, n) => (n.prenup ? 'You have one, signed.' : usedThisYear(s, 'prenup') ? 'You asked this year.' : null);
+registerPopup('prenup', (s, id) => {
+  const n = s.people.find(x => x.id === id && x.alive && x.engaged);
+  if (!n) return null;
+  const st = ensureDateStats(n);
+  return { title: 'A prenup', icon: '📃', text: n.prenup ? 'It is signed. It is in a drawer, under the candles.' : `If it ends without one, up to half of your cash and savings is ${esc(n.first)}'s. You can ask once a year.`, html: kvRow('What you have', fmtMoney(netWorth(s))) + kvRow(`${esc(n.first)} earns`, `${fmtMoney(st.earns)} a year`) + kvRow('Trust', Math.round(n.trust || 60)) + (n.prenup ? kvRow('If it ends', PAPERS[n.paper] ? PAPERS[n.paper][0] : PAPERS.own[0]) : '') + '<div style="height:8px"></div>',
+    options: n.prenup ? [] : Object.entries(PAPERS).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[2], fx: [[oddsLabel(paperOdds(s, n, k) * 100), paperOdds(s, n, k) < 0.5 ? 'down' : '']], act: 'prenup_do', args: [id, k, false], locked: paperBlock(s, n) })).concat([{ label: 'Each keeps their own, with two lawyers', icon: '🏛️', desc: 'One for each of you. It feels fairer, because it is.', fx: [['$7,500', 'cost'], [oddsLabel(paperOdds(s, n, 'own', true) * 100)]], act: 'prenup_do', args: [id, 'own', true], locked: paperBlock(s, n) || (s.person.money < 7500 ? 'Needs $7,500.' : null) }]) };
+});
 registerPopup('wedding', (s, id) => {
   const n = s.people.find(x => x.id === id && x.alive && x.engaged);
-  return n && { title: `You and ${esc(n.first)}`, icon: '💒', text: n.prenup ? 'There is a paper, signed by both. Nobody mentions the paper.' : '', options: Object.entries(WEDDINGS).map(([k, w]) => ({ label: w[0], icon: w[1], fx: w[2] ? [[fmtMoney(w[2]), 'cost']] : [], act: 'wed_do', args: [id, k], locked: s.person.money < w[2] ? `Needs ${fmtMoney(w[2])}. You have ${fmtMoney(s.person.money)}.` : null })).concat(n.prenup ? [] : [{ label: 'Ask for a paper first', icon: '📃', desc: 'If it ends, each keeps their own. It is not a romantic sentence.', act: 'prenup_do', args: [id], locked: usedThisYear(s, 'prenup') ? 'You asked.' : null }]) };
+  return n && { title: `You and ${esc(n.first)}`, icon: '💒', text: n.prenup ? 'There is a paper, signed by both. Nobody mentions the paper.' : 'Choose the day. If you want a prenup, it has to come first.', options: [{ label: n.prenup ? 'Your prenup is signed' : 'A prenup first', icon: '📃', desc: n.prenup ? (PAPERS[n.paper] || PAPERS.own)[2] : 'Decide who keeps what, if it ends.', act: 'popup_open', args: ['prenup', id] }].concat(Object.entries(WEDDINGS).map(([k, w]) => ({ label: w[0], icon: w[1], fx: w[2] ? [[fmtMoney(w[2]), 'cost']] : [], act: 'wed_do', args: [id, k], locked: s.person.money < w[2] ? `Needs ${fmtMoney(w[2])}. You have ${fmtMoney(s.person.money)}.` : null }))) };
 });
-registerAct('prenup_do', (s, id) => { const n = s.people.find(x => x.id === id && x.engaged); if (!n || n.prenup || usedThisYear(s, 'prenup')) return null; markUsed(s, 'prenup'); if (chance(['ambitious', 'independent', 'intellectual'].includes(n.trait) ? 0.85 : 0.5)) { n.prenup = true; adjustCloseness(n, -3); return { ok: true, title: n.first, text: `${n.first} read all of it, corrected a comma, and signed.`, stay: true }; } adjustCloseness(n, -12); n.trust = clamp((n.trust || 60) - 12, 0, 100); return { ok: false, title: n.first, text: `"What are you planning?" said ${n.first}. There was no good answer to that. You gave two.`, stay: true }; });
+registerAct('prenup_do', (s, id, k, lawyer) => {
+  const n = s.people.find(x => x.id === id && x.alive && x.engaged);
+  k = PAPERS[k] ? k : 'own';
+  if (!n || paperBlock(s, n) || (lawyer && s.person.money < 7500)) return null;
+  markUsed(s, 'prenup');
+  if (lawyer) s.person.money -= 7500;
+  if (chance(paperOdds(s, n, k, lawyer))) { n.prenup = true; n.paper = k; adjustCloseness(n, k === 'fair' ? 0 : -3); log(s, `You and ${n.first} signed a prenup.`, 'love'); return { ok: true, title: n.first, text: `${n.first} read all of it, corrected a comma, and signed. ${PAPERS[k][2]}`, stay: true }; }
+  adjustCloseness(n, k === 'own' ? -11 : -6); n.trust = clamp((n.trust || 60) - (k === 'own' ? 11 : 5), 0, 100);
+  return { ok: false, title: n.first, text: `"What are you planning?" said ${n.first}. There was no good answer to that. You gave two. You are still engaged.`, stay: true };
+});
 registerAct('wed_do', (s, id, k) => {
   const n = s.people.find(x => x.id === id && x.alive && x.engaged);
   const w = WEDDINGS[k];
@@ -201,7 +277,7 @@ registerAct('wed_do', (s, id, k) => {
 registerPopup('part', (s, id) => {
   const n = s.people.find(x => x.id === id && x.alive && x.role === 'spouse');
   if (!n) return null;
-  return { title: `Leave ${esc(n.first)}?`, icon: '💔', text: n.prenup ? 'There is a paper. Each of you keeps your own.' : 'Half of the cash and savings is theirs. How you do it matters more than you think.', options: [
+  return { title: `Leave ${esc(n.first)}?`, icon: '💔', text: n.prenup ? `There is a paper. ${(PAPERS[n.paper] || PAPERS.own)[2]}` : 'Half of the cash and savings is theirs. How you do it matters more than you think.', options: [
     { label: 'Sit down together', icon: '🪑', desc: 'Two chairs, one lamp, no lawyers.', act: 'part_do', args: [id, 'talk'] }, { label: 'Let a lawyer do it', icon: '⚖️', desc: 'Politely expensive.', fx: [['$6,000', 'cost']], act: 'part_do', args: [id, 'lawyer'], locked: s.person.money < 6000 ? 'Needs $6,000.' : null }, { label: 'Fight for all of it', icon: '🥊', desc: 'You may keep more. You will not keep anything else.', fx: [['$20,000', 'cost']], act: 'part_do', args: [id, 'fight'], locked: s.person.money < 20000 ? 'Needs $20,000.' : null }], close: 'Stay' };
 });
 registerAct('part_do', (s, id, how) => {
@@ -210,7 +286,7 @@ registerAct('part_do', (s, id, how) => {
   const fee = { talk: 0, lawyer: 6000, fight: 20000 }[how];
   if (!n || fee === undefined || p.money < fee) return null;
   p.money -= fee;
-  const share = n.prenup ? 0 : how === 'talk' ? (n.closeness >= 30 ? 0.4 : 0.5) : how === 'lawyer' ? 0.42 : chance(0.4 + p.stats.smarts / 400) ? 0.15 : 0.65;
+  const share = n.prenup ? paperShare(n) : how === 'talk' ? (n.closeness >= 30 ? 0.4 : 0.5) : how === 'lawyer' ? 0.42 : chance(0.4 + p.stats.smarts / 400) ? 0.15 : 0.65;
   const lost = Math.round(Math.max(0, p.money) * share); const sav = Math.round(p.bank.savings * share);
   p.money -= lost; p.bank.savings -= sav;
   n.role = 'ex'; n.together = 0;
@@ -228,6 +304,7 @@ PERSON_ACTION_HOOKS.push((s, n, acts) => {
   const swap = (id, x) => { const i = acts.findIndex(a => a.id === id); if (i >= 0) acts[i] = Object.assign({ id }, x); };
   if (n.role === 'partner') {
     ensureLove(n);
+    if (n.engaged) acts.unshift({ id: 'prenup', label: n.prenup ? 'Your prenup' : 'Ask for a prenup', desc: n.prenup ? 'Signed.' : 'Before the wedding, not after.', act: 'prenup_open' });
     if (n.engaged) swap('propose', { label: 'Get married', desc: 'Choose the day, and how loud.', act: 'wedding_open' });
     else swap('propose', { label: 'Propose', desc: 'A ring, a moment, a question.', act: 'ring_open' });
   }
@@ -235,13 +312,13 @@ PERSON_ACTION_HOOKS.push((s, n, acts) => {
   // Under 18: coffee and talking, nothing else.
   if (['partner', 'spouse'].includes(n.role) && (s.person.age < 18 || n.age < 18)) for (const id of ['propose', 'baby', 'date_weekend', 'date_dinner', 'romance', 'therapy']) { const i = acts.findIndex(a => a.id === id); if (i >= 0) acts.splice(i, 1); }
 });
-for (const [act, popup] of [['ring_open', 'ring'], ['wedding_open', 'wedding'], ['part_open', 'part']]) registerAct(act, (s, id) => ({ popup, args: [id] }));
+for (const [act, popup] of [['prenup_open', 'prenup'], ['ring_open', 'ring'], ['wedding_open', 'wedding'], ['part_open', 'part']]) registerAct(act, (s, id) => ({ popup, args: [id] }));
 
 registerSystem({
   id: 'courtship', order: 41,
-  init(s) { Object.assign(s.person, { prospects: [], deck: [], seek: null }); },
-  migrate(s) { const p = s.person; p.prospects = p.prospects || []; p.deck = p.deck || []; if (p.seek === undefined) p.seek = null; },
-  heir(oldS, ns) { Object.assign(ns.person, { prospects: [], deck: [], seek: null }); },
+  init(s) { Object.assign(s.person, { prospects: [], deck: [], seek: null, seekAges: [], appLine: 'honest' }); },
+  migrate(s) { const p = s.person; p.prospects = p.prospects || []; p.deck = p.deck || []; if (p.seek === undefined) p.seek = null; p.seekAges = p.seekAges || []; p.appLine = p.appLine || 'honest'; for (const q of p.prospects.concat(p.deck)) ensureDateStats(q); },
+  heir(oldS, ns) { Object.assign(ns.person, { prospects: [], deck: [], seek: null, seekAges: [], appLine: 'honest' }); },
   year(s) {
     const p = s.person;
     p.deck = [];
@@ -290,19 +367,19 @@ for (const e of COURT_EVENTS) { EVENTS.push(e); EVENTS_BY_ID[e.id] = e; }
 
 const SEEK_WORDS = { women: 'Women', men: 'Men', anyone: 'Anybody' };
 function prospectCards(p) {
-  return p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="person-top"><span><span class="item-title">${esc(q.first)}</span><span class="muted small" style="display:block">${q.age}, ${anA(q.job)}</span></span><span class="bond" style="--c:var(--${q.spark >= 60 ? 'good' : q.spark >= 35 ? 'warn' : 'bad'})">Spark<b>${Math.round(q.spark)}%</b></span></span><span class="meter" style="display:block;margin-top:7px"><i style="width:${q.spark}%;--c:var(--s-looks)"></i></span><span class="small muted" style="display:block;margin-top:6px">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span></button>`).join('');
+  return p.prospects.map(q => `<button class="person" ${actAttr('popup_open', 'prospect', q.uid)}><span class="avatar">${renderAvatar(q.look, q.age)}</span><span class="person-info"><span class="item-title">${esc(q.first)}</span><span class="muted small one">${q.age}, ${anA(q.job)}</span><span class="muted small one">${q.good >= 3 ? 'You could ask.' : q.dates ? `${q.good} good date${q.good === 1 ? '' : 's'}.` : `You met ${q.met}.`}</span></span><span class="bond" style="--c:var(--s-looks);--v:${Math.round(q.spark)}" aria-label="Spark ${Math.round(q.spark)}"><b>${Math.round(q.spark)}</b></span></button>`).join('');
 }
 // People you have matched with or met belong with everybody else, too.
-PEOPLE_TOOL_HOOKS.push(s => { const p = s.person; return p.age >= 18 && !partnerOf(s) && p.prospects.length ? `<p class="eyebrow">Dating: ${p.prospects.length}</p>${prospectCards(p)}` : ''; });
+PEOPLE_TOOL_HOOKS.push(s => { const p = s.person; return p.age >= 18 && !partnerOf(s) && p.prospects.length ? `<div class="card people"><h2>Dating</h2>${prospectCards(p)}</div>` : ''; });
 function renderLove() {
   const p = G.person;
   const n = partnerOf(G);
   if (n) {
     ensureLove(n);
-    return `<div class="card"><h2>${n.role === 'spouse' ? 'Married' : n.engaged ? 'Engaged' : 'Together'}</h2>${renderPersonCard(n)}<div style="height:12px"></div>${statBar('Love', n.closeness)}${statBar('Trust', n.trust)}${statBar('Passion', n.passion)}${kvRow('How it is', loveTier(n.closeness))}${kvRow('Years', n.together)}${kvRow('Stage', loveStage(n).label)}${kvRow('Right for each other', n.match === undefined ? 'You have never asked' : n.match >= 80 ? 'Very' : n.match >= 62 ? 'Yes, mostly' : 'It takes work')}</div>`;
+    return `<div class="card"><h2>${n.role === 'spouse' ? 'Married' : n.engaged ? 'Engaged' : 'Together'}</h2>${renderPersonCard(n)}<div style="height:12px"></div>${statBar('Love', n.closeness)}${statBar('Trust', n.trust)}${statBar('Passion', n.passion)}${kvRow('How it is', loveTier(n.closeness))}${kvRow('Years', n.together)}${kvRow('Stage', loveStage(n).label)}${n.engaged || n.role === 'spouse' ? kvRow('Prenup', n.prenup ? (PAPERS[n.paper] || PAPERS.own)[0] : 'None') : ''}${kvRow('Right for each other', n.match === undefined ? 'You have never asked' : n.match >= 80 ? 'Very' : n.match >= 62 ? 'Yes, mostly' : 'It takes work')}${n.engaged ? `<div class="opts">${optionButton({ label: n.prenup ? 'Your prenup' : 'Ask for a prenup', icon: '📃', desc: n.prenup ? 'Signed.' : 'Before the wedding, not after.', act: 'popup_open', args: ['prenup', n.id] })}${optionButton({ label: 'Get married', icon: '💒', desc: 'Choose the day, and how loud.', act: 'popup_open', args: ['wedding', n.id] })}</div>` : ''}</div><div class="card"><h2>About ${esc(n.first)}</h2>${dateStats(G, n)}</div>`;
   }
   const list = prospectCards(p);
-  return `<div class="card"><h2>Somebody new</h2><div class="opts">${optionButton({ label: 'Meet somebody', icon: '👋', desc: 'Friends, work, a bar, the app.', act: 'popup_open', args: ['meet'], locked: courtBlocker(G) })}${optionButton({ label: 'Who do you fall for?', icon: '💭', desc: SEEK_WORDS[p.seek] || 'Not sure yet.', act: 'popup_open', args: ['seek'] })}</div></div>
-    ${list || '<p class="small muted pad">Nobody yet. The telephone is lying there, being a telephone.</p>'}`;
+  return `<div class="card"><h2>Somebody new</h2><div class="opts">${optionButton({ label: 'The app', icon: '📱', desc: `${usedThisYear(G, 'meet_app') && !(p.deck || []).length ? 'You have seen everybody this year.' : `${(p.deck || []).length || appFaces(G)} faces. Ages: ${agesWord(G)}.`}`, act: 'popup_open', args: ['app_home'], locked: courtBlocker(G) })}${optionButton({ label: 'Meet somebody', icon: '👋', desc: 'Friends, work, a hobby, a bar.', act: 'popup_open', args: ['meet'], locked: courtBlocker(G) })}${optionButton({ label: 'Who do you fall for?', icon: '💭', desc: SEEK_WORDS[p.seek] || 'Not sure yet.', act: 'popup_open', args: ['seek'] })}</div></div>
+    ${list ? `<div class="card people"><h2>Who there is</h2>${list}</div>` : '<p class="small muted pad">Nobody yet. The telephone is lying there, being a telephone.</p>'}`;
 }
 registerTab({ id: 'love', label: 'Love', order: 30.5, show: s => s.person.age >= 18, render: () => renderLove() });

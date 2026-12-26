@@ -246,7 +246,7 @@ function yearPeople(s) {
 
 function divorce(s, spouse, reason) {
   const p = s.person;
-  const lost = spouse.prenup ? 0 : Math.round(Math.max(0, p.money) * 0.5);
+  const lost = Math.round(Math.max(0, p.money) * (spouse.prenup ? paperShare(spouse) : 0.5));
   p.money -= lost;
   spouse.role = 'ex';
   spouse.together = 0;
