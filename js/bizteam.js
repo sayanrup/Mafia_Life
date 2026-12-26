@@ -53,6 +53,7 @@ registerAct('team_add', (s, id, wid) => {
   b.cands = b.cands.filter(x => x !== w);
   b.team.push(w);
   b.manager = !!managerOf(b);
+  if (w.role === 'manager') s.nextPopup = { id: 'vision', args: [id] };
   return { ok: true, title: `${w.first} ${w.last}`, text: pick([`${w.first} came in ten minutes early, and stood outside until it was time.`, `${w.first} has asked where to put a coat. There is not a place. There will be a place.`, `${w.first} already knows where the biscuits are.`]), stay: true };
 });
 registerPopup('team_one', (s, id, wid) => {
@@ -64,9 +65,10 @@ registerPopup('team_one', (s, id, wid) => {
   const need = { crew: 22, senior: 55, manager: 62 }[next];
   const cost = Math.round(bizWage(b) * 0.35);
   return { title: `${esc(w.first)} ${esc(w.last)}`, icon: TEAM_ROLE[w.role][2], text: `${TEAM_ROLE[w.role][0]} at ${esc(b.name)}, ${w.years ? `for ${w.years} year${w.years > 1 ? 's' : ''}` : 'new this year'}.`, html: statBar('Skill', w.skill) + statBar('Loyalty', w.loyal) + kvRow('Pay', `${fmtMoney(w.pay)} a year`) + '<div style="height:8px"></div>', options: [
+    ...(w.role === 'manager' ? [{ label: `Vision: ${VISIONS[visionOf(b)].label}`, icon: VISIONS[visionOf(b)].icon, desc: 'Growth, steady, ready for an IPO, or you decide.', act: 'popup_open', args: ['vision', id] }] : []),
     { label: 'Train them', icon: '📚', fx: [[fmtMoney(cost), 'cost'], ['Skill up']], act: 'team_do', args: [id, wid, 'train'], locked: did('train') || (b.cash < cost ? `Needs ${fmtMoney(cost)} in the till.` : null) },
     { label: 'Give them a raise', icon: '💵', fx: [['Pay +10%', 'cost'], ['Loyalty +16']], act: 'team_do', args: [id, wid, 'raise'], locked: did('raise') },
-    ...(next ? [{ label: w.role === 'intern' ? 'Take them on properly' : next === 'manager' ? 'Make them the manager' : 'Promote them', icon: '🪜', desc: next === 'manager' ? 'It runs without you, and frees a place for another business.' : '', fx: [[TEAM_ROLE[next][0]], [`${fmtMoney(bizWage(b) * TEAM_ROLE[next][1])} a year`, 'cost']], act: 'team_do', args: [id, wid, 'up'], locked: did('up') || (w.role === 'intern' && w.years < 1 ? 'After a year.' : w.skill < need ? `Needs skill of ${need}. Has ${Math.round(w.skill)}.` : next === 'manager' && managerOf(b) ? 'You have a manager.' : null) }] : []),
+    ...(next ? [{ label: w.role === 'intern' ? 'Take them on properly' : next === 'manager' ? 'Make them the manager' : 'Promote them', icon: '🪜', desc: next === 'manager' ? 'They take the decisions and stock up. You give the vision. It frees a place for another business.' : '', fx: [[TEAM_ROLE[next][0]], [`${fmtMoney(bizWage(b) * TEAM_ROLE[next][1])} a year`, 'cost']], act: 'team_do', args: [id, wid, 'up'], locked: did('up') || (w.role === 'intern' && w.years < 1 ? 'After a year.' : w.skill < need ? `Needs skill of ${need}. Has ${Math.round(w.skill)}.` : next === 'manager' && managerOf(b) ? 'You have a manager.' : null) }] : []),
     { label: 'Have lunch', icon: '🥪', fx: [['Loyalty +7']], act: 'team_do', args: [id, wid, 'lunch'], locked: did('lunch') }, { label: 'Let them go', icon: '🚪', act: 'team_do', args: [id, wid, 'fire'] }] };
 });
 registerAct('team_do', (s, id, wid, k) => {
@@ -83,11 +85,12 @@ registerAct('team_do', (s, id, wid, k) => {
     markUsed(s, `tm_${wid}_up`);
     w.role = next; w.pay = Math.max(w.pay, Math.round(bizWage(b) * TEAM_ROLE[next][1] / 100) * 100); w.loyal = clamp(w.loyal + 20, 0, 100);
     b.manager = !!managerOf(b); b.morale = clamp(b.morale + 4, 0, 100);
+    if (next === 'manager') s.nextPopup = { id: 'vision', args: [id] };
     if (next === 'manager') log(s, `${name} runs ${b.name} for you now.`, 'career');
     return { ok: true, title: name, text: { crew: `${w.first} rang home from the stock room. You could hear the cheering.`, senior: `${w.first} has a chair now. It was always there. It is ${w.first}'s chair now.`, manager: `You gave ${w.first} the keys. ${w.first} counted them, and gave you back the one to the roof. "You will want that," said ${w.first}.` }[next], stay: true };
   }
   if (k !== 'fire') return null;
-  b.team = b.team.filter(x => x !== w); b.manager = !!managerOf(b); b.morale = clamp(b.morale - 6, 0, 100);
+  b.team = b.team.filter(x => x !== w); b.manager = !!managerOf(b); if (!b.manager) b.bossWas = null; b.morale = clamp(b.morale - 6, 0, 100);
   return { ok: true, title: name, text: `${w.first} took a plant, and left you the stapler. Morale -6.` };
 });
 
@@ -159,11 +162,12 @@ const BIZ_DECISIONS = [
 const DECISION_BY_ID = Object.fromEntries(BIZ_DECISIONS.map(d => [d[0], d]));
 const askText = (t, a) => t.replace(/\{w\}/g, a && a.ctx && a.ctx.who ? a.ctx.who.name : 'somebody');
 function newAsk(b) {
-  const fit = BIZ_DECISIONS.filter(d => (!d[3] || d[3](b)) && !(b.asked || []).includes(d[0]) && (hasTeam(b) || !/\{w\}/.test(d[2] + d.slice(4).map(r => r[0] + r[4] + r[5]).join(''))));
+  // Nobody decides about themselves: with a manager in charge, it is about somebody else.
+  const others = runsItself(b) ? b.team.filter(x => x.role !== 'intern' && x.role !== 'manager') : b.team.filter(x => x.role !== 'intern');
+  const fit = BIZ_DECISIONS.filter(d => (!d[3] || d[3](b)) && !(b.asked || []).includes(d[0]) && (others.length > 0 || !/\{w\}/.test(d[2] + d.slice(4).map(r => r[0] + r[4] + r[5]).join(''))));
   const list = fit.length ? fit : BIZ_DECISIONS.filter(d => !d[3] && !/\{w\}/.test(JSON.stringify(d)));
   const d = pick(list);
-  const w = b.team.filter(x => x.role !== 'intern');
-  const who = w.length ? pick(w) : null;
+  const who = others.length ? pick(others) : null;
   b.asked = (b.asked || []).concat(d[0]).slice(-14);
   return { id: d[0], ctx: { who: who ? { id: who.id, name: who.first } : null } };
 }
@@ -227,7 +231,7 @@ let BIZ_TAB = 'run';
 function uiBizTab(k) { BIZ_TAB = k; render(); }
 function bizTabs(b) {
   const l = [['run', 'Run', '🏪'], ['team', 'People', '🧑'], ['ask', 'Decisions', '🤔'], ['money', 'Money', '💵'], ['own', 'Owners', '🤝']];
-  return `<div class="chips career-tabs five">${l.map(t => `<button class="chip ${BIZ_TAB === t[0] ? 'on' : ''}" onclick="uiBizTab('${t[0]}')">${px(t[2])}${t[1]}${(t[0] === 'ask' && b.ask) || (t[0] === 'own' && b.pub && b.pub.bid) ? '<i class="badge" aria-label="waiting"></i>' : ''}</button>`).join('')}</div>`;
+  return `<div class="chips career-tabs five">${l.map(t => `<button class="chip ${BIZ_TAB === t[0] ? 'on' : ''}" onclick="uiBizTab('${t[0]}')">${px(t[2])}${t[1]}${(t[0] === 'ask' && b.ask && !runsItself(b)) || (t[0] === 'own' && b.pub && b.pub.bid) ? '<i class="badge" aria-label="waiting"></i>' : ''}</button>`).join('')}</div>`;
 }
 function renderBizTeam(b) {
   ensureTeam(b);
@@ -237,7 +241,7 @@ function renderBizTeam(b) {
 }
 function renderBizAsk(b) {
   const d = b.ask && DECISION_BY_ID[b.ask.id];
-  return `<div class="opts">${optionButton({ label: d ? esc(askText(d[1], b.ask)) : 'Nothing on the desk', icon: d ? '🤔' : '🍃', desc: d ? (ceoFor(G, b) ? `${ceoFor(G, b).name} will decide, unless you do.` : 'It needs you, before the end of the year.') : 'You have answered this year\'s.', act: 'popup_open', args: ['biz_ask', b.id], locked: d ? null : 'One a year. They are enough.' })}</div>${b.later.length ? `<p class="small muted" style="margin-top:10px">Something that you decided has not finished happening yet.</p>` : ''}`;
+  return `<div class="opts">${optionButton({ label: d ? esc(askText(d[1], b.ask)) : 'Nothing on the desk', icon: d ? '🤔' : '🍃', desc: d ? (runsItself(b) ? `${managerOf(b).first} will decide, unless you do.` : ceoFor(G, b) ? `${ceoFor(G, b).name} will decide, unless you do.` : 'It needs you, before the end of the year.') : 'You have answered this year\'s.', act: 'popup_open', args: ['biz_ask', b.id], locked: d ? null : 'One a year. They are enough.' })}</div>${b.later.length ? `<p class="small muted" style="margin-top:10px">Something that you decided has not finished happening yet.</p>` : ''}`;
 }
 function renderBizMoney(b) {
   return `${kvRow('Till', fmtMoney(b.cash))}${kvRow('You have put in', fmtMoney(b.invested))}${kvRow('You own', `${b.own}%`)}${b.paid ? kvRow('Paid to you last year', fmtMoney(b.paid)) : ''}

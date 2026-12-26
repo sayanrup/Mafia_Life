@@ -200,6 +200,7 @@ registerAct('biz_stock_buy', (s, id, i) => {
   b.now += g.s + (i === (b.want || 0) % goods.length ? 4 : 0);
   if (g.q) b.quality = clamp(b.quality + g.q, 0, 100);
   b.stocked = (b.stocked || 0) + 1;
+  b.lines = (b.lines || []).concat(i);
   return { popup: 'biz_stock', args: [id] };
 });
 function sellBusiness(s, id, pct) {
@@ -301,7 +302,7 @@ function yearBusiness(s, b) {
   if (goods) {
     const lines = b.stocked || 0;
     if (!lines && !b.manager) { b.now -= 6; log(s, `${b.name} had half-empty shelves for most of the year.`, 'career'); }
-    b.stocked = 0;
+    b.stocked = 0; b.lines = [];
     b.want = rand(0, goods.length - 1);
   }
   b.years++;
@@ -353,13 +354,13 @@ function renderBizCard(b) {
   const t = BIZ_BY_ID[b.type];
   const left = bizMoves(G, b);
   const value = Math.round(bizCap(b) * b.own / 100);
-  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${b.manager ? ', run by a manager' : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
+  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${b.manager && managerOf(b) ? `, run by ${esc(managerOf(b).first)}` : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
     ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}${sizeLike(bizValue(b)) ? kvRow('About as big as', sizeLike(bizValue(b))) : ''}`;
   if (BIZ_OPEN !== b.id && G.person.biz.length > 1) return `${head}<div class="row"><button onclick="uiBiz('${b.id}')">Open</button></div></div>`;
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));
   if (BIZ_TAB !== 'run') return `${head}${bizTabs(b)}${BIZ_TAB === 'team' ? renderBizTeam(b) : BIZ_TAB === 'ask' ? renderBizAsk(b) : BIZ_TAB === 'own' ? renderBizOwners(b) : renderBizMoney(b)}</div>`;
   return `${head}${bizTabs(b)}${b.last ? `<div class="small muted">Sales ${fmtMoney(b.last.sales)}, costs ${fmtMoney(b.last.costs)}. ${b.last.why}</div>` : '<div class="small muted">Your first year. It usually loses a little money.</div>'}
-    ${statBar('Quality', b.quality)}${statBar('Fame', b.fame)}${statBar('Staff morale', b.morale)}
+    ${statBar('Quality', b.quality)}${statBar('Fame', b.fame)}${statBar('Staff morale', b.morale)}${renderVision(b)}
     <div class="row wrap">${actBtn('Run it', 'popup_open', ['biz_run', b.id])}${BIZ_GOODS[b.type] ? actBtn(`Stock up (${stockedLines(G, b)}/${BIZ_GOODS[b.type].length})`, 'popup_open', ['biz_stock', b.id]) : ''}${actBtn('Money', 'popup_open', ['biz_money', b.id])}${actBtn('Leave', 'popup_open', ['biz_exit', b.id])}</div>
     <p class="eyebrow" style="margin-top:14px">${left > 0 ? `${left} of ${BIZ_MOVES} moves left this year` : 'No moves left this year'}</p>
     <div class="opts">${t.actions.map(a => optionButton({ label: a[1], desc: `${a[2]} ${oddsWord(a[4])}.`, fx: (a[3] ? [[fmtMoney(cost(a[3])), 'cost']] : []).concat(bizFxTags(a[5])), act: 'biz_do', args: [b.id, a[0]], locked: usedThisYear(G, `biz_${b.id}_${a[0]}`) ? 'Done this year.' : left <= 0 ? 'No moves left this year.' : b.cash < cost(a[3]) ? `Needs ${fmtMoney(cost(a[3]))} in the till.` : null })).join('')}</div>
