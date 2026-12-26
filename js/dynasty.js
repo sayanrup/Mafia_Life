@@ -223,7 +223,7 @@ registerPopup('will_charity', () => ({ title: 'A charity', icon: '🕊️', text
 registerAct('will_charity_set', (s, v) => { saveWill(s, { charity: v }); return { popup: 'will' }; });
 registerPopup('will_guard', s => ({ title: 'Who looks after them?', icon: '🧸', text: 'If you are gone before they are grown.', options: s.people.filter(n => n.alive && n.age >= 21 && ['spouse', 'partner', 'sibling', 'friend', 'mother', 'father', 'child'].includes(n.role)).sort((a, b) => b.closeness - a.closeness).slice(0, 8).map(n => ({ label: esc(fullName(n)), icon: '🧸', desc: `${roleLabel(n)}, ${n.age}. Bond ${Math.round(n.closeness)}.`, act: 'will_guard_set', args: [n.id] })) }));
 registerAct('will_guard_set', (s, id) => { saveWill(s, { guardianId: id }); return { popup: 'will' }; });
-registerPopup('will_letter', () => ({ title: 'A letter', icon: '✉️', text: 'They will read it once, and then keep it for forty years.', options: LETTERS.map((l, i) => ({ label: l[0], icon: '✉️', act: 'will_letter_set', args: [i] })) }));
+registerPopup('will_letter', () => ({ title: 'A letter', icon: '✉️', text: 'Your heir reads it when you die.', options: LETTERS.map((l, i) => ({ label: l[0], icon: '✉️', act: 'will_letter_set', args: [i] })) }));
 registerAct('will_letter_set', (s, i) => { saveWill(s, { letter: i }); return { popup: 'will' }; });
 
 /* ---------------- The family trust ---------------- */

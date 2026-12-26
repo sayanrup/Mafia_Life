@@ -195,7 +195,7 @@ const CRIME_ACTIVITIES = [
     o: { difficulty: 60, money: [1000, 4000], heat: [8, 14], gain: 4, karma: 4, tier: 2, charge: 'card fraud', win: 'Your skimmer at a gas station pump netted {cash}.', lose: 'The bank traced the skimmer back to you.' } },
   { id: 'burglary', label: 'Burglary', desc: 'Break into an empty house.', minAge: 16,
     o: { difficulty: 60, money: [1500, 6000], heat: [10, 16], gain: 5, karma: 6, tier: 2, charge: 'burglary', win: 'You cleaned out a house while the owners were on vacation. Fenced for {cash}.', lose: 'A silent alarm brought the police.' } },
-  { id: 'fake_id', label: 'Buy a forged ID', desc: 'Dark web paperwork. Your crimes draw 30% less heat. $500.', minAge: 18, cost: () => 500, cond: s => !s.person.flags.fakeId,
+  { id: 'fake_id', label: 'Buy a forged ID', desc: 'Your crimes draw 30% less heat. $500.', minAge: 18, cost: () => 500, cond: s => !s.person.flags.fakeId,
     run: s => { if (chance(0.8)) { s.person.flags.fakeId = true; adjust(s, { crime: 2 }); return 'Your forged ID arrived in the mail, looking flawless.'; } addLawHeat(s, 15); openCase(s, 'possessing forged documents', 2); return 'The package was intercepted. You were arrested.'; } }
 ];
 

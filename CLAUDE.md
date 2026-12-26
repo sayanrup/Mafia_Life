@@ -92,6 +92,7 @@ Conventions:
 | #81 | Dating app with stats, age ranges and a line of your own, prenups with terms (`js/courtship.js`, check b43); every popup closes; Family and friends starts open |
 | #82 | Rents shown everywhere, following the area and every renovation; 7 more upgrades; property buttons under their row (check b44) |
 | #83 | How to play wiki in the menu, a "?" on every screen, popup and word (`js/wiki.js`, check b45); plain names in crime |
+| #84 | Plain wording for every option; health recovers, so ordinary lives last longer (check b46); `docs/next/COMPARE.md` |
 
 ## Autonomous mode (owner's instruction, 25 Dec 2026)
 
@@ -138,6 +139,7 @@ Built in nine groups. **No cap on hustles** (it replaces decision 9): burnout an
 35. Dating app shows stats (`ensureDateStats`), takes several age ranges (`AGE_RANGES`, all 18 or over; `dateAge` still decides), and a prenup (`PAPERS`) is offered before the wedding
 36. Property: show the rent everywhere (`rentPaid`, `rentRows`); rents follow the area each year (`rentIndex`, `yearAreaRent`), under a lease by `LEASE_STEP` at most; every renovation raises the rent at once (`finishReno`). Buttons that belong to a list row sit under it (`.with-btn`). Check b44
 37. **Plain names.** Names and descriptions of options must say what they do; jokes belong in results and stories. Every screen, popup and word has a "?" with one or two plain lines (`js/wiki.js`: `WORDS`, `termDot`, `uiHelp`). The menu has How to play below Settings: `WIKI` articles, with tables read from the game's data. **When a rule or a screen changes, update its article**; a new screen must be in an article's `tabs`, and a new bar needs a word (check b45)
+38. Plain wording for the whole game (26 Dec 2026): businesses, hustles, jobs, homes, cars, shops, traits, yearly questions, trips and popups were rewritten; the life events keep their tone. Health recovers by itself (`yearBody`), so an ordinary life lasts about 68 years and a careful one about 78 (check b46). `docs/next/COMPARE.md` lists what Verdant and CoreLife still have that we do not; **the owner has not chosen from it yet**
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 

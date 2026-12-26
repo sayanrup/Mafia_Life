@@ -12,21 +12,21 @@
 /* ---------------- Shops ----------------
    [id, name, price, what it does every year, style, line] */
 const SHOPS = {
-  gadget: ['Best Buy', '🔌', 'If it has a plug, it is here. If it has two plugs, it is upstairs.', [
-    ['phone', 'A new telephone', 900, { happiness: 1 }, 1, 'It is the same as the last one, but it is not the last one.'], ['laptop', 'A good laptop', 1600, { smarts: 1 }, 0, 'It does everything. You will do two things on it.'], ['camera', 'A proper camera', 2200, { creative: 1 }, 1, 'Everybody stands up straight.'],
-    ['console', 'A games machine', 550, { stress: -2 }, 0, 'One more go.'], ['watchdig', 'A watch that nags', 380, { fitness: 1 }, 0, '"Time to stand," it says, at funerals.'], ['speaker', 'Enormous speakers', 1900, { happiness: 1, stress: -1 }, 0, 'The neighbours know your taste now.']]],
-  clothes: ['Zara', '🧥', 'The mirrors are kind. The lights are kinder.', [
-    ['coat', 'A coat that means it', 850, { looks: 1 }, 6, 'You stand differently in it.'], ['suit', 'A suit made for you', 3400, { looks: 1 }, 9, 'A small man with pins knows all of your secrets.'], ['shoes', 'Shoes that click', 620, { looks: 1 }, 5, 'People hear you coming, and tidy up.'],
-    ['jumper', 'A jumper somebody knitted', 140, { happiness: 1 }, 2, 'One arm is longer. It is the good arm.'], ['boots', 'Boots for life', 480, { fitness: 1 }, 3, 'They will need forty years to be comfortable.'], ['hat', 'A hat', 260, {}, 4, 'You are a person in a hat now. Think about it.']]],
-  home: ['IKEA', '🛋️', 'Nobody has ever bought just the candle.', [
-    ['chair', 'The good chair', 1300, { stress: -2 }, 0, 'Nobody else may sit in it. Nobody has said so.'], ['bed', 'A bed like a cloud', 3800, { health: 1, stress: -1 }, 0, 'You had been sleeping on a plank. You had not known.'], ['books', 'A wall of books', 2100, { smarts: 1 }, 2, 'You have read nine of them. You have read them all twice.'],
-    ['piano', 'A piano', 6500, { creative: 1, happiness: 1 }, 2, 'It came in through the window. The window has never been the same.'], ['plants', 'Far too many plants', 340, { happiness: 1 }, 1, 'One of them is winning.'], ['kitchen', 'Copper pans', 1200, { health: 1 }, 1, 'You cook for them, really.']]],
-  sport: ['Decathlon', '🚲', 'Everybody who works here is slightly out of breath.', [
-    ['bike', 'A bicycle', 700, { fitness: 1 }, 1, 'Uphill both ways, as promised.'], ['weights', 'Weights for the garage', 420, { fitness: 1 }, 0, 'They hold the door open beautifully.'], ['tent', 'A tent', 390, { stress: -2 }, 0, 'It rained. It was perfect.'],
-    ['board', 'A surfboard', 760, { happiness: 1, fitness: 1 }, 3, 'You live a hundred miles from the sea. That is not the board\'s fault.'], ['racket', 'A racket', 310, { fitness: 1 }, 1, 'It makes a very good noise, when it hits.'], ['skates', 'Roller skates', 180, { happiness: 2, health: -1 }, 2, 'You were wonderful, and then there was a hill.']]],
-  gold: ['Tiffany & Co.', '💎', 'There are no prices. There is a chair, for afterwards.', [
-    ['ring', 'A ring with a story', 14000, { looks: 1 }, 7, 'The story is about a duke. It is not a nice story.'], ['wristw', 'A watch from the war', 32000, { happiness: 1 }, 10, 'It loses four minutes a day. It has earned them.'], ['pearls', 'Her pearls', 21000, { looks: 1 }, 8, 'Nobody will say whose.'],
-    ['painting', 'A small, old painting', 88000, { creative: 1, happiness: 1 }, 6, 'It is of a door. You keep looking to see if it has opened.'], ['egg', 'An egg', 240000, { happiness: 1 }, 6, 'Gold, with a smaller egg inside, and inside that, a hen.'], ['violin', 'A violin nobody may play', 390000, { creative: 2 }, 7, 'It hums, on some evenings, by itself.']]]
+  gadget: ['Best Buy', '🔌', 'Phones, computers and games.', [
+    ['phone', 'A new phone', 900, { happiness: 1 }, 1, 'Makes you a little happier every year.'], ['laptop', 'A good laptop', 1600, { smarts: 1 }, 0, 'Helps you to learn.'], ['camera', 'A proper camera', 2200, { creative: 1 }, 1, 'Helps you to be creative.'],
+    ['console', 'A games console', 550, { stress: -2 }, 0, 'Helps you to relax.'], ['watchdig', 'A fitness watch', 380, { fitness: 1 }, 0, 'Reminds you to move.'], ['speaker', 'Large speakers', 1900, { happiness: 1, stress: -1 }, 0, 'Music all over the house.']]],
+  clothes: ['Zara', '🧥', 'Clothes and shoes.', [
+    ['coat', 'A smart coat', 850, { looks: 1 }, 6, 'You look good in it.'], ['suit', 'A suit made for you', 3400, { looks: 1 }, 9, 'A tailor makes it to fit you.'], ['shoes', 'Elegant shoes', 620, { looks: 1 }, 5, 'Good for work and for evenings out.'],
+    ['jumper', 'A hand-made jumper', 140, { happiness: 1 }, 2, 'Warm and comfortable.'], ['boots', 'Strong walking boots', 480, { fitness: 1 }, 3, 'You walk more.'], ['hat', 'A hat', 260, {}, 4, 'Only for style.']]],
+  home: ['IKEA', '🛋️', 'Furniture and things for your home.', [
+    ['chair', 'A comfortable chair', 1300, { stress: -2 }, 0, 'A place to rest.'], ['bed', 'A very good bed', 3800, { health: 1, stress: -1 }, 0, 'You sleep better.'], ['books', 'A wall of books', 2100, { smarts: 1 }, 2, 'You read more.'],
+    ['piano', 'A piano', 6500, { creative: 1, happiness: 1 }, 2, 'Learn to play at home.'], ['plants', 'House plants', 340, { happiness: 1 }, 1, 'They make the room nicer.'], ['kitchen', 'Copper pans', 1200, { health: 1 }, 1, 'You cook more at home.']]],
+  sport: ['Decathlon', '🚲', 'Sports equipment.', [
+    ['bike', 'A bicycle', 700, { fitness: 1 }, 1, 'Daily exercise.'], ['weights', 'Weights', 420, { fitness: 1 }, 0, 'Train at home.'], ['tent', 'A tent', 390, { stress: -2 }, 0, 'Weekends outdoors.'],
+    ['board', 'A surfboard', 760, { happiness: 1, fitness: 1 }, 3, 'Fun and good exercise.'], ['racket', 'A tennis racket', 310, { fitness: 1 }, 1, 'Play tennis every week.'], ['skates', 'Roller skates', 180, { happiness: 2, health: -1 }, 2, 'A lot of fun, and some falls.']]],
+  gold: ['Tiffany & Co.', '💎', 'Jewellery and art. These keep their value.', [
+    ['ring', 'An antique ring', 14000, { looks: 1 }, 7, 'It once belonged to a duke.'], ['wristw', 'An antique watch', 32000, { happiness: 1 }, 10, 'Old, rare and wanted by collectors.'], ['pearls', 'A pearl necklace', 21000, { looks: 1 }, 8, 'Old and elegant.'],
+    ['painting', 'A small, old painting', 88000, { creative: 1, happiness: 1 }, 6, 'A real work of art.'], ['egg', 'A golden egg', 240000, { happiness: 1 }, 6, 'A rare piece made by a famous jeweller.'], ['violin', 'An antique violin', 390000, { creative: 2 }, 7, 'One of very few in the world.']]]
 };
 const ITEMS = {};
 for (const [shop, x] of Object.entries(SHOPS)) for (const i of x[3]) ITEMS[i[0]] = { id: i[0], shop, name: i[1], price: i[2], fx: i[3], style: i[4], line: i[5], keeps: shop === 'gold' };
@@ -43,7 +43,7 @@ registerPopup('shop', (s, id) => {
   const p = s.person;
   const on = (s.shelf && s.shelf[id]) || [];
   return { title: x[0], icon: x[1], text: x[2], options: on.map(k => { const i = ITEMS[k]; const has = p.bag.some(b => b.id === k); return { label: i.name, icon: ITEM_ICONS[k] || x[1], desc: i.line, fx: [[fmtMoney(i.price), 'cost'], ...thingFx(i.fx), ...(i.style ? [[`Style +${i.style}`]] : [])], act: 'thing_buy', args: [k], locked: has ? 'You have one.' : p.prison ? 'Not from in here.' : p.money < i.price ? `Needs ${fmtMoney(i.price)}. You have ${fmtMoney(p.money)}.` : null }; })
-    .concat(p.age >= 8 && !p.prison && id !== 'home' ? [{ label: 'Take something without paying', icon: '🧤', desc: id === 'gold' ? 'There is a guard, a dog, and a second dog.' : 'Everybody is looking somewhere else.', fx: [['Street Smarts decides'], ['Heat', 'down']], act: 'thing_steal', args: [id], locked: usedThisYear(s, 'steal_' + id) ? 'Not twice in a year.' : null }] : []) };
+    .concat(p.age >= 8 && !p.prison && id !== 'home' ? [{ label: 'Take something without paying', icon: '🧤', desc: id === 'gold' ? 'Steal something expensive. More risk.' : 'Steal something small from a shop.', fx: [['Street Smarts decides'], ['Heat', 'down']], act: 'thing_steal', args: [id], locked: usedThisYear(s, 'steal_' + id) ? 'Not twice in a year.' : null }] : []) };
 });
 const ITEM_ICONS = { phone: '📱', laptop: '💻', camera: '📷', console: '🎮', watchdig: '⌚', speaker: '🔊', coat: '🧥', suit: '🤵', shoes: '👞', jumper: '🧶', boots: '🥾', hat: '🎩', chair: '🪑', bed: '🛏️', books: '📚', piano: '🎹', plants: '🪴', kitchen: '🍳', bike: '🚲', weights: '🏋️', tent: '⛺', board: '🏄', racket: '🎾', skates: '🛼', ring: '💍', wristw: '⌚', pearls: '📿', painting: '🖼️', egg: '🥚', violin: '🎻' };
 function thingFx(fx) { return Object.entries(fx).map(([k, v]) => [`${{ happiness: 'Happiness', smarts: 'Smarts', creative: 'Creative', stress: 'Stress', fitness: 'Fitness', looks: 'Looks', health: 'Health' }[k]} ${v > 0 ? '+' : ''}${v} a year`, (k === 'stress' ? v > 0 : v < 0) ? 'down' : '']); }
@@ -77,7 +77,7 @@ registerPopup('thing', (s, u) => {
   return { title: i.name, icon: ITEM_ICONS[b.id], text: i.line, options: [
     { label: 'Use it more', icon: '⬆️', desc: 'Puts it first. Five things count at a time.', act: 'thing_do', args: [u, 'first'], locked: at === 0 ? 'It is first.' : null },
     { label: `Sell it for ${fmtMoney(b.hot ? thingValue(b) * 0.4 : thingValue(b))}`, icon: '🏷️', desc: b.hot ? 'To a man who does not ask.' : i.keeps ? 'Things like this go up, if you can wait.' : '', act: 'thing_do', args: [u, 'sell'] },
-    { label: 'Give it away', icon: '🎁', desc: 'To somebody who likes it more.', act: 'thing_do', args: [u, 'give'] }] };
+    { label: 'Give it away', icon: '🎁', desc: 'Give it to somebody you know.', act: 'thing_do', args: [u, 'give'] }] };
 });
 registerAct('thing_do', (s, u, what) => {
   const p = s.person;
@@ -94,23 +94,23 @@ registerAct('thing_do', (s, u, what) => {
 
 /* ---------------- Licences and the garage ---------------- */
 
-const LICENCES = { car: ['Driving', '🚗', 17, 600, 'smarts', 38, 'Three-point turns, and a man with a clipboard who breathes in.'], bike: ['Motorcycle', '🏍️', 18, 900, 'fitness', 42, 'Lean. No, lean.'], boat: ['Boat', '⛵', 16, 1400, 'fitness', 40, 'Port is left. It has always been left.'], plane: ['Private pilot', '🛩️', 18, 14000, 'smarts', 60, 'Forty-five hours, one of them alone.'] };
+const LICENCES = { car: ['Driving', '🚗', 17, 600, 'smarts', 38, 'For cars and vans.'], bike: ['Motorcycle', '🏍️', 18, 900, 'fitness', 42, 'For motorbikes.'], boat: ['Boat', '⛵', 16, 1400, 'fitness', 40, 'For boats and yachts.'], plane: ['Private pilot', '🛩️', 18, 14000, 'smarts', 60, 'For planes. Hard and expensive.'] };
 // [id, name, kind, licence, price, running cost, reliability, image, value a year, line]
 const CARS = {};
 for (const c of [
-  ['moped', 'A Vespa', 'Two wheels', 'car', 1400, 180, 70, 1, -0.14, 'Flat out, downhill, with the wind behind you: thirty-one.'], ['rust', 'Something brown', 'Small car', 'car', 1800, 900, 32, 0, -0.1, 'It has had nine owners. Two of them are still in the glove box.'], ['pip', 'Honda Jazz', 'Small car', 'car', 11000, 900, 84, 2, -0.13, 'It is always pleased to see you.'], ['volt', 'Tesla Model 3', 'Small car', 'car', 34000, 500, 90, 6, -0.15, 'Silent. You have frightened eleven pedestrians.'],
-  ['estate', 'Volvo V60', 'Family car', 'car', 26000, 1300, 86, 3, -0.12, 'You could fit a pony in it. Somebody has.'], ['bus', 'Toyota Sienna', 'Family car', 'car', 39000, 1600, 80, 3, -0.13, 'There is a raisin in there that is older than your youngest.'], ['jeep', 'Jeep Wrangler', 'Off the road', 'car', 58000, 2600, 78, 7, -0.12, 'It can cross a river. It has crossed a car park.'], ['van', 'Ford Transit', 'Van', 'car', 17000, 1300, 76, 1, -0.11, 'Nobody looks at a white van. Some people find that useful.'],
-  ['coupe', 'Porsche 911', 'Fast', 'car', 92000, 3900, 74, 14, -0.12, 'You take the long way home. Then you take it again.'], ['zephyr', 'Lamborghini Huracán', 'Fast', 'car', 285000, 11000, 62, 24, -0.08, 'It is lower than some dogs.'], ['falco', 'LaFerrari', 'Fast', 'car', 1400000, 34000, 63, 34, -0.03, 'People stop talking. It is a very loud kind of silence.'], ['old', 'A 1961 Jaguar E-Type', 'Old and lovely', 'car', 64000, 3400, 45, 18, 0.05, 'It smells of leather, petrol, and somebody\'s honeymoon.'], ['duke', 'A 1959 Rolls-Royce Silver Cloud', 'Old and lovely', 'car', 420000, 9000, 50, 27, 0.06, 'There is a small bar in it, and a rug.'],
-  ['cafe', 'Triumph Bonneville', 'Two wheels', 'bike', 9500, 700, 74, 9, -0.1, 'Your mother has asked you not to tell her.'], ['cruise', 'Harley-Davidson Fat Boy', 'Two wheels', 'bike', 24000, 1100, 78, 13, -0.07, 'You can hear it from the next town. So can the next town.'],
-  ['dinghy', 'A rowing boat', 'On water', 'boat', 1100, 60, 92, 2, -0.06, 'It goes backwards. That is how it goes.'], ['sloop', 'A sailing boat', 'On water', 'boat', 78000, 6200, 72, 16, -0.05, 'Nine-tenths of it is varnish. The rest is rope.'], ['yacht', 'A yacht', 'On water', 'boat', 5200000, 420000, 66, 40, -0.07, 'There is a crew. They are taller than you, and better at it.'],
-  ['cub', 'Cessna 152', 'In the air', 'plane', 96000, 9800, 80, 22, -0.05, 'The door is held shut by your elbow.'], ['jet', 'Cessna Citation', 'In the air', 'plane', 11500000, 900000, 84, 46, -0.06, 'Six seats. You will find out exactly who your friends are.']
+  ['moped', 'A Vespa', 'Two wheels', 'car', 1400, 180, 70, 1, -0.14, 'Slow, small and cheap to run.'], ['rust', 'An old used car', 'Small car', 'car', 1800, 900, 32, 0, -0.1, 'Very cheap. Breaks down often.'], ['pip', 'Honda Jazz', 'Small car', 'car', 11000, 900, 84, 2, -0.13, 'Small, reliable and cheap to run.'], ['volt', 'Tesla Model 3', 'Small car', 'car', 34000, 500, 90, 6, -0.15, 'Electric. Quiet and cheap to run.'],
+  ['estate', 'Volvo V60', 'Family car', 'car', 26000, 1300, 86, 3, -0.12, 'Large, safe and reliable.'], ['bus', 'Toyota Sienna', 'Family car', 'car', 39000, 1600, 80, 3, -0.13, 'Room for a big family.'], ['jeep', 'Jeep Wrangler', 'Off the road', 'car', 58000, 2600, 78, 7, -0.12, 'Drives anywhere, even off the road.'], ['van', 'Ford Transit', 'Van', 'car', 17000, 1300, 76, 1, -0.11, 'Carries a lot. Useful for work.'],
+  ['coupe', 'Porsche 911', 'Fast', 'car', 92000, 3900, 74, 14, -0.12, 'A fast sports car.'], ['zephyr', 'Lamborghini Huracán', 'Fast', 'car', 285000, 11000, 62, 24, -0.08, 'Very fast, very expensive to run.'], ['falco', 'LaFerrari', 'Fast', 'car', 1400000, 34000, 63, 34, -0.03, 'One of the rarest cars in the world.'], ['old', 'A 1961 Jaguar E-Type', 'Old and lovely', 'car', 64000, 3400, 45, 18, 0.05, 'A beautiful classic. Its value can rise.'], ['duke', 'A 1959 Rolls-Royce Silver Cloud', 'Old and lovely', 'car', 420000, 9000, 50, 27, 0.06, 'A classic luxury car. Its value can rise.'],
+  ['cafe', 'Triumph Bonneville', 'Two wheels', 'bike', 9500, 700, 74, 9, -0.1, 'A classic motorbike.'], ['cruise', 'Harley-Davidson Fat Boy', 'Two wheels', 'bike', 24000, 1100, 78, 13, -0.07, 'A big, loud motorbike.'],
+  ['dinghy', 'A rowing boat', 'On water', 'boat', 1100, 60, 92, 2, -0.06, 'Small and cheap. Good exercise.'], ['sloop', 'A sailing boat', 'On water', 'boat', 78000, 6200, 72, 16, -0.05, 'For holidays at sea. Needs care.'], ['yacht', 'A yacht', 'On water', 'boat', 5200000, 420000, 66, 40, -0.07, 'Comes with a crew. Very expensive to run.'],
+  ['cub', 'Cessna 152', 'In the air', 'plane', 96000, 9800, 80, 22, -0.05, 'A small plane with two seats.'], ['jet', 'Cessna Citation', 'In the air', 'plane', 11500000, 900000, 84, 46, -0.06, 'A private jet with six seats.']
 ]) CARS[c[0]] = { id: c[0], name: c[1], kind: c[2], lic: c[3], price: c[4], run: c[5], rel: c[6], image: c[7], drift: c[8], line: c[9] };
 const KIND_ICONS = { 'Two wheels': '🏍️', 'Small car': '🚗', 'Family car': '🚙', 'Off the road': '🚜', Van: '🚐', Fast: '🏎️', 'Old and lovely': '🚘', 'On water': '⛵', 'In the air': '🛩️' };
-const COVERS = { none: ['No insurance', 0, 'It will probably be fine.'], basic: ['Basic', 0.025, 'Pays for theirs, not for yours.'], full: ['Full', 0.055, 'Pays for everything, after a conversation.'] };
+const COVERS = { none: ['No insurance', 0, 'Free. You pay for all damage yourself.'], basic: ['Basic', 0.025, 'Pays for damage to others, not to you.'], full: ['Full', 0.055, 'Pays for damage to others and to you.'] };
 const garageWorth = s => (s.person.garage || []).reduce((t, c) => t + c.value, 0) + (s.person.bag || []).reduce((t, b) => t + (ITEMS[b.id].keeps ? thingValue(b) : 0), 0);
 NET_WORTH_HOOKS.push(garageWorth);
 
-registerPopup('licences', s => ({ title: 'Lessons', icon: '🪪', text: 'You can fail as often as you can afford.', options: Object.entries(LICENCES).map(([id, l]) => ({ label: l[0], icon: l[1], desc: l[6], fx: [[fmtMoney(l[3]), 'cost']], act: 'licence_try', args: [id], locked: s.person.licences.includes(id) ? 'In your wallet, with a terrible photograph.' : s.person.age < l[2] ? `From age ${l[2]}.` : usedThisYear(s, 'lic_' + id) ? 'One try a year.' : s.person.prison ? 'Not from in here.' : s.person.money < l[3] ? `Needs ${fmtMoney(l[3])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
+registerPopup('licences', s => ({ title: 'Lessons', icon: '🪪', text: 'If you fail the test you pay again.', options: Object.entries(LICENCES).map(([id, l]) => ({ label: l[0], icon: l[1], desc: l[6], fx: [[fmtMoney(l[3]), 'cost']], act: 'licence_try', args: [id], locked: s.person.licences.includes(id) ? 'In your wallet, with a terrible photograph.' : s.person.age < l[2] ? `From age ${l[2]}.` : usedThisYear(s, 'lic_' + id) ? 'One try a year.' : s.person.prison ? 'Not from in here.' : s.person.money < l[3] ? `Needs ${fmtMoney(l[3])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
 registerAct('licence_try', (s, id) => {
   const l = LICENCES[id];
   const p = s.person;
@@ -141,7 +141,7 @@ registerPopup('car', (s, u) => {
   return { title: c.name, icon: KIND_ICONS[c.kind], text: c.line, html: kvRow('Worth', fmtMoney(g.value)) + kvRow('Condition', `${Math.round(g.cond)} of 100`) + kvRow('Costs', `${fmtMoney(c.run)} a year`) + (g.fin ? kvRow('Still owed on it', `${fmtMoney(carOwed(g))}, ${fmtMoney(g.fin.pay)} a year`) : '') + '<div style="height:8px"></div>', options: [
     ...(g.fin ? [{ label: 'Pay off the rest', icon: '✂️', fx: [[fmtMoney(carOwed(g)), 'cost']], act: 'car_settle', args: [u], locked: s.person.money < carOwed(g) ? `Needs ${fmtMoney(carOwed(g))}.` : null }] : []),
     { label: c.lic === 'boat' ? 'Take it out on the water' : c.lic === 'plane' ? 'Fly somewhere for lunch' : 'Go for a drive', icon: '🛣️', desc: lic ? 'Nowhere in particular.' : 'You have no licence. That has stopped nobody before.', fx: lic ? [['Stress -5'], ['Happiness +3']] : [['Heat, if stopped', 'down']], act: 'car_do', args: [u, 'drive'], locked: usedThisYear(s, 'drive_' + u) ? 'Done this year.' : g.cond < 12 ? 'It will not start.' : null },
-    { label: 'Drive it much too fast', icon: '💨', desc: 'You know the road. The road does not know you.', act: 'car_do', args: [u, 'race'], locked: usedThisYear(s, 'race_' + u) ? 'Done this year.' : g.cond < 40 ? 'It would come apart.' : !lic ? 'Not without a licence. Even you.' : null },
+    { label: 'Drive it much too fast', icon: '💨', desc: 'Fun, but you may crash or be fined.', act: 'car_do', args: [u, 'race'], locked: usedThisYear(s, 'race_' + u) ? 'Done this year.' : g.cond < 40 ? 'It would come apart.' : !lic ? 'Not without a licence. Even you.' : null },
     { label: 'Take it to be mended', icon: '🔧', fx: [[fmtMoney(fix), 'cost']], act: 'car_do', args: [u, 'fix'], locked: g.cond > 90 ? 'Nothing is wrong with it.' : s.person.money < fix ? `Needs ${fmtMoney(fix)}.` : null },
     ...Object.entries(COVERS).map(([k, x]) => ({ label: x[0], icon: '☂️', desc: x[2], fx: x[1] ? [[`${fmtMoney(Math.max(150, g.value * x[1]))} a year`, 'cost']] : [], act: 'car_cover', args: [u, k], locked: g.cover === k ? 'What you have now.' : null })),
     { label: `Sell it for ${fmtMoney(carPrice(g))}`, icon: '🏷️', act: 'car_do', args: [u, 'sell'] }] };
@@ -191,12 +191,12 @@ registerAct('car_do', (s, u, what) => {
 /* ---------------- Pets ---------------- */
 
 const PETS = {
-  dog: ['A dog', '🐕', 400, 900, [10, 15], 'It has decided about you already.'], cat: ['A cat', '🐈', 150, 520, [12, 19], 'You may live in its house.'], rabbit: ['A rabbit', '🐇', 60, 240, [6, 10], 'It thumps. Nobody knows about what.'], bird: ['A parrot', '🦜', 900, 420, [22, 45], 'It has been in four families, and repeats all of them.'],
-  fish: ['A goldfish', '🐠', 12, 60, [2, 7], 'It is delighted, every eleven seconds.'], tortoise: ['A tortoise', '🐢', 280, 130, [60, 110], 'It will be at your funeral, and it will be late.'], hedgehog: ['A hedgehog', '🦔', 90, 160, [4, 8], 'Best admired.'], horse: ['A horse', '🐎', 7500, 6400, [20, 30], 'It can tell that you are nervous. So can everybody.']
+  dog: ['A dog', '🐕', 400, 900, [10, 15], 'Loyal. Needs walks every day.'], cat: ['A cat', '🐈', 150, 520, [12, 19], 'Independent and easy to keep.'], rabbit: ['A rabbit', '🐇', 60, 240, [6, 10], 'Small, quiet and cheap.'], bird: ['A parrot', '🦜', 900, 420, [22, 45], 'Talks, and lives for decades.'],
+  fish: ['A goldfish', '🐠', 12, 60, [2, 7], 'Very cheap. Does not live long.'], tortoise: ['A tortoise', '🐢', 280, 130, [60, 110], 'Can live longer than you.'], hedgehog: ['A hedgehog', '🦔', 90, 160, [4, 8], 'Shy, and awake at night.'], horse: ['A horse', '🐎', 7500, 6400, [20, 30], 'Expensive. Needs a lot of care.']
 };
 const PET_NAMES = ['Biscuit', 'Admiral', 'Pudding', 'Doris', 'Button', 'Sergeant', 'Olive', 'Turnip', 'Mister Paws', 'Kevin', 'Duchess', 'Gravy'];
 const PET_TRAITS = { bold: 'Afraid of nothing except the hoover', gentle: 'Gentle with small people', thief: 'Steals, and is proud of it', lazy: 'Mostly asleep', clever: 'Can open the fridge' };
-registerPopup('pet_shop', s => ({ title: 'Somebody small', icon: '🐾', text: s.person.age < 18 ? 'You will have to ask. Do the eyes.' : 'They are all looking at you. One of them is looking harder.', options: Object.entries(PETS).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[5], fx: [[fmtMoney(x[2]), 'cost'], [`${fmtMoney(x[3])} a year`, 'cost']], act: 'pet_get', args: [k], locked: s.person.pets.length >= 5 ? 'Five is plenty. Ask the sofa.' : usedThisYear(s, 'pet_get') ? 'One a year.' : s.person.prison ? 'Not in here.' : k === 'horse' && !s.person.homes.some(h => h.kind === 'land' || ['Farmhouse', 'Country estate'].includes(h.name)) ? 'Needs land, or a farmhouse.' : s.person.age >= 14 && s.person.money < x[2] ? `Needs ${fmtMoney(x[2])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
+registerPopup('pet_shop', s => ({ title: 'Somebody small', icon: '🐾', text: s.person.age < 18 ? 'You will have to ask. Do the eyes.' : 'Choose a pet. Each one costs money every year.', options: Object.entries(PETS).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[5], fx: [[fmtMoney(x[2]), 'cost'], [`${fmtMoney(x[3])} a year`, 'cost']], act: 'pet_get', args: [k], locked: s.person.pets.length >= 5 ? 'Five is plenty. Ask the sofa.' : usedThisYear(s, 'pet_get') ? 'One a year.' : s.person.prison ? 'Not in here.' : k === 'horse' && !s.person.homes.some(h => h.kind === 'land' || ['Farmhouse', 'Country estate'].includes(h.name)) ? 'Needs land, or a farmhouse.' : s.person.age >= 14 && s.person.money < x[2] ? `Needs ${fmtMoney(x[2])}. You have ${fmtMoney(s.person.money)}.` : null })) }));
 registerAct('pet_get', (s, k) => {
   const x = PETS[k];
   const p = s.person;
@@ -218,10 +218,10 @@ registerPopup('pet', (s, u) => {
   const once = k => usedThisYear(s, `pet_${u}_${k}`) ? 'Done this year.' : null;
   return { title: x.name, icon: PETS[x.kind][1], text: `${PETS[x.kind][0]}, ${x.age}. ${PET_TRAITS[x.trait]}.`, html: statBar('Bond', x.bond) + statBar('Health', x.health) + '<div style="height:8px"></div>', options: [
     { label: { dog: 'Walk until it rains', cat: 'Sit still, and be chosen', fish: 'Watch it go round', horse: 'Ride out', tortoise: 'Race it' }[x.kind] || 'Play', icon: '🎾', fx: [['Stress -4'], ['Bond +']], act: 'pet_do', args: [u, 'play'], locked: once('play') },
-    { label: 'Teach it something', icon: '🎓', desc: 'Or be taught.', act: 'pet_do', args: [u, 'train'], locked: once('train') },
+    { label: 'Teach it something', icon: '🎓', desc: 'Train your pet.', act: 'pet_do', args: [u, 'train'], locked: once('train') },
     { label: 'Take it to the vet', icon: '🩺', fx: [['$180', 'cost'], ['Health +25']], act: 'pet_do', args: [u, 'vet'], locked: once('vet') || (s.person.money < 180 ? 'Needs $180.' : null) },
-    { label: 'Tell it everything', icon: '💬', desc: 'It has never repeated a word. Except the parrot.', act: 'pet_do', args: [u, 'tell'], locked: once('tell') },
-    { label: 'Find it a new home', icon: '🏡', desc: 'It will stand at the window for a while.', act: 'pet_do', args: [u, 'away'] }] };
+    { label: 'Tell it everything', icon: '💬', desc: 'Lowers your stress.', act: 'pet_do', args: [u, 'tell'], locked: once('tell') },
+    { label: 'Find it a new home', icon: '🏡', desc: 'Give it to another family.', act: 'pet_do', args: [u, 'away'] }] };
 });
 registerAct('pet_do', (s, u, what) => {
   const p = s.person;

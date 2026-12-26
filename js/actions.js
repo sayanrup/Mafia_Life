@@ -37,7 +37,7 @@ const ACTIVITIES = [
   // Baby & toddler
   { id: 'nap', group: 'Baby', label: 'Nap', desc: 'Sleep like a baby.', minAge: 0, maxAge: 3,
     run: s => { adjust(s, { health: 2, happiness: 2 }); return 'You took a long, glorious nap.'; } },
-  { id: 'cry', group: 'Baby', label: 'Cry for attention', desc: 'Works every time.', minAge: 0, maxAge: 3,
+  { id: 'cry', group: 'Baby', label: 'Cry for attention', desc: 'Your parents come to you.', minAge: 0, maxAge: 3,
     run: s => { parents(s).forEach(n => adjustCloseness(n, 2)); adjust(s, { happiness: 3 }); return 'You cried until someone picked you up. Success.'; } },
   { id: 'play', group: 'Leisure', label: 'Play', desc: 'Run around, make a mess.', minAge: 1, maxAge: 12,
     run: s => { adjust(s, { happiness: 5, fitness: 2 }); return 'You played until you were exhausted.'; } },
@@ -57,13 +57,13 @@ const ACTIVITIES = [
     run: s => { if (chance(0.4)) { s.person.flags.smoker = false; adjust(s, { health: 4, happiness: 3 }); return 'You quit smoking for good!'; } adjust(s, { stress: 4 }); return 'You lasted three weeks before lighting up again.'; } },
 
   // Social
-  { id: 'make_friend', group: 'Socialise', label: 'Make a friend', desc: 'Put yourself out there.', minAge: 4,
+  { id: 'make_friend', group: 'Socialise', label: 'Make a friend', desc: 'Try to meet somebody new.', minAge: 4,
     run: s => { if (statCheck((s.person.stats.happiness + s.person.stats.looks) / 2, 45, 'happiness')) { const f = addPerson(s, 'friend', { age: clamp(s.person.age + rand(-2, 2), 4, 99), closeness: 55 }); adjust(s, { happiness: 4 }); return `You met ${f.first} and hit it off.`; } return "You tried to make a friend, but it didn't click."; } },
   { id: 'date', group: 'Socialise', label: 'Go on a date', desc: 'Somebody from school.', minAge: 16, maxAge: 17, cond: s => !partnerOf(s),
     run: s => { if (statCheck(s.person.stats.looks, 50, 'looks')) { const n = addPerson(s, 'partner', { gender: dateGender(s) === 'female' ? 'female' : 'male', age: dateAge(s), closeness: 60 }); adjust(s, { happiness: 8 }); return `You went on a date with ${n.first}. It went great. You're officially together!`; } adjust(s, { happiness: -3 }); return pick(['Your date spent the whole night on their phone.', 'Your date never showed up.', 'There was zero chemistry.']); } },
 
   // Leisure
-  { id: 'party', group: 'Socialise', label: 'Go out partying', desc: 'Fun now, regret later.', minAge: 16, maxAge: 45,
+  { id: 'party', group: 'Socialise', label: 'Go out partying', desc: 'Happiness up, health down.', minAge: 16, maxAge: 45,
     run: s => { adjust(s, { happiness: 6, stress: -5, health: -2 }); if (s.person.age >= 18 && !courtBlocker(s) && s.person.prospects.length < MAX_PROSPECTS && chance(0.3)) { const q = newProspect(s, 'on a dance floor'); s.person.prospects.push(q); return `You met ${q.first} on the dance floor, and then again, on purpose, by the coats. Look under Love.`; } return 'You had a wild night out.'; } },
   { id: 'vacation', group: 'Leisure', label: 'Take a vacation', desc: 'Happiness up, stress way down. $2,500.', minAge: 18, cost: () => 2500,
     run: s => { adjust(s, { happiness: 12, stress: -20 }); return `You took a trip to ${pick(['the mountains', 'a tropical island', 'a big European city', 'a quiet lake cabin', 'a desert road trip'])}.`; } },
@@ -73,7 +73,7 @@ const ACTIVITIES = [
   // Life
   { id: 'move_out', group: 'Life', label: 'Move out', desc: 'Rent what you can afford, about a third of your pay. Choose a place under Property.', minAge: 18, cond: s => s.person.housing === 'parents',
     run: s => { s.person.housing = 'renting'; adjust(s, { happiness: 6 }); return 'You moved into your own apartment.'; } },
-  { id: 'move_home', group: 'Life', label: 'Move back home', desc: 'Save on rent. Pride takes a hit.', minAge: 18, cond: s => s.person.housing === 'renting' && parents(s).length > 0,
+  { id: 'move_home', group: 'Life', label: 'Move back home', desc: 'No rent, but a little less happiness.', minAge: 18, cond: s => s.person.housing === 'renting' && parents(s).length > 0,
     run: s => { s.person.housing = 'parents'; adjust(s, { happiness: -4 }); return 'You moved back in with your parents.'; } }
 ];
 

@@ -11,12 +11,12 @@
 
 // [name, icon, line, family of moments, from age, best until, over at, pay factor, what the levels are called]
 const SPORTS = {
-  football: ['Football', '⚽', 'Eleven of you, one of it.', 'team', 6, 29, 37, 1.2, ['Saturday mornings', 'The reserves', 'Second division', 'First division', 'The best club there is']],
-  basketball: ['Basketball', '🏀', 'Squeaking, and then silence, and then a net.', 'team', 7, 29, 38, 1.1, ['The gym on Mill Lane', 'A small league', 'The second league', 'The first league', 'The champions']],
-  tennis: ['Tennis', '🎾', 'You, a line, and somebody who disagrees about it.', 'solo', 6, 28, 36, 0.9, ['The public courts', 'Small tournaments', 'The tour', 'Top fifty', 'Top five']],
-  running: ['Running', '👟', 'It is only falling, over and over, on purpose.', 'solo', 8, 28, 36, 0.45, ['Round the park', 'County races', 'National races', 'The great stadiums', 'The fastest there is']],
-  boxing: ['Boxing', '🥊', 'Two people who are frightened of the same thing.', 'ring', 11, 30, 38, 1, ['The gym under the arches', 'Club nights', 'On the bill', 'Top of the bill', 'The belt']],
-  racing: ['Motor racing', '🏎️', 'A chair, travelling at two hundred miles an hour.', 'track', 8, 32, 43, 1.3, ['Go-karts, in the rain', 'The junior series', 'The second series', 'The grid', 'The front of the grid']]
+  football: ['Football', '⚽', 'A team sport with the highest pay.', 'team', 6, 29, 37, 1.2, ['Saturday mornings', 'The reserves', 'Second division', 'First division', 'The best club there is']],
+  basketball: ['Basketball', '🏀', 'A team sport. Height and speed help.', 'team', 7, 29, 38, 1.1, ['The gym on Mill Lane', 'A small league', 'The second league', 'The first league', 'The champions']],
+  tennis: ['Tennis', '🎾', 'You play alone, in tournaments.', 'solo', 6, 28, 36, 0.9, ['The public courts', 'Small tournaments', 'The tour', 'Top fifty', 'Top five']],
+  running: ['Running', '👟', 'You race alone. Fitness is everything.', 'solo', 8, 28, 36, 0.45, ['Round the park', 'County races', 'National races', 'The great stadiums', 'The fastest there is']],
+  boxing: ['Boxing', '🥊', 'You fight alone. You can get hurt.', 'ring', 11, 30, 38, 1, ['The gym under the arches', 'Club nights', 'On the bill', 'Top of the bill', 'The belt']],
+  racing: ['Motor racing', '🏎️', 'Fast, expensive and dangerous.', 'track', 8, 32, 43, 1.3, ['Go-karts, in the rain', 'The junior series', 'The second series', 'The grid', 'The front of the grid']]
 };
 const TIER_NEED = [0, 46, 65, 77, 88];
 const TIER_PAY = [0, 11000, 68000, 390000, 2100000];
@@ -58,8 +58,8 @@ const SEASON_END = [
   ['A bad one', 'Somebody in the street said, "Never mind." You had been buying milk. You had not been minding.', null]
 ];
 const TRAIN_ACTS = {
-  extra: ['Stay behind', '🌙', 'Until somebody turns the lights off.', 'Skill, and tiredness'], gym: ['Get stronger', '🏋️', 'The boring part. It is most of it.', 'Fitness, form'], coach: ['Listen to the coach', '📋', 'He has said it before. Hear it this time.', 'Skill, form'],
-  watch: ['Watch it all back', '📼', 'You always look slower than you felt.', 'Skill, smarts'], rest: ['Rest', '🛌', 'It is training. Tell everybody that it is training.', 'Less tired'], kids: ['Teach the little ones', '🧒', 'On Sundays. One of them bites.', 'Fans, karma'], shoe: ['Your face, on a shoe', '👟', 'You have to look at the shoe as if it had saved you.', 'Money']
+  extra: ['Stay behind', '🌙', 'Extra training. Tiring.', 'Skill, and tiredness'], gym: ['Get stronger', '🏋️', 'Train with weights.', 'Fitness, form'], coach: ['Listen to the coach', '📋', 'Follow the coach\'s advice.', 'Skill, form'],
+  watch: ['Study your matches', '📼', 'Learn from your mistakes on video.', 'Skill, smarts'], rest: ['Rest', '🛌', 'Recover before the next season.', 'Less tired'], kids: ['Teach the little ones', '🧒', 'Coach children. Good for your name.', 'Fans, karma'], shoe: ['Sign a shoe deal', '👟', 'A brand pays you to advertise shoes.', 'Money']
 };
 const TRAIN_CAP = 3;
 
@@ -92,7 +92,7 @@ function sportStart(s, id) {
   const d = SPORTS[id];
   return p.prison ? 'You are inside.' : p.sport && p.sport.role !== 'player' ? 'You have done your running.' : p.age < d[4] ? `From age ${d[4]}.` : p.age > 24 ? 'They start at nine. You are welcome to watch.' : id === 'racing' && p.background === 'poor' && p.money < 4000 ? 'A kart costs $4,000, and so does everything on it.' : null;
 }
-registerPopup('sport_new', s => ({ title: 'Take up a sport', icon: '🏅', text: 'One at a time. The good ones start small, in the rain.', options: Object.entries(SPORTS).map(([id, d]) => ({ label: d[0], icon: d[1], desc: d[2], act: 'sport_join', args: [id], locked: sportOf(s) && sportOf(s).id === id ? 'You do this already.' : sportStart(s, id) })) }));
+registerPopup('sport_new', s => ({ title: 'Take up a sport', icon: '🏅', text: 'You can do one sport at a time. Starting young helps.', options: Object.entries(SPORTS).map(([id, d]) => ({ label: d[0], icon: d[1], desc: d[2], act: 'sport_join', args: [id], locked: sportOf(s) && sportOf(s).id === id ? 'You do this already.' : sportStart(s, id) })) }));
 registerAct('sport_join', (s, id) => {
   if (!SPORTS[id] || sportStart(s, id) || (sportOf(s) && sportOf(s).id === id) || usedThisYear(s, 'sport_join')) return null;
   markUsed(s, 'sport_join');
@@ -209,7 +209,7 @@ registerPopup('sport_offer', s => {
   const o = x && x.offer;
   if (!o) return null;
   return { title: o.club || SPORTS[x.id][8][o.tier], icon: '✍️', text: `${SPORTS[x.id][8][o.tier]}. ${isTeam(x) ? `${fmtMoney(o.pay)} a year, for ${o.years} years.` : `Somebody good would expect to win about ${fmtMoney(TIER_PAY[o.tier] * SPORTS[x.id][7])} a year.`}${o.tier >= 2 ? ' It is all day, every day.' : ''}${o.tier >= 2 && s.person.job && !s.person.job.partTime ? ' You would have to leave your job.' : ''}`, options: [
-    { label: isTeam(x) ? 'Sign' : 'Say yes', icon: '🖊️', act: 'sport_sign', args: ['yes'] }, ...(isTeam(x) && o.tier ? [{ label: 'Ask for more', icon: '💬', desc: 'Say a number, and then say nothing.', act: 'sport_sign', args: ['more'], locked: o.asked ? 'You have asked.' : null }] : []), { label: 'Stay where you are', icon: '🏡', act: 'sport_sign', args: ['no'] }], close: 'Think about it' };
+    { label: isTeam(x) ? 'Sign' : 'Say yes', icon: '🖊️', act: 'sport_sign', args: ['yes'] }, ...(isTeam(x) && o.tier ? [{ label: 'Ask for more', icon: '💬', desc: 'Ask the club for higher pay.', act: 'sport_sign', args: ['more'], locked: o.asked ? 'You have asked.' : null }] : []), { label: 'Stay where you are', icon: '🏡', act: 'sport_sign', args: ['no'] }], close: 'Think about it' };
 });
 registerAct('sport_sign', (s, w) => {
   const x = sportOf(s);
@@ -271,7 +271,7 @@ function leaveSport(s, k) {
   x.role = k; x.tier = k === 'coach' ? Math.max(1, x.peak - 1) : x.peak; x.club = k === 'coach' ? newClub(x.id, x.tier) : null; x.trust = 55; x.left = 3; x.pay = coachPay(x);
 }
 function coachPay(x) { return x.role === 'talk' ? Math.round(55000 + x.fans * 1900) : Math.round([0, 32000, 72000, 260000, 900000][x.tier] * SPORTS[x.id][7]); }
-const COACH_WAYS = { hard: ['Run them until they are sick', '🥵', 'fitness', 'They hate you. They have won nine in a row.', 'They hate you.'], clever: ['Draw it all on a board', '🧠', 'smarts', 'There were arrows. For once, everybody followed the arrows.', 'Somebody has drawn a hat on one of the arrows.'], kind: ['Learn all of their names, and their mothers\' names', '🫶', 'karma', 'They would run through a wall for you. One of them did. It was a thin wall.', 'They like you very much. They have lost to everybody.'], talk: ['The speech', '📣', 'looks', 'You used the pause. You always use the pause.', 'You used the pause. Somebody\'s telephone rang in it.'] };
+const COACH_WAYS = { hard: ['Train them very hard', '🥵', 'fitness', 'They hate you. They have won nine in a row.', 'They hate you.'], clever: ['Plan the tactics', '🧠', 'smarts', 'There were arrows. For once, everybody followed the arrows.', 'Somebody has drawn a hat on one of the arrows.'], kind: ['Get to know every player', '🫶', 'karma', 'They would run through a wall for you. One of them did. It was a thin wall.', 'They like you very much. They have lost to everybody.'], talk: ['Give a big speech', '📣', 'looks', 'You used the pause. You always use the pause.', 'You used the pause. Somebody\'s telephone rang in it.'] };
 registerAct('coach_year', (s, k) => {
   const x = sportOf(s);
   const c = COACH_WAYS[k];

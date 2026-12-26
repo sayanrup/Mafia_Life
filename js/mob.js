@@ -412,7 +412,7 @@ registerAct('war_do', (s, id, w) => {
 
 // [name, icon, line, most in a year, fee, eyes, rank, luck, caught]
 const WASHES = {
-  car: ['A car wash', '🫧', 'Mix it with the takings of a car wash. Small, and safe.', 25000, 0.3, 2, -1, 0.04, 'They counted the cars. Then they counted the soap.'], chips: ['Casino chips', '🎰', 'It comes back as winnings.', 80000, 0.2, 4, -1, 0.07, 'The man at the window has a very good memory for faces that do not play.'],
+  car: ['A car wash', '🫧', 'Mix it with the takings of a car wash. Small, and safe.', 25000, 0.3, 2, -1, 0.04, 'They counted the cars. Then they counted the soap.'], chips: ['Casino chips', '🎰', 'The money looks like prizes won at a casino.', 80000, 0.2, 4, -1, 0.07, 'The man at the window has a very good memory for faces that do not play.'],
   coins: ['Cryptocurrency', '🪙', 'More at a time, with a little more risk.', 250000, 0.16, 5, 0, 0.1, 'It went in at one end.'], art: ['An art auction', '🖼️', 'You sell a bad painting to yourself.', 900000, 0.12, 5, 1, 0.08, 'Somebody else bid. Somebody else really wanted it.'],
   island: ['An offshore bank', '🏝️', 'A bank on an island that asks no questions.', 4000000, 0.1, 6, 2, 0.07, 'There was an election on the island. All nine hundred of them voted.'], hotel: ['An empty hotel', '🏨', 'A hotel whose guests exist only on paper.', 25000000, 0.08, 8, 3, 0.07, 'An inspector booked a room.']
 };

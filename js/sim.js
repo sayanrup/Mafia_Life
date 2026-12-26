@@ -154,10 +154,14 @@ function yearBody(s) {
   if (p.flags.smoker) adjust(s, { health: -2 });
   if (st.stress >= 70) adjust(s, { health: -2, happiness: -3 });
 
+  // The body mends by itself, up to what is normal for the age. Heavy stress slows it down.
+  const normal = age < 40 ? 88 : age < 55 ? 80 : age < 70 ? 72 : 60;
+  if (st.health > 0 && st.health < normal) adjust(s, { health: Math.min(normal - st.health, (age < 40 ? 4 : 3) - (st.stress >= 70 ? 2 : 0)) });
+
   // Stress settles toward a baseline; happiness toward a mood target.
   st.stress = clamp(Math.round(st.stress + (25 - st.stress) * 0.15), 0, 100);
   const partner = partnerOf(s);
-  const moodTarget = 55
+  const moodTarget = 58
     + (partner ? 8 : 0)
     + (p.job || p.education.enrolled || age < 18 || p.retired ? 3 : -6)
     + (p.debt > 30000 ? -8 : 0)
@@ -179,7 +183,7 @@ function yearBody(s) {
 function deathChance(age, health) {
   if (age < 16 && health >= 20) return 0; // a life should at least begin
   let p = 0.0004;
-  if (age >= 55) p += Math.pow(age - 55, 2) / 7500;
+  if (age >= 60) p += Math.pow(age - 60, 2) / 6500;
   if (health < 35) p += (35 - health) / 250;
   return clamp(p, 0, 0.9);
 }

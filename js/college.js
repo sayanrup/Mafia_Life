@@ -10,12 +10,12 @@
    ============================================================ */
 
 const COLLEGE_PLACES = [
-  { id: 'community', label: 'Community college', years: 2, cost: 4000, entry: 0, bonus: 0, tier: 1, desc: 'Close to home, open to all.' },
-  { id: 'trade', label: 'Trade school', years: 2, cost: 6000, entry: 0, bonus: 4, tier: 1, fields: ['trades'], desc: 'Tools in your hands from week one.' },
-  { id: 'online', label: 'The Open University', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, evening: true, desc: 'Study in slippers, after work. You can keep your job.' },
-  { id: 'state', label: 'University of Michigan', years: 4, cost: 14000, entry: 50, bonus: 5, tier: 2, desc: 'Big, solid and respected.' },
-  { id: 'city', label: 'New York University', years: 4, cost: 24000, entry: 68, bonus: 10, tier: 3, desc: 'Strong departments, busy streets.' },
-  { id: 'oldquad', label: 'Harvard University', years: 4, cost: 46000, entry: 85, bonus: 20, tier: 4, desc: 'Ivy on the walls and doors that open.' }
+  { id: 'community', label: 'Community college', years: 2, cost: 4000, entry: 0, bonus: 0, tier: 1, desc: 'Cheap. Everybody can get in.' },
+  { id: 'trade', label: 'Trade school', years: 2, cost: 6000, entry: 0, bonus: 4, tier: 1, fields: ['trades'], desc: 'Learn a practical trade.' },
+  { id: 'online', label: 'The Open University', years: 3, cost: 7000, entry: 0, bonus: -3, tier: 1, evening: true, desc: 'Study at home after work. You can keep your job.' },
+  { id: 'state', label: 'University of Michigan', years: 4, cost: 14000, entry: 50, bonus: 5, tier: 2, desc: 'A good, respected university.' },
+  { id: 'city', label: 'New York University', years: 4, cost: 24000, entry: 68, bonus: 10, tier: 3, desc: 'A strong university. Needs good grades.' },
+  { id: 'oldquad', label: 'Harvard University', years: 4, cost: 46000, entry: 85, bonus: 20, tier: 4, desc: 'One of the best. Needs excellent grades.' }
 ];
 const PLACES_BY_ID = Object.fromEntries(COLLEGE_PLACES.map(x => [x.id, x]));
 
@@ -32,12 +32,12 @@ const STUDY_FIELDS = {
 
 const POSTGRAD = [
   { id: 'masters', label: "Master's degree", years: 1, cost: 22000, grade: 60, evening: true, desc: 'Better odds in any interview. You can keep your job.' },
-  { id: 'mba', label: 'MBA', years: 2, cost: 40000, grade: 55, work: 3, evening: true, desc: 'For people who want to run things. You can keep your job.' },
-  { id: 'law_school', label: 'Law school', years: 3, cost: 38000, grade: 70, desc: 'The only road to being a lawyer.' },
-  { id: 'med_school', label: 'Medical school', years: 4, cost: 45000, grade: 78, major: 'medicine', desc: 'The only road to being a doctor.' },
-  { id: 'vet_school', label: 'Veterinary school', years: 4, cost: 38000, grade: 72, major: 'biology', desc: 'The only road to being a vet.' },
-  { id: 'dental_school', label: 'Dental school', years: 4, cost: 44000, grade: 74, major: ['biology', 'medicine'], desc: 'The only road to being a dentist.' },
-  { id: 'doctorate', label: 'Doctorate', years: 4, cost: -24000, grade: 80, desc: 'They pay you a little. You read a lot.' }
+  { id: 'mba', label: 'MBA', years: 2, cost: 40000, grade: 55, work: 3, evening: true, desc: 'For managers and business owners. You can keep your job.' },
+  { id: 'law_school', label: 'Law school', years: 3, cost: 38000, grade: 70, desc: 'You need this to become a lawyer.' },
+  { id: 'med_school', label: 'Medical school', years: 4, cost: 45000, grade: 78, major: 'medicine', desc: 'You need this to become a doctor.' },
+  { id: 'vet_school', label: 'Veterinary school', years: 4, cost: 38000, grade: 72, major: 'biology', desc: 'You need this to become a vet.' },
+  { id: 'dental_school', label: 'Dental school', years: 4, cost: 44000, grade: 74, major: ['biology', 'medicine'], desc: 'You need this to become a dentist.' },
+  { id: 'doctorate', label: 'Doctorate', years: 4, cost: -24000, grade: 80, desc: 'Research for years. You get a small income.' }
 ];
 const POSTGRAD_BY_ID = Object.fromEntries(POSTGRAD.map(x => [x.id, x]));
 
@@ -83,7 +83,7 @@ const FINALS_PLANS = {
   steady: { label: 'A little every day', bonus: 12, fx: { stress: 6 }, text: 'You made a timetable and, against all history, followed it.' },
   cram: { label: 'Cram at the end', bonus: 6, fx: { stress: 12, health: -2 }, text: 'You learned a year of biology between Thursday and Sunday.' },
   tutor: { label: 'Pay a tutor ($800)', bonus: 16, fx: { stress: 4 }, cost: 800, text: 'Your tutor sighed a lot, but it worked.' },
-  wing: { label: 'Wing it', bonus: 0, fx: { happiness: 4 }, text: 'You decided the exams would mostly be about confidence.' }
+  wing: { label: 'Do not prepare', bonus: 0, fx: { happiness: 4 }, text: 'You decided the exams would mostly be about confidence.' }
 };
 const finalsPlan = {
   id: 'finals_plan', milestone: true,
@@ -177,7 +177,7 @@ function jobsFor(majorId) {
 const studyWish = s => (worksFull(s) ? s.person.education.wish || null : null);
 const wishWord = s => ({ night: 'Night classes: one year longer, and you keep your job. ', online: 'Online: marks a little lower, and you keep your job. ' }[studyWish(s)] || '');
 registerPopup('study_when', s => ({ title: 'You work full time', icon: '🎒', text: 'So it is nights, or online. Day classes are only for people without a full-time job.', options: [
-  { label: 'Night school', icon: '🌙', desc: 'Keep your job. After work, four evenings a week.', fx: [['One year longer', 'down'], ['Stress', 'down']], act: 'study_wish', args: ['night'] }, { label: 'Online', icon: '💻', desc: 'Keep your job. In slippers.', fx: [['Marks a little lower', 'down']], act: 'study_wish', args: ['online'] }, { label: 'Day classes', icon: '☀️', act: 'study_wish', args: ['day'], locked: 'You work full time. Leave your job first (Work, Jobs and hustles).' }], close: 'Not now' }));
+  { label: 'Night school', icon: '🌙', desc: 'Keep your job. After work, four evenings a week.', fx: [['One year longer', 'down'], ['Stress', 'down']], act: 'study_wish', args: ['night'] }, { label: 'Online', icon: '💻', desc: 'Keep your job. Study at home.', fx: [['Marks a little lower', 'down']], act: 'study_wish', args: ['online'] }, { label: 'Day classes', icon: '☀️', act: 'study_wish', args: ['day'], locked: 'You work full time. Leave your job first (Work, Jobs and hustles).' }], close: 'Not now' }));
 registerAct('study_wish', (s, m) => { if (!['night', 'online'].includes(m)) return null; s.person.education.wish = m; return { popup: 'college_place', args: [true] }; });
 registerPopup('college_place', (s, chosen) => (worksFull(s) && !chosen ? POPUPS.study_when(s) : {
   title: 'Choose a place',

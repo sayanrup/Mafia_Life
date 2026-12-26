@@ -7,12 +7,12 @@
 
 // [label, icon, line, x living costs, yearly effects]
 const LIVING = {
-  bare: ['As little as possible', '🍞', 'One pan. A very warm coat, indoors.', 0.62, { happiness: -4, stress: 2, health: -1 }], careful: ['Careful', '🪙', 'You turn off the lights. You turn them off behind other people.', 0.82, { happiness: -1 }], plain: ['Ordinary', '🏠', 'As most people do.', 1, {}],
-  nice: ['Comfortable', '🛋️', 'The good butter.', 1.3, { happiness: 2, stress: -2 }], rich: ['Luxurious', '🥂', 'Somebody else puts the cushions back.', 2.1, { happiness: 4, stress: -4, looks: 1 }], mad: ['As if there were no tomorrow', '🛥️', 'There is ice, and it has been carved.', 4, { happiness: 6, stress: -4, looks: 1, karma: -1 }]
+  bare: ['As little as possible', '🍞', 'Buy only what you need. Cheapest.', 0.62, { happiness: -4, stress: 2, health: -1 }], careful: ['Careful', '🪙', 'Save where you can.', 0.82, { happiness: -1 }], plain: ['Ordinary', '🏠', 'What most people do.', 1, {}],
+  nice: ['Comfortable', '🛋️', 'Buy better things and go out more.', 1.3, { happiness: 2, stress: -2 }], rich: ['Luxurious', '🥂', 'A cleaner, good food and nice holidays.', 2.1, { happiness: 4, stress: -4, looks: 1 }], mad: ['Extravagant', '🛥️', 'Spend as much as you like. Four times the cost.', 4, { happiness: 6, stress: -4, looks: 1, karma: -1 }]
 };
 const livingOf = s => (LIVING[s.person.living] ? s.person.living : 'plain');
 const livingRate = s => LIVING[livingOf(s)][3];
-registerPopup('living', s => { const now = livingOf(s); const base = (livingCost(s) - routineCost(s)) / livingRate(s); return { title: 'How do you live?', icon: '🏠', text: 'You can change it every year. It takes about a week to get used to better, and about ten years to get used to worse.', options: Object.entries(LIVING).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[2], fx: [[`About ${fmtMoney(base * x[3])} a year`, 'cost'], ...Object.entries(x[4]).map(([q, v]) => [`${cap(q)} ${v > 0 ? '+' : ''}${v}`, (v < 0) !== (q === 'stress') ? 'down' : ''])], act: 'living_set', args: [k], locked: k === now ? 'This is how you live.' : s.person.age < 18 ? 'From age 18.' : null })) }; });
+registerPopup('living', s => { const now = livingOf(s); const base = (livingCost(s) - routineCost(s)) / livingRate(s); return { title: 'How do you live?', icon: '🏠', text: 'This decides your yearly living costs. You can change it every year.', options: Object.entries(LIVING).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[2], fx: [[`About ${fmtMoney(base * x[3])} a year`, 'cost'], ...Object.entries(x[4]).map(([q, v]) => [`${cap(q)} ${v > 0 ? '+' : ''}${v}`, (v < 0) !== (q === 'stress') ? 'down' : ''])], act: 'living_set', args: [k], locked: k === now ? 'This is how you live.' : s.person.age < 18 ? 'From age 18.' : null })) }; });
 registerAct('living_set', (s, k) => { if (!LIVING[k] || s.person.age < 18 || s.person.prison) return null; s.person.living = k; return { ok: true, title: LIVING[k][0], text: { bare: 'You have worked out how to make one chicken last until Thursday.', careful: 'You have a jar, with a label on it.', plain: 'Bread, light, a film on Fridays.', nice: 'You bought the good towels. You stood there, holding them.', rich: 'You asked what it cost, and nobody would tell you. That is how you know.', mad: 'There is a swan. It is not a real swan. There is also a real swan.' }[k], stay: true }; });
 function renderLiving() {
   const p = G.person;
@@ -36,7 +36,7 @@ function carCreditBlock(s, c) {
   const down = Math.round(c.price * 0.2);
   if (p.money < down) return `Needs ${fmtMoney(down)} now. You have ${fmtMoney(p.money)}.`;
   const was = (p.garage || []).reduce((t, g) => t + (g.fin ? g.fin.pay : 0), 0);
-  if (was + carPay(s, c.price - down) > incomeNow(s) * 0.35) return 'You do not earn enough for them to believe in you.';
+  if (was + carPay(s, c.price - down) > incomeNow(s) * 0.35) return 'Your income is too low for this loan.';
   return null;
 }
 registerPopup('car_pay', (s, id) => {

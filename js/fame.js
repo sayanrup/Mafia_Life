@@ -11,12 +11,12 @@
 
 // [name, icon, line, main stat, second stat, pays from, pay per 1,000 a year]
 const PLATFORMS = {
-  pixly: ['Instagram', '📸', 'Photographs of lunch, and of people looking away.', 'looks', 'creative', 10000, 22],
-  loopz: ['TikTok', '🎞️', 'Eleven seconds. Then eleven more. Then it is dark outside.', 'creative', 'happiness', 25000, 12],
-  chirrup: ['X', '🐦', 'Everybody shouting, briefly.', 'smarts', 'happiness', 10000, 8],
-  vidora: ['YouTube', '📺', 'Forty minutes about a bridge. You watch all of it.', 'smarts', 'creative', 5000, 55],
-  hearth: ['Spotify podcast', '🎙️', 'Just a voice, and a chair creaking.', 'smarts', 'karma', 3000, 65],
-  twitch: ['Twitch', '🎮', 'You play. They watch. Somebody types "hello" in Portuguese.', 'happiness', 'smarts', 4000, 45],
+  pixly: ['Instagram', '📸', 'Photos and short videos. Good looks help.', 'looks', 'creative', 10000, 22],
+  loopz: ['TikTok', '🎞️', 'Short videos. Grows quickly.', 'creative', 'happiness', 25000, 12],
+  chirrup: ['X', '🐦', 'Short messages and opinions.', 'smarts', 'happiness', 10000, 8],
+  vidora: ['YouTube', '📺', 'Longer videos. Pays well.', 'smarts', 'creative', 5000, 55],
+  hearth: ['Spotify podcast', '🎙️', 'Talk shows that people listen to.', 'smarts', 'karma', 3000, 65],
+  twitch: ['Twitch', '🎮', 'Live video, mostly of games.', 'happiness', 'smarts', 4000, 45],
   fans: ['OnlyFans', '🔞', 'People pay, every month. Adults only, on both sides.', 'looks', 'happiness', 50, 5200]
 };
 // How fast each one grows, against the others. Subscribers who pay are few.
@@ -27,9 +27,9 @@ const crowdOf = id => (id === 'fans' ? 6000 : 1500000);
 const POST_STYLES = { funny: ['Funny', 1.1, 'happiness'], food: ['Food', 1, 'creative'], clothes: ['Clothes', 1.05, 'looks'], fit: ['Getting fit', 0.95, 'fitness'], learn: ['Explaining things', 0.9, 'smarts'], music: ['Music', 1, 'creative'], crime: ['Old crimes', 1.15, 'crime'], kind: ['Kindness', 0.85, 'karma'] };
 // One list for everything: [label, icon, line, which accounts it helps, how much, how tiring, from age]
 const SOCIAL_ACTS = {
-  regular: ['Post regularly', '🗓️', 'On all of them. Even on the days when nothing happened.', 'all', 1.1, 7], photos: ['Post photographs', '📷', 'The light was good. You were standing in it.', ['pixly', 'fans'], 2, 4], reels: ['Make short videos', '🎞️', 'Eleven seconds, and nine hours.', ['loopz', 'pixly', 'vidora'], 1.8, 7],
-  trend: ['Do what everybody is doing', '🕺', 'You know the song.', ['loopz', 'pixly'], 1.5, 4], thread: ['Say what you think', '💬', 'In nine parts.', ['chirrup'], 2.6, 6], video: ['Make one good, long video', '🎬', 'It takes all summer. It may be the one.', ['vidora'], 2.6, 11],
-  podcast: ['Record a podcast', '🎙️', 'Two chairs, and a plant.', ['hearth', 'vidora'], 2.3, 8], stream: ['Stream for a whole weekend', '🎮', 'By Sunday you were singing.', ['twitch', 'vidora'], 2.6, 10], live: ['Answer them, live', '🔴', 'An hour. No second takes.', ['pixly', 'loopz', 'chirrup', 'hearth', 'twitch'], 1.1, 6],
+  regular: ['Post regularly', '🗓️', 'A little growth on every account.', 'all', 1.1, 7], photos: ['Post photographs', '📷', 'Share good photos of yourself.', ['pixly', 'fans'], 2, 4], reels: ['Make short videos', '🎞️', 'Quick videos that can spread fast.', ['loopz', 'pixly', 'vidora'], 1.8, 7],
+  trend: ['Follow a trend', '🕺', 'Easy views, but nothing new.', ['loopz', 'pixly'], 1.5, 4], thread: ['Say what you think', '💬', 'Write a long post with an opinion. People may argue.', ['chirrup'], 2.6, 6], video: ['Make one good, long video', '🎬', 'A lot of work. Can bring many followers.', ['vidora'], 2.6, 11],
+  podcast: ['Record a podcast', '🎙️', 'Talk with a guest.', ['hearth', 'vidora'], 2.3, 8], stream: ['Stream for a whole weekend', '🎮', 'Two days live. Tiring.', ['twitch', 'vidora'], 2.6, 10], live: ['Answer questions live', '🔴', 'Followers feel closer to you.', ['pixly', 'loopz', 'chirrup', 'hearth', 'twitch'], 1.1, 6],
   adult: ['Post adult content', '🔞', 'For the people who subscribe. It pays, and it stays on the internet.', ['fans'], 3.2, 9, 18]
 };
 const socialOf = s => s.person.social;
@@ -53,7 +53,7 @@ registerPopup('account', (s, id) => {
   const x = PLATFORMS[id];
   if (!a) return null;
   const who = id === 'fans' ? 'subscribers' : 'followers';
-  return { title: x[0], icon: x[1], text: `${count(a.followers)} ${who}. ${POST_STYLES[a.style][0]}. ${accountPay(s, id) ? `It pays about ${fmtMoney(accountPay(s, id))} a year.` : id === 'fans' ? '' : a.followers >= x[5] ? 'You could be paid for this now.' : `It can pay from ${count(x[5])}.`}`, options: [{ label: 'Make money from it', icon: '💰', desc: id === 'fans' ? 'Subscribers pay already. You could sell more.' : 'Adverts, members, a shop, a course.', act: 'popup_open', args: ['monetise', id] }, { label: 'Send people here from another account', icon: '🔗', desc: 'Your people meet your other people.', act: 'popup_open', args: ['cross', id], locked: Object.keys(socialOf(s).accounts).length < 2 ? 'You need two accounts.' : null }, { label: 'Close the account', icon: '🚪', desc: 'All of it. For good.', act: 'account_end', args: [id] }] };
+  return { title: x[0], icon: x[1], text: `${count(a.followers)} ${who}. ${POST_STYLES[a.style][0]}. ${accountPay(s, id) ? `It pays about ${fmtMoney(accountPay(s, id))} a year.` : id === 'fans' ? '' : a.followers >= x[5] ? 'You could be paid for this now.' : `It can pay from ${count(x[5])}.`}`, options: [{ label: 'Make money from it', icon: '💰', desc: id === 'fans' ? 'Subscribers pay already. You could sell more.' : 'Adverts, members, a shop, a course.', act: 'popup_open', args: ['monetise', id] }, { label: 'Send people here from another account', icon: '🔗', desc: 'Followers of one account join the other.', act: 'popup_open', args: ['cross', id], locked: Object.keys(socialOf(s).accounts).length < 2 ? 'You need two accounts.' : null }, { label: 'Close the account', icon: '🚪', desc: 'Delete it for ever.', act: 'account_end', args: [id] }] };
 });
 function postQuality(s, id) {
   const a = socialOf(s).accounts[id];
@@ -120,7 +120,7 @@ registerAct('cross_do', (s, from, to) => {
 });
 // Somebody else's people.
 const PARTNERS = [['small', 'Somebody about your size', 1.7, 0.9, 'You did not get on at all. It was wonderful to watch.', 'You were both very polite. Nobody watched.'], ['big', 'Somebody much bigger', 3.6, 0.45, 'Half of theirs are now half yours.', 'They cut you out. You can see your elbow.'], ['odd', 'Somebody completely different', 2.4, 0.65, 'It was you, and a man who mends clocks. It should not have worked.', 'It should not have worked. It did not.']];
-registerPopup('collab', (s, id) => (id ? { title: 'With whom?', icon: '🤝', text: `On ${x0(id)}.`, options: PARTNERS.map((q, i) => ({ label: q[1], fx: [[q[3] > 0.8 ? 'Safe' : q[3] > 0.6 ? 'Good odds' : 'A long shot', q[3] < 0.5 ? 'down' : '']], act: 'collab_do', args: [id, i] })) } : { title: 'Make something with somebody', icon: '🤝', text: 'Where?', options: Object.keys(socialOf(s).accounts).map(k => ({ label: x0(k), icon: PLATFORMS[k][1], desc: `${count(socialOf(s).accounts[k].followers)} there.`, act: 'popup_open', args: ['collab', k] })) }));
+registerPopup('collab', (s, id) => (id ? { title: 'With whom?', icon: '🤝', text: `On ${x0(id)}.`, options: PARTNERS.map((q, i) => ({ label: q[1], fx: [[q[3] > 0.8 ? 'Safe' : q[3] > 0.6 ? 'Good odds' : 'A long shot', q[3] < 0.5 ? 'down' : '']], act: 'collab_do', args: [id, i] })) } : { title: 'Work with another creator', icon: '🤝', text: 'Where?', options: Object.keys(socialOf(s).accounts).map(k => ({ label: x0(k), icon: PLATFORMS[k][1], desc: `${count(socialOf(s).accounts[k].followers)} there.`, act: 'popup_open', args: ['collab', k] })) }));
 registerAct('collab_do', (s, id, i) => {
   const q = PARTNERS[i];
   if (!q || !socialOf(s).accounts[id] || s.person.prison || usedThisYear(s, 'so_collab')) return null;
@@ -141,7 +141,7 @@ registerAct('social_ad', s => {
 // Pay to be seen. Every follower costs more than the one before.
 const PUSHES = [['A small push', 200], ['A proper campaign', 2500], ['Everywhere, for a month', 30000], ['On the side of a building', 250000]];
 const pushGain = (v, now) => Math.round(v * 9 / (1 + Math.pow(v / 4000, 0.45)) / (1 + now / 4e6));
-registerPopup('push', s => { const b = biggest(s); return b ? { title: 'Pay to be seen', icon: '📣', text: `For ${x0(b[0])}, where you are largest.`, options: PUSHES.map(([l, v], i) => ({ label: l, icon: '📣', fx: [[fmtMoney(v), 'cost'], [`About +${count(pushGain(v, b[1].followers))}`]], act: 'push_go', args: [i], locked: usedThisYear(s, 'so_push') ? 'Once a year.' : s.person.money < v ? `Needs ${fmtMoney(v)}.` : null })) } : null; });
+registerPopup('push', s => { const b = biggest(s); return b ? { title: 'Buy adverts', icon: '📣', text: `For ${x0(b[0])}, where you are largest.`, options: PUSHES.map(([l, v], i) => ({ label: l, icon: '📣', fx: [[fmtMoney(v), 'cost'], [`About +${count(pushGain(v, b[1].followers))}`]], act: 'push_go', args: [i], locked: usedThisYear(s, 'so_push') ? 'Once a year.' : s.person.money < v ? `Needs ${fmtMoney(v)}.` : null })) } : null; });
 registerAct('push_go', (s, i) => { const b = biggest(s); const x = PUSHES[i]; if (!b || !x || s.person.prison || usedThisYear(s, 'so_push') || s.person.money < x[1]) return null; markUsed(s, 'so_push'); s.person.money -= x[1]; const got = Math.round(pushGain(x[1], b[1].followers) * (0.8 + Math.random() * 0.4)); b[1].followers += got; b[1].last = s.person.age; return { ok: true, title: x[0], text: `${x0(b[0])} +${count(got)}. Most of them are real. One of them is a dentist.` }; });
 registerAct('social_rest', s => { if (usedThisYear(s, 'so_rest') || !Object.keys(socialOf(s).accounts).length) return null; markUsed(s, 'so_rest'); s.person.social.blue = clamp(s.person.social.blue - 35, 0, 100); adjust(s, { stress: -10, happiness: 3 }); for (const a of Object.values(socialOf(s).accounts)) a.followers = Math.round(a.followers * 0.98); return { ok: true, title: 'A month off', text: 'You read a whole book. You looked up at the end, and it was evening, and nobody knew.', stay: true }; });
 /* ---------------- Being paid for it ----------------

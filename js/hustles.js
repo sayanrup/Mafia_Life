@@ -231,9 +231,9 @@ registerAct('hustle_quit', (s, id) => { s.person.hustles.list = s.person.hustles
 registerPopup('hustle_leave', (s, id) => {
   const h = hustleOf(s, id);
   if (!h) return null;
-  const o = [{ label: h.paused ? 'Go back to it' : 'Step back for now', desc: h.paused ? '' : 'Keeps everything. Your crowd drifts.', act: 'hustle_pause', args: [id] }];
+  const o = [{ label: h.paused ? 'Go back to it' : 'Step back for now', desc: h.paused ? '' : 'You can come back later. You slowly lose fans.', act: 'hustle_pause', args: [id] }];
   if (id === 'startup') o.push({ label: `Sell the company for about ${fmtMoney(startupValue(h) * h.stake / 100)}`, desc: `You own ${h.stake}%.`, act: 'hustle_exit', args: [id], locked: h.crowd < 300 ? 'Needs 300 customers.' : null });
-  o.push({ label: 'Give it up for good', desc: 'You keep the memories, and the debts.', act: 'hustle_quit', args: [id] });
+  o.push({ label: 'Give it up for good', desc: 'End this hustle for ever.', act: 'hustle_quit', args: [id] });
   return { title: HUSTLES_BY_ID[id].name, options: o };
 });
 
@@ -316,7 +316,7 @@ function renderHustleCard(h) {
     if (w.progress < 100) o.push(optionButton({ label: d.work.push, desc: 'A year of steady progress.', act: 'hustle_work', args: [h.id, 'push'], locked: did('push') || none }));
     o.push(optionButton({ label: d.work.polish, desc: 'Quality. This is where good ones come from.', act: 'hustle_work', args: [h.id, 'polish'], locked: did('polish') || none }));
     o.push(optionButton({ label: d.work.release, desc: w.progress >= 100 ? 'It is ready. Are you?' : '', act: 'hustle_work', args: [h.id, 'release'], locked: w.progress < 100 ? `${Math.round(w.progress)}% finished.` : none }));
-    o.push(optionButton({ label: 'Abandon it', desc: 'Not everything needs to be finished.', act: 'hustle_work', args: [h.id, 'drop'] }));
+    o.push(optionButton({ label: 'Abandon it', desc: 'Stop working on this project.', act: 'hustle_work', args: [h.id, 'drop'] }));
   }
   for (const m of d.moves) o.push(optionButton({ label: m[1], desc: m[2], act: 'hustle_do', args: [h.id, m[0]], fx: m[4].money < 0 ? [[fmtMoney(-m[4].money), 'cost']] : m[4].heat ? [['Heat', 'down']] : [], locked: usedThisYear(G, `hu_${h.id}_${m[0]}`) ? 'Done this year.' : m[4].money < 0 && G.person.money < -m[4].money ? `Needs ${fmtMoney(-m[4].money)}.` : none }));
   if (HUSTLE_GOODS[h.id]) o.unshift(optionButton({ label: `Stock up (${HUSTLE_GOODS[h.id].filter((_, i) => usedThisYear(G, `hs_${h.id}_${i}`)).length}/${HUSTLE_GOODS[h.id].length})`, icon: '📦', desc: HUSTLE_GOODS[h.id].map((_, i) => hgood(h.id, i).name).join(', ') + '.', act: 'popup_open', args: ['hustle_stock', h.id] }));

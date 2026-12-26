@@ -22,16 +22,16 @@ const MOODS = {
   upset: { label: 'upset', likes: 'listen' }
 };
 const REPLIES = {
-  listen: { label: 'Listen', desc: 'Say little. Mean it.',
+  listen: { label: 'Listen', desc: 'Let them talk.',
     good: ['You let them get to the end. It had been a while since anyone had.', 'You asked one question, the right one, and then stayed quiet.', 'They talked until the tea went cold and did not notice.'],
     bad: ['You nodded in the wrong places.', 'They stopped halfway and said it did not matter.'] },
-  joke: { label: 'Make light of it', desc: 'Risky, and lovely when it lands.',
+  joke: { label: 'Make light of it', desc: 'Make a joke. It may go wrong.',
     good: ['It got a real laugh, the kind with a snort in it.', 'They told it back to you a year later as if it were theirs.', 'They laughed first and complained second.'],
     bad: ['It landed like a plate on a stone floor.', 'They smiled with only half of their face.'] },
   share: { label: 'Share your own', desc: 'Something true about you.',
     good: ['You told them about the time it happened to you. They had never known.', 'You swapped stories until it was dark outside.', 'They said, "I thought that was only me."'],
     bad: ['Somehow it became a story about you.', 'They waited for you to finish, politely.'] },
-  advise: { label: 'Give advice', desc: 'If it is wanted.',
+  advise: { label: 'Give advice', desc: 'Say what you would do.',
     good: ['They wrote it on the back of an envelope and kept it.', 'They did exactly what you said, which was alarming.'],
     bad: ['They had not asked.', 'They said, "I know," in a way that closed the door.'] },
   push: { label: 'Push back', desc: 'Tell them they are wrong.',

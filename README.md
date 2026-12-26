@@ -11,6 +11,8 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 ## How it plays
 
 - **Home** is one screen that never scrolls: who you are, how you are, what is waiting for you, four things to do (Grow, Recharge, Go out, Risk it) and your story.
+- **Plain words**: every option says what it does. Jokes are kept for results and stories.
+- **Health**: the body recovers a little by itself every year, less under stress; care adds about ten years to a life.
 - **How to play** (Menu, below Settings): a wiki of 41 pages with a search, tables taken from the game's own data, and a list of every word. A **?** beside a screen, a popup or a word explains it in a line or two.
 - **Umbrellas**: Life, People, Education, Work, Money and Legacy sit in the bar beside the year; Crime and Royal join when they are part of your life. Each opens a short list in small groups, each group a screen, and the sections of a screen fold. The menu (top right) finds any screen by name.
 - **Age Up**: each press is one year. Bills, tax, living costs, health, school, work and relationships update, then life may throw you a situation with 2–4 choices, including 31 childhood and teen events.
