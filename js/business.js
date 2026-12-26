@@ -284,7 +284,7 @@ registerPopup('biz_money', (s, id) => {
 registerPopup('biz_exit', (s, id) => {
   const b = bizById(s, id);
   if (!b) return null;
-  return { title: `Leave ${b.name}?`, options: [{ label: `Sell for about ${fmtMoney(bizCap(b) * b.own / 100 * sellRate(b))}`, desc: `${b.isNew ? 'You have only just bought it, and they know what you paid. ' : ''}You have put in ${fmtMoney(b.invested)}.`, act: 'biz_sell', args: [id] },
+  return { title: `Leave ${b.name}?`, options: [{ label: `Sell for about ${fmtMoney(bizCap(b) * b.own / 100 * sellRate(b))}`, desc: `${b.isNew ? 'You bought it recently, so you will get less. ' : ''}You have put in ${fmtMoney(b.invested)}.`, act: 'biz_sell', args: [id] },
     { label: 'Close it down', desc: 'You get a quarter of what the shop cost, and the till.', act: 'biz_close', args: [id] }], close: 'Keep it' };
 });
 

@@ -27,8 +27,8 @@ const FIRST_WEEKS = {
 };
 const LEAVE_KINDS = {
   baby: ['For the baby', '🍼', 'A year of milk, and small socks.', s => minors(s).some(n => n.age <= 1) || s.person.expecting.length ? null : 'There is no baby.'],
-  rest: ['Because you are worn out', '🛌', 'A doctor wrote it. You only had to ask.', s => s.person.job.burnout >= 45 || s.person.stats.stress >= 70 ? null : 'You are not worn out enough. That is good news.'],
-  care: ['To look after a parent', '🫖', 'The stairs, the pills, the long afternoons.', s => parents(s).some(n => (n.frail || 0) >= 35) ? null : 'They say that they are fine.']
+  rest: ['Because you are worn out', '🛌', 'A doctor wrote it. You only had to ask.', s => s.person.job.burnout >= 45 || s.person.stats.stress >= 70 ? null : 'Your burnout is not high enough.'],
+  care: ['To look after a parent', '🫖', 'The stairs, the pills, the long afternoons.', s => parents(s).some(n => (n.frail || 0) >= 35) ? null : 'No parent of yours needs care now.']
 };
 // Jobs that end by themselves: [age, what they say]
 const SERVICE_END = { soldier: [55, 'They gave you a clock, a medal and a very firm handshake.'], firefighter: [58, 'They rang the bell for you, once, and nobody spoke.'], police: [60, 'You handed in the badge. The drawer it went into was full of badges.'], pilot: [65, 'On the last landing they told the passengers. There was a queue to shake your hand.'], prison: [60, 'You heard the gate close behind you, from the other side, for the last time.'] };

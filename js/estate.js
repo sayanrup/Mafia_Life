@@ -42,9 +42,9 @@ const MIXES = [
   ['half', 'Half of them cheap homes', 'The least profit. Permission is easiest to get.', 90, 0.88, 0.99]
 ];
 const BUILDERS = [
-  ['cheap', 'The cheap one', 'He measures by eye. He has one eye.', 0.89, 34, 0.34],
-  ['solid', 'The solid one', 'On time, more or less. Usually more.', 1, 62, 0.18],
-  ['fine', 'The excellent one', 'She sends back bricks.', 1.13, 88, 0.08]
+  ['cheap', 'The cheap builder', 'Costs 11% less. Poor quality and many delays.', 0.89, 34, 0.34],
+  ['solid', 'The reliable builder', 'Normal price, good quality.', 1, 62, 0.18],
+  ['fine', 'The excellent builder', 'Costs 13% more. The best quality, few delays.', 1.13, 88, 0.08]
 ];
 const DEV_EXTRAS = [['trees', 'Real trees', 'Not sticks in tubes.', 0.012, 0.015, 8], ['park', 'A park', 'With a pond, for falling into.', 0.025, 0.028, 12], ['school', 'A small school', 'Families move for this.', 0.05, 0.055, 16]];
 const ESTATE_STAFF = {

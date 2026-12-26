@@ -106,7 +106,7 @@ for (const c of [
   ['cub', 'Cessna 152', 'In the air', 'plane', 96000, 9800, 80, 22, -0.05, 'A small plane with two seats.'], ['jet', 'Cessna Citation', 'In the air', 'plane', 11500000, 900000, 84, 46, -0.06, 'A private jet with six seats.']
 ]) CARS[c[0]] = { id: c[0], name: c[1], kind: c[2], lic: c[3], price: c[4], run: c[5], rel: c[6], image: c[7], drift: c[8], line: c[9] };
 const KIND_ICONS = { 'Two wheels': '🏍️', 'Small car': '🚗', 'Family car': '🚙', 'Off the road': '🚜', Van: '🚐', Fast: '🏎️', 'Old and lovely': '🚘', 'On water': '⛵', 'In the air': '🛩️' };
-const COVERS = { none: ['No insurance', 0, 'It will probably be fine.'], basic: ['Basic', 0.025, 'Pays for theirs, not for yours.'], full: ['Full', 0.055, 'Pays for everything, after a conversation.'] };
+const COVERS = { none: ['No insurance', 0, 'Free. You pay for all damage yourself.'], basic: ['Basic', 0.025, 'Pays for damage to others, not to you.'], full: ['Full', 0.055, 'Pays for damage to others and to you.'] };
 const garageWorth = s => (s.person.garage || []).reduce((t, c) => t + c.value, 0) + (s.person.bag || []).reduce((t, b) => t + (ITEMS[b.id].keeps ? thingValue(b) : 0), 0);
 NET_WORTH_HOOKS.push(garageWorth);
 

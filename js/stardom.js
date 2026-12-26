@@ -22,7 +22,7 @@ const starBlock = (s, h, k) => (s.person.prison ? 'You are inside.' : h.paused ?
 const SOUNDS = {
   pop: ['Synth pop', 'Indie pop', 'Dance pop', 'Bedroom pop'], rock: ['Alternative rock', 'Punk', 'Hard rock', 'Grunge'], rap: ['Boom bap', 'Trap', 'Conscious rap', 'Lo-fi'], electronic: ['House', 'Drum and bass', 'Techno', 'Ambient'], folk: ['Indie folk', 'Chamber folk', 'Folk rock', 'Murder ballads'], country: ['Outlaw country', 'Country pop', 'Bluegrass', 'Americana']
 };
-const RECORDS = { single: ['A single', '💿', 'Three minutes. It has taken nine months.', 900, 1, 0], ep: ['An EP', '📼', 'Five songs. One of them is the good one.', 5000, 1.5, 3], album: ['An album', '🎸', 'Your album is made under Your own.', 0, 2.6, 6] };
+const RECORDS = { single: ['A single', '💿', 'One song. A quick way to stay known.', 900, 1, 0], ep: ['An EP', '📼', 'Five songs. Costs more, reaches more people.', 5000, 1.5, 3], album: ['An album', '🎸', 'Your album is made under Your own.', 0, 2.6, 6] };
 const GRADES = [['Quiet', 'Your mother has it. Your mother has two.'], ['Passed around', 'Somebody played it in a kitchen, and somebody else asked what it was.'], ['On the radio', 'You heard it in a taxi. You did not say anything. You tipped far too much.'], ['Silver', 'It came in a frame. The frame is worth more than you were paid.'], ['Gold', 'Children who were not born when you wrote it know the second verse.'], ['Platinum', 'You cannot go into a shop. It is always on in the shop.'], ['Diamond', 'They will play it when you are gone. They will play it when everybody is gone.']];
 const GRADE_AT = [0, 24, 40, 55, 68, 80, 92];
 const GRADE_STREAMS = [3000, 50000, 400000, 3000000, 16000000, 80000000, 400000000];
@@ -32,9 +32,9 @@ const LABELS = ['Universal Music', 'Sony Music', 'Warner Records', 'Island Recor
 const VIDEOS = { cheap: ['On a telephone', '📱', 'You, a field, a borrowed horse.', 600, 0.15], proper: ['With a director', '🎬', 'He would like you to be a wolf.', 30000, 0.45], huge: ['A small war', '🎆', 'Forty dancers, a ship, and a real wolf.', 400000, 1.1] };
 // [name, icon, how many it holds, ticket, fans needed, stage needed, line, good, bad]
 const ROOMS = {
-  sofa: ['A living room', '🛋️', 40, 12, 0, 0, 'You can see all of their faces. All of them.', 'You played one of them twice, because a child asked.', 'The cat got the attention.'], club: ['A club', '🍸', 400, 22, 600, 22, 'It is hot, and something is dripping.', 'They sang it back at you. You stopped singing, to listen.', 'A man at the bar talked all through the slow one.'],
-  hall: ['A concert hall', '🎻', 2400, 48, 30000, 38, 'Red velvet. You are told not to jump on it.', 'You jumped on it.', 'You could hear every cough. You could hear one man\'s watch.'], festival: ['The top of a festival', '🎪', 45000, 24, 400000, 50, 'It is getting dark. Somebody has a flag with your face on it.', 'All the lights came on in their hands. It looked like a town.', 'It rained, sideways, for the whole of it. They stayed. You will never forget that they stayed.'],
-  arena: ['An arena', '🏟️', 17000, 95, 1200000, 58, 'You come up out of the floor. Mind your head.', 'They had to put the lights on to make them go home.', 'The floor stopped half way. You did the first song from the waist up.'], stadium: ['A stadium', '🌃', 70000, 130, 9000000, 70, 'From the back, you are the size of a grain of rice.', 'For a moment nobody was singing and nobody was speaking, seventy thousand of them, and it was the best sound of all.', 'The sound arrived at the back a second late. They clapped in two halves.']
+  sofa: ['A living room', '🛋️', 40, 12, 0, 0, 'A very small show for a few people.', 'You played one of them twice, because a child asked.', 'The cat got the attention.'], club: ['A club', '🍸', 400, 22, 600, 22, 'A small show in a busy club.', 'They sang it back at you. You stopped singing, to listen.', 'A man at the bar talked all through the slow one.'],
+  hall: ['A concert hall', '🎻', 2400, 48, 30000, 38, 'A formal hall with good sound.', 'You jumped on it.', 'You could hear every cough. You could hear one man\'s watch.'], festival: ['The top of a festival', '🎪', 45000, 24, 400000, 50, 'You are the main act. A huge crowd.', 'All the lights came on in their hands. It looked like a town.', 'It rained, sideways, for the whole of it. They stayed. You will never forget that they stayed.'],
+  arena: ['An arena', '🏟️', 17000, 64, 1200000, 58, 'A big show with lights and a large crew.', 'They had to put the lights on to make them go home.', 'The floor stopped half way. You did the first song from the waist up.'], stadium: ['A stadium', '🌃', 70000, 72, 9000000, 70, 'The largest show there is. Costs a lot.', 'For a moment nobody was singing and nobody was speaking, seventy thousand of them, and it was the best sound of all.', 'The sound arrived at the back a second late. They clapped in two halves.']
 };
 
 function ensureMus(s, h) {
@@ -56,7 +56,7 @@ function putOut(s, h, type, name, score, guest) {
   const known = clamp(0.12 + Math.log10(1 + h.crowd) / 6.2, 0.12, 1.15);
   g = Math.min(g, h.crowd < 1000 ? 2 : h.crowd < 20000 ? 3 : h.crowd < 200000 ? 4 : h.crowd < 2000000 ? 5 : 6);
   const streams = Math.round(GRADE_STREAMS[g] * rand(65, 150) / 100 * known * RECORDS[type][4] * (m.label ? m.label.reach : 1));
-  const mine = Math.round(streams * 0.0014 * (m.label ? 1 - m.label.cut : 1));
+  const mine = Math.round(streams * 0.0009 * (m.label ? 1 - m.label.cut : 1));
   const r = { id: uid('s'), type, name, grade: g, streams, video: null, feat: guest ? guest[0] : null, age: s.person.age, tail: Math.round(mine * 0.35), pushed: false };
   m.out.push(r); if (m.out.length > 40) m.out.shift();
   s.person.money += mine; h.earned += mine;

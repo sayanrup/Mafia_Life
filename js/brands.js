@@ -9,7 +9,7 @@
 
 const BRANDS = { funny: ['LEGO', 'Netflix', 'Old Spice'], food: ['Coca-Cola', 'HelloFresh', 'KitchenAid'], clothes: ['Zara', 'Sephora', 'Levi\'s'], fit: ['Nike', 'Adidas', 'GoPro'], learn: ['Duolingo', 'Canva', 'Samsung'], music: ['Spotify', 'Fender', 'Sony'], crime: ['Audible', 'Ray-Ban', 'Netflix'], kind: ['Patagonia', 'IKEA', 'Airbnb'] };
 // [label, icon, share of followers in dollars a year, years, from how many, line]
-const DEALS = { post: ['One post', '📌', 0.02, 1, 5000, 'You hold it. You smile. You give it back.'], year: ['Ambassador, two years', '🤝', 0.05, 2, 40000, 'It is in every fourth photograph. You have begun to like it.'], face: ['The face of it, three years', '🌟', 0.12, 3, 400000, 'You will be on the side of a bus. You will be nine feet tall.'] };
+const DEALS = { post: ['One post', '📌', 0.02, 1, 5000, 'Show the product once.'], year: ['Ambassador, two years', '🤝', 0.05, 2, 40000, 'Show the brand often for two years.'], face: ['The face of it, three years', '🌟', 0.12, 3, 400000, 'You appear in all of its adverts for three years.'] };
 const DEAL_MAX = 3;
 const crowdNow = s => Object.entries(socialOf(s).accounts).reduce((t, [id, a]) => t + (id === 'fans' ? 0 : a.followers), 0);
 function newOffers(s) {

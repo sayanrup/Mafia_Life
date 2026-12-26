@@ -161,7 +161,7 @@ registerAct('office_adviser', (s, id) => { if (!s.house || !s.house.office || !A
 
 /* ---------------- The season ---------------- */
 
-const SEASON = [['opera', 'The opera', '🎭', 'Four hours. Everybody dies, singing.', 'creative'], ['regatta', 'The regatta', '⛵', 'Boats, hats, and wind.', 'fitness'], ['ball', 'The winter ball', '💃', 'Every eye in the room, and yours.', 'looks'], ['dinner', 'The governor\'s dinner', '🍽️', 'Eleven courses and one real question.', 'smarts']];
+const SEASON = [['opera', 'The opera', '🎭', 'An evening of music with rich families.', 'creative'], ['regatta', 'The regatta', '⛵', 'Boat races and outdoor parties.', 'fitness'], ['ball', 'The winter ball', '💃', 'Dancing in formal dress. Good looks help.', 'looks'], ['dinner', 'The governor\'s dinner', '🍽️', 'Dinner with politicians. Smart talk helps.', 'smarts']];
 registerPopup('house_season', s => ({ title: 'The season', icon: '🎩', text: 'Four events a year where rich families meet. They raise your standing.', options: SEASON.flatMap(([id, label, icon, desc, stat]) => {
   const cost = Math.max(40000, Math.round(netWorth(s) * 0.002 / 1000) * 1000);
   const lock = houseTier(s) < 1 ? 'You are not invited. Standing of 150 first.' : houseOnce(s, 'season_' + id);
