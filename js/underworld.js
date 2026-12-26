@@ -45,7 +45,7 @@ const jobWord = v => v >= 75 ? 'Good' : v >= 58 ? 'Fair' : v >= 40 ? 'Risky' : '
 
 registerPopup('targets', s => {
   const p = s.person;
-  return { title: 'A job', icon: '🗺️', text: `${Math.max(0, 2 - (s.used.jobs || 0))} of 2 left this year. Everything you take, somebody loses.`, options: TARGETS.filter(t => t[3] <= p.stats.crime + 14).map(t => ({ label: t[1], icon: t[2], desc: t[9], fx: [[`${shortMoney(t[4])} to ${shortMoney(t[5])}`], [jobWord(targetOdds(s, t, 'quiet')), targetOdds(s, t, 'quiet') < 45 ? 'down' : ''], ...(t[7] ? [[`Needs ${t[7]} with you`]] : [])], act: 'popup_open', args: ['job_how', t[0]], locked: jobBlock(s, t) })) };
+  return { title: 'Plan a robbery', icon: '🗺️', text: `${Math.max(0, 2 - (s.used.jobs || 0))} of 2 left this year. Everything you take, somebody loses.`, options: TARGETS.filter(t => t[3] <= p.stats.crime + 14).map(t => ({ label: t[1], icon: t[2], desc: t[9], fx: [[`${shortMoney(t[4])} to ${shortMoney(t[5])}`], [jobWord(targetOdds(s, t, 'quiet')), targetOdds(s, t, 'quiet') < 45 ? 'down' : ''], ...(t[7] ? [[`Needs ${t[7]} with you`]] : [])], act: 'popup_open', args: ['job_how', t[0]], locked: jobBlock(s, t) })) };
 });
 function jobBlock(s, t) {
   const p = s.person;
@@ -140,8 +140,8 @@ registerPopup('crew', (s, id) => {
   const c = crewOf(s).find(x => x.id === id);
   if (!c) return null;
   const used = usedThisYear(s, 'cw_' + id) ? 'Once a year.' : null;
-  return { title: `${esc(c.first)} ${esc(c.last)}`, icon: '🧑', text: c.person ? 'Somebody you knew before all this.' : 'You do not know where they live. They have mentioned that.', html: statBar('Good at it', c.skill) + statBar('Nerve', c.nerve) + statBar('Loyal', c.loyal) + '<div style="height:8px"></div>', options: [
-    { label: 'Pay them properly', icon: '💵', fx: [['$3,000', 'cost'], ['Loyal +15']], act: 'crew_do', args: [id, 'pay'], locked: used || (s.person.money < 3000 ? 'Needs $3,000.' : null) }, { label: 'Practise', icon: '🎯', desc: 'In a field, with a stopwatch.', act: 'crew_do', args: [id, 'train'], locked: used }, { label: 'Have dinner, and talk about something else', icon: '🍲', act: 'crew_do', args: [id, 'talk'], locked: used }, { label: 'Let them go', icon: '🚪', desc: 'They know a great deal about you.', act: 'crew_do', args: [id, 'drop'] }] };
+  return { title: `${esc(c.first)} ${esc(c.last)}`, icon: '🧑', text: c.person ? 'Somebody you knew before all this.' : 'You do not know where they live. They have mentioned that.', html: statBar('Skill', c.skill) + statBar('Nerve', c.nerve) + statBar('Loyalty', c.loyal) + '<div style="height:8px"></div>', options: [
+    { label: 'Pay them properly', icon: '💵', fx: [['$3,000', 'cost'], ['Loyalty +15']], act: 'crew_do', args: [id, 'pay'], locked: used || (s.person.money < 3000 ? 'Needs $3,000.' : null) }, { label: 'Practise', icon: '🎯', desc: 'In a field, with a stopwatch.', act: 'crew_do', args: [id, 'train'], locked: used }, { label: 'Have dinner, and talk about something else', icon: '🍲', act: 'crew_do', args: [id, 'talk'], locked: used }, { label: 'Let them go', icon: '🚪', desc: 'They know a great deal about you.', act: 'crew_do', args: [id, 'drop'] }] };
 });
 registerAct('crew_do', (s, id, w) => {
   const c = crewOf(s).find(x => x.id === id);
@@ -258,10 +258,10 @@ function renderStreets() {
   const r = rungOf(G);
   const next = RUNGS[r + 1];
   const people = Object.entries(u.contacts).map(([k, c]) => optionButton({ label: `${esc(c.first)}, ${CONTACTS[k][0].replace(/^A/, 'a')}`, icon: CONTACTS[k][1], desc: CONTACTS[k][2], act: 'popup_open', args: ['contact', k] })).join('');
-  return `<div class="card"><h2>Where you stand</h2><div class="dev-name">${RUNGS[r][2]}</div><p class="small muted" style="margin:4px 0 8px">${RUNGS[r][3]}</p>${statBar('Street Smarts', p.stats.crime)}${next ? `<div class="small muted">Next: ${next[2].toLowerCase()}, at ${next[0]}${p.age < next[1] ? ` and ${next[1]} years old` : ''}. Nobody will push you.</div>` : ''}${u.jobs ? kvRow('Jobs done', u.jobs) + kvRow('Your share, in all', fmtMoney(u.take)) : ''}</div>
-    ${r >= 2 ? `<div class="card"><h2>Work</h2><div class="opts">${optionButton({ label: 'Plan a job', icon: '🗺️', desc: 'Twelve places. Some of them are a terrible idea.', act: 'popup_open', args: ['targets'], locked: p.age < 14 ? 'From age 14.' : p.prison ? 'You are inside.' : null })}</div></div>` : ''}
-    ${r >= 3 ? `<div class="card"><h2>Your crew: ${u.crew.length} of ${MAX_CREW}</h2>${u.crew.map(c => `<button class="asset" ${actAttr('popup_open', 'crew', c.id)}>${px('🧑', 'lg')}<span class="asset-name"><b>${esc(c.first)} ${esc(c.last)}</b><small>Good at it ${Math.round(c.skill)}. Nerve ${Math.round(c.nerve)}.</small></span><span class="asset-price"><b>${Math.round(c.loyal)}%</b><small>Loyal</small></span></button>`).join('')}<div class="opts" style="margin-top:10px">${optionButton({ label: 'Ask somebody', icon: '🤜', desc: 'Friends, family, or a stranger with good hands.', act: 'popup_open', args: ['crew_add'], locked: crewBlock(G) })}</div></div>` : ''}
-    ${people ? `<div class="card"><h2>People who can help</h2><div class="opts">${people}</div></div>` : ''}`;
+  return `<div class="card"><h2>Your level in crime</h2><div class="dev-name">${RUNGS[r][2]}</div><p class="small muted" style="margin:4px 0 8px">${RUNGS[r][3]}</p>${statBar('Street Smarts', p.stats.crime)}${next ? `<div class="small muted">Next: ${next[2].toLowerCase()}, at ${next[0]}${p.age < next[1] ? ` and ${next[1]} years old` : ''}. It comes with Street Smarts, from crime and mischief.</div>` : ''}${u.jobs ? kvRow('Robberies done', u.jobs) + kvRow('Your share, in all', fmtMoney(u.take)) : ''}</div>
+    ${r >= 2 ? `<div class="card"><h2>Robberies</h2><div class="opts">${optionButton({ label: 'Plan a robbery', icon: '🗺️', desc: 'Twelve places, from a bicycle shed to a jewel show. Two a year.', act: 'popup_open', args: ['targets'], locked: p.age < 14 ? 'From age 14.' : p.prison ? 'You are inside.' : null })}</div></div>` : ''}
+    ${r >= 3 ? `<div class="card"><h2>Your crew: ${u.crew.length} of ${MAX_CREW}</h2>${u.crew.map(c => `<button class="asset" ${actAttr('popup_open', 'crew', c.id)}>${px('🧑', 'lg')}<span class="asset-name"><b>${esc(c.first)} ${esc(c.last)}</b><small>Skill ${Math.round(c.skill)}. Nerve ${Math.round(c.nerve)}.</small></span><span class="asset-price"><b>${Math.round(c.loyal)}%</b><small>Loyalty</small></span></button>`).join('')}<div class="opts" style="margin-top:10px">${optionButton({ label: 'Ask somebody', icon: '🤜', desc: 'Friends, family, or a stranger with good hands.', act: 'popup_open', args: ['crew_add'], locked: crewBlock(G) })}</div></div>` : ''}
+    ${people ? `<div class="card"><h2>Contacts</h2><div class="opts">${people}</div></div>` : ''}`;
 }
 function renderInside() {
   const p = G.person;
@@ -271,5 +271,5 @@ function renderInside() {
   return `<div class="card"><h2>Inside</h2><div class="dev-name">${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} to go</div><p class="small muted" style="margin:4px 0 8px">For ${esc(p.prison.reason)}. ${p.prison.total} in all.</p>${statBar('Respect', i.respect)}${kvRow('Cellmate', `${esc(i.mate.first)} ${esc(i.mate.last)}`)}<p class="small muted" style="margin:6px 0 0">${MATE_LINES[i.mate.nature][0]}</p></div>
     <div class="card"><h2>This year</h2><div class="opts">${Object.entries(INSIDE_ACTS).map(([k, x]) => optionButton({ label: x[0], icon: x[1], desc: x[2](G), act: 'inside', args: [k], locked: usedThisYear(G, 'in_' + k) ? 'Done this year.' : x[3] ? x[3](G) : null })).join('')}</div></div>`;
 }
-registerTab({ id: 'streets', label: 'Streets', order: 59.5, show: s => !s.person.prison && s.person.age >= 11 && (s.person.stats.crime >= 12 || s.person.crime.career), render: () => renderStreets() });
-registerTab({ id: 'inside', label: 'Inside', order: 59.4, show: s => !!s.person.prison, render: () => renderInside() });
+registerTab({ id: 'streets', label: 'Robberies and crew', order: 59.5, show: s => !s.person.prison && s.person.age >= 11 && (s.person.stats.crime >= 12 || s.person.crime.career), render: () => renderStreets() });
+registerTab({ id: 'inside', label: 'Prison', order: 59.4, show: s => !!s.person.prison, render: () => renderInside() });

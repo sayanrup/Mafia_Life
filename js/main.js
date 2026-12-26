@@ -72,7 +72,8 @@ function uiHub(id) {
 // Up: from a screen to its umbrella, from there home.
 function uiUp() {
   const hub = currentHub();
-  if (TAB === 'settings') uiTab('more');
+  if (TAB === 'wiki' && WIKI_AT) { WIKI_AT = null; render(); }
+  else if (TAB === 'settings' || TAB === 'wiki') uiTab('more');
   else if (TAB.startsWith('hub_') || hub.id === 'life' || hub.id === 'more' || under(hub).flatMap(g => g[1]).length < 2) uiCloseSheet();
   else uiHub(hub.id);
 }

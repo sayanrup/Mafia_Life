@@ -11,6 +11,7 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 ## How it plays
 
 - **Home** is one screen that never scrolls: who you are, how you are, what is waiting for you, four things to do (Grow, Recharge, Go out, Risk it) and your story.
+- **How to play** (Menu, below Settings): a wiki of 41 pages with a search, tables taken from the game's own data, and a list of every word. A **?** beside a screen, a popup or a word explains it in a line or two.
 - **Umbrellas**: Life, People, Education, Work, Money and Legacy sit in the bar beside the year; Crime and Royal join when they are part of your life. Each opens a short list in small groups, each group a screen, and the sections of a screen fold. The menu (top right) finds any screen by name.
 - **Age Up**: each press is one year. Bills, tax, living costs, health, school, work and relationships update, then life may throw you a situation with 2–4 choices, including 31 childhood and teen events.
 - **Actions**: four groups on Home, each opening its kinds as tabs (Learn, Move, Unwind, Self-care, See people, Give back, Trouble and more), with a yearly limit and most options once a year.
@@ -30,11 +31,11 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **Relationships**: partners have traits, and dates have types. Trust and passion both matter. Grudges, favors, affairs and family time all play a part.
 - **Mischief**: from age 5 you can prank, skip school, shoplift, sell snacks at school, tag walls, pickpocket, joyride or run errands for a local crew. Success builds **Street Smarts**. Getting caught gets you grounded, then a juvenile record, and as an adult, fines or prison. A record blocks police jobs and makes other employers nervous.
 - **Organised crime**, inside the life, with no second game to switch to. Under Crime:
-  - **Gigs**: three a year out of five on offer, 14 in all, each with one bad moment and three ways through it.
-  - **The outfit**: knock on one of three doors, or start your own. Do what the chief wants, have Sunday lunch, pay upstairs, and climb from associate to boss. Hire earners, muscle, talkers and finders. A boss sets the way: quiet, earn or push.
-  - **Rackets**: 14 kinds, from looking after shops to the long road, each with four moves of its own a year, five sizes, and somebody in charge.
-  - **Turf**: eight streets, three rivals, lunches, truces, tribute and war.
-  - **Clean money**: six ways to wash it, or your own businesses, and a bar that shows how closely they look. At the end of it there is a knock on the door.
+  - **Small jobs**: three a year out of five on offer, 14 in all, each with one bad moment and three ways through it.
+  - **Your gang**: knock on one of three doors, or start your own. Do what the chief wants, have Sunday lunch, pay upstairs, and climb from associate to boss. Hire earners, muscle, talkers and finders. A boss sets the way: quiet, earn or push.
+  - **Illegal businesses**: 14 kinds, from protection money to international smuggling, each with four moves of its own a year, five sizes, and somebody in charge.
+  - **Territory**: eight areas, three rivals, lunches, truces, tribute and war.
+  - **Launder money**: six ways, or your own businesses, and a bar that shows how closely they look. At the end of it there is a knock on the door.
   - Sixteen things that happen to people who do this, heirs who can take the chair, and a way out. Saves from the old mafia game come across.
 - **Prison**: serve your time, read, work out, work in the kitchen, fight in the yard, keep your head down to cut your sentence, or try to escape.
 - **Health**: aging, fitness, stress, smoking, random illness, and death risk that grows with age and poor health.
@@ -107,6 +108,7 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `js/legacy.js` | Life goals, legacy score, legacy actions and the This Year panel |
 | `js/crime.js` | Mischief, criminal record, prison, crime events, and the way in and out of the life |
 | `js/stardom.js` | Records, labels, rooms, casting boards, kinds of story, credits, yearly moments |
+| `js/wiki.js` | How to play: the articles, the word list (`WORDS`) and the "?" |
 | `js/mob.js`, `js/mob_data.js` | Organised crime: outfits, people, rackets, streets, clean money; its words and numbers |
 | `legacy/` | The original Underworld mafia game, playable on its own at `legacy/index.html`. The life no longer uses it |
 | `js/popups.js`, `js/avatar.js`, `js/ui.js` | The popup engine, portraits, and rendering. Theme in `css/theme.css` |
