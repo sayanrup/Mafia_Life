@@ -34,7 +34,7 @@ const VIDEOS = { cheap: ['On a telephone', '📱', 'You, a field, a borrowed hor
 const ROOMS = {
   sofa: ['A living room', '🛋️', 40, 12, 0, 0, 'A very small show for a few people.', 'You played one of them twice, because a child asked.', 'The cat got the attention.'], club: ['A club', '🍸', 400, 22, 600, 22, 'A small show in a busy club.', 'They sang it back at you. You stopped singing, to listen.', 'A man at the bar talked all through the slow one.'],
   hall: ['A concert hall', '🎻', 2400, 48, 30000, 38, 'A formal hall with good sound.', 'You jumped on it.', 'You could hear every cough. You could hear one man\'s watch.'], festival: ['The top of a festival', '🎪', 45000, 24, 400000, 50, 'You are the main act. A huge crowd.', 'All the lights came on in their hands. It looked like a town.', 'It rained, sideways, for the whole of it. They stayed. You will never forget that they stayed.'],
-  arena: ['An arena', '🏟️', 17000, 64, 1200000, 58, 'A big show with lights and a large crew.', 'They had to put the lights on to make them go home.', 'The floor stopped half way. You did the first song from the waist up.'], stadium: ['A stadium', '🌃', 70000, 72, 9000000, 70, 'The largest show there is. Costs a lot.', 'For a moment nobody was singing and nobody was speaking, seventy thousand of them, and it was the best sound of all.', 'The sound arrived at the back a second late. They clapped in two halves.']
+  arena: ['An arena', '🏟️', 17000, 95, 1200000, 58, 'A big show with lights and a large crew.', 'They had to put the lights on to make them go home.', 'The floor stopped half way. You did the first song from the waist up.'], stadium: ['A stadium', '🌃', 70000, 130, 9000000, 70, 'The largest show there is. Costs a lot.', 'For a moment nobody was singing and nobody was speaking, seventy thousand of them, and it was the best sound of all.', 'The sound arrived at the back a second late. They clapped in two halves.']
 };
 
 function ensureMus(s, h) {
@@ -56,7 +56,7 @@ function putOut(s, h, type, name, score, guest) {
   const known = clamp(0.12 + Math.log10(1 + h.crowd) / 6.2, 0.12, 1.15);
   g = Math.min(g, h.crowd < 1000 ? 2 : h.crowd < 20000 ? 3 : h.crowd < 200000 ? 4 : h.crowd < 2000000 ? 5 : 6);
   const streams = Math.round(GRADE_STREAMS[g] * rand(65, 150) / 100 * known * RECORDS[type][4] * (m.label ? m.label.reach : 1));
-  const mine = Math.round(streams * 0.0009 * (m.label ? 1 - m.label.cut : 1));
+  const mine = Math.round(streams * 0.0014 * (m.label ? 1 - m.label.cut : 1));
   const r = { id: uid('s'), type, name, grade: g, streams, video: null, feat: guest ? guest[0] : null, age: s.person.age, tail: Math.round(mine * 0.35), pushed: false };
   m.out.push(r); if (m.out.length > 40) m.out.shift();
   s.person.money += mine; h.earned += mine;
