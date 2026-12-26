@@ -24,6 +24,7 @@ const TROUBLE_YEARS = 3;
 function billsDue(s, b) {
   const p = s.person;
   if (b.cash >= 0) { b.red = 0; return false; }
+  if (b.listed) { rightsIssue(s, b); return false; }
   const need = -b.cash;
   if (p.money >= need) {
     p.money -= need; b.cash = 0; b.invested += need; b.red = 0; b.covered = need;

@@ -24,6 +24,8 @@ function standing(s) {
   return Math.round(clamp(v, 0, 100));
 }
 function bizSlots(s) { const x = s.person.stats.smarts; return (x >= 80 ? 3 : x >= 65 ? 2 : 1) + (s.person.biz.some(b => b.manager) ? 1 : 0); }
+// Companies that a board runs for you do not take up your time.
+const bizBusy = s => s.person.biz.filter(b => !boardRuns(b)).length;
 function hasVenture(s) { return (s.person.biz || []).length > 0 || ((s.person.hustles && s.person.hustles.list) || []).some(h => !h.paused); }
 function bizById(s, id) { return s.person.biz.find(b => b.id === id); }
 function bizCosts(b) {
@@ -53,7 +55,7 @@ function bizBlocker(s, t) {
   if (p.age < t.needs.age) return `Needs age ${t.needs.age}.`;
   if (t.needs.clean && p.crime.record > 0) return 'Needs a clean record.';
   if (standing(s) < t.needs.standing) return `Needs a standing of ${t.needs.standing}. Yours is ${standing(s)}.`;
-  if (p.biz.length >= bizSlots(s)) return `You can run ${bizSlots(s)} at a time. Smarts 65 and 80, or a manager, give you more.`;
+  if (bizBusy(s) >= bizSlots(s)) return `You can run ${bizSlots(s)} at a time. Smarts 65 and 80, or a manager, give you more.`;
   if (p.money < t.price) return `Needs ${fmtMoney(t.price)}. You have ${fmtMoney(p.money)}.`;
   return null;
 }
@@ -354,10 +356,11 @@ function renderBizCard(b) {
   const t = BIZ_BY_ID[b.type];
   const left = bizMoves(G, b);
   const value = Math.round(bizCap(b) * b.own / 100);
-  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${b.manager && managerOf(b) ? `, run by ${esc(managerOf(b).first)}` : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
+  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${boardRuns(b) ? ', run by the board' : b.manager && managerOf(b) ? `, run by ${esc(managerOf(b).first)}` : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
     ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}${sizeLike(bizValue(b)) ? kvRow('About as big as', sizeLike(bizValue(b))) : ''}`;
   if (BIZ_OPEN !== b.id && G.person.biz.length > 1) return `${head}<div class="row"><button onclick="uiBiz('${b.id}')">Open</button></div></div>`;
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));
+  if (boardRuns(b)) return `${head}${renderBoardNote(b)}<div class="row">${actBtn('Leave', 'popup_open', ['biz_exit', b.id])}</div></div>`;
   if (BIZ_TAB !== 'run') return `${head}${bizTabs(b)}${BIZ_TAB === 'team' ? renderBizTeam(b) : BIZ_TAB === 'ask' ? renderBizAsk(b) : BIZ_TAB === 'own' ? renderBizOwners(b) : renderBizMoney(b)}</div>`;
   return `${head}${bizTabs(b)}${b.last ? `<div class="small muted">Sales ${fmtMoney(b.last.sales)}, costs ${fmtMoney(b.last.costs)}. ${b.last.why}</div>` : '<div class="small muted">Your first year. It usually loses a little money.</div>'}
     ${statBar('Quality', b.quality)}${statBar('Fame', b.fame)}${statBar('Staff morale', b.morale)}${renderVision(b)}
@@ -375,7 +378,7 @@ function renderBusiness() {
   const kinds = [...new Set(BIZ_TYPES.map(t => t.industry))];
   const list = rows.filter(r => BIZ_FILTER === 'all' || (BIZ_FILTER === 'open' ? !r.b || p.money >= r.t.price * 0.25 : r.t.industry === BIZ_FILTER));
   return `${renderProd()}${p.biz.map(renderBizCard).join('')}${renderBizPast(G)}
-    ${renderSales(G)}<div class="card"><h2>Start a business</h2>${kvRow('Your standing', `${standing(G)} of 100`)}${kvRow('Running', `${p.biz.length} of ${bizSlots(G)}`)}
+    ${renderSales(G)}<div class="card"><h2>Start a business</h2>${kvRow('Your standing', `${standing(G)} of 100`)}${kvRow('Running', `${bizBusy(G)} of ${bizSlots(G)}`)}
       <div class="small muted">Standing comes from karma, wealth, your job and a clean record.</div>
       <div class="chips" style="margin:8px 0"><button class="chip ${BIZ_FILTER === 'open' ? 'on' : ''}" onclick="uiBizFilter('open')">Within reach</button><button class="chip ${BIZ_FILTER === 'all' ? 'on' : ''}" onclick="uiBizFilter('all')">All ${BIZ_TYPES.length}</button>${kinds.map(k => `<button class="chip ${BIZ_FILTER === k ? 'on' : ''}" onclick="uiBizFilter('${k}')">${k}</button>`).join('')}</div>
       <div class="opts">${list.map(({ t, b }) => optionButton({ icon: t.icon, label: t.name, desc: t.desc, fx: [[fmtMoney(t.price), 'cost'], [`${fmtMoney(t.costs)} a year to run`, 'cost']], act: 'popup_open', args: ['biz_new', t.id], locked: b })).join('') || '<div class="muted">Nothing within reach yet. Try "All" to see what is out there.</div>'}</div></div>`;
