@@ -111,6 +111,7 @@ const menuButton = () => `<button class="round menu-btn" onclick="uiHub('more')"
 
 let STRIP_X = 0;
 const FOLDS = {};
+const ALWAYS_OPEN = ['people']; // screens whose sections start open: you come here to see everybody
 function foldCards() {
   if (window.UNFOLD) return; // the play tests press what is inside
   const page = document.querySelector('.sheet-scroll[data-tab]');
@@ -121,7 +122,7 @@ function foldCards() {
   cards.forEach((card, i) => {
     const h = card.firstElementChild;
     const key = `${TAB}|${h.textContent.replace(/[\d,.$%]+/g, '').trim()}`;
-    const open = FOLDS[key] === undefined ? i === first || i === 0 : FOLDS[key];
+    const open = FOLDS[key] === undefined ? i === first || i === 0 || ALWAYS_OPEN.includes(TAB) : FOLDS[key];
     const inside = card.querySelectorAll('.opt:not(:disabled), .asset, .person').length;
     card.classList.add('folds');
     card.classList.toggle('shut', !open);

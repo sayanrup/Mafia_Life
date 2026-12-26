@@ -44,12 +44,15 @@ function pictureClass(url) {
 }
 
 const FACE_CACHE = {};
+const tooClose = (a, b) => [1, 3, 5].reduce((t, i) => t + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 130;
 function renderAvatar(look, age, seed) {
   const band = age <= 2 ? 0 : age < 13 ? 1 : age < 52 ? 2 : age < 65 ? 3 : 4;
   const key = [look.skin, look.hair, look.style, band, seed || 0].join();
   if (FACE_CACHE[key]) return FACE_CACHE[key];
   const skin = SKIN_TONES[look.skin] || SKIN_TONES[2];
-  const hair = band === 4 ? '#f4f1ec' : band === 3 ? '#9a928b' : HAIR_COLORS[look.hair] || HAIR_COLORS[1];
+  let hair = band === 4 ? '#f4f1ec' : band === 3 ? '#9a928b' : HAIR_COLORS[look.hair] || HAIR_COLORS[1];
+  // Hair the colour of the skin reads as no hair at all.
+  for (let i = 0; i < 4 && tooClose(hair, skin); i++) hair = shade(hair, 0.72);
   const dark = shade(hair, 0.8);
   const shirt = SHIRTS[(seed || look.style) % SHIRTS.length];
   const style = band === 0 ? -1 : look.style;
