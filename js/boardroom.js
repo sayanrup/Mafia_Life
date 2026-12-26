@@ -326,7 +326,7 @@ registerAct('corp_press', (s, id, k) => {
   markUsed(s, 'press_' + id);
   if (!chance(0.3 + c.seats * 0.12 + c.stake / 200)) return { ok: false, title: 'Seven to two', text: 'You were one of the two.' };
   if (k === 'pay') { const v = Math.round(c.value * 0.03 * c.stake / 100 * 0.8); s.person.money += v; c.value = Math.round(c.value * 0.97); log(s, `${c.name} paid a special dividend. ${fmtMoney(v)} was yours.`, 'money'); return { ok: true, title: 'Five to four', text: `${fmtMoney(v)} for you, after tax.` }; }
-  if (k === 'boss') { const g = pick(['male', 'female']); const old = c.boss.name; c.boss = { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, style: pick(['steady', 'cutter', 'builder', 'fixer']), skill: rand(55, 95) }; return { ok: true, title: 'Five to four', text: `${old} is going to spend more time with the boat. ${c.boss.name} starts on Monday.` }; }
+  if (k === 'boss') { const g = pick(['male', 'female']); const old = c.boss.name; c.boss = { name: bossName(g), style: pick(['steady', 'cutter', 'builder', 'fixer']), skill: rand(55, 95) }; return { ok: true, title: 'Five to four', text: `${old} is going to spend more time with the boat. ${c.boss.name} starts on Monday.` }; }
   c.asking = Math.round(c.value * 1.08); return { ok: true, title: 'Six to three', text: `It is for sale, at ${fmtMoney(c.asking)}. You are looking at your papers.` };
 });
 
