@@ -590,7 +590,6 @@ function renderMyWork() {
         <div class="row wrap">${j.partTime ? '' : actBtn('Pension', 'popup_open', ['pension']) + actBtn('Hours', 'popup_open', ['hours'])}${j.partTime ? '' : actBtn(j.leave ? 'On leave' : 'Take a year', 'popup_open', ['leave'])}${actBtn('Resign', 'popup_open', ['quit'])}${p.age >= 55 && !j.partTime ? actBtn('Retire', 'retire', []) : ''}</div></div>`;
   } else if (p.retired) html += `<div class="card"><h2>Retired</h2>${kv('Pension', `${fmtMoney(p.pension + (p.servicePension || 0))} a year`)}<div class="opts" style="margin-top:10px">${optionButton({ label: 'What now?', icon: '🌴', desc: 'Advise, teach, build, or go back.', act: 'popup_open', args: ['after_work'] })}</div></div>`;
   else html += `<div class="card"><h2>Looking for work</h2><div class="muted">${p.age < 15 ? 'You can work part-time from 15.' : `Smarts ${Math.round(p.stats.smarts)}, Creative ${Math.round(p.stats.creative)}, Fitness ${Math.round(p.stats.fitness)}. ${EDUCATION_LABELS[p.education.level]}.`}</div></div>`;
-  if (p.age >= 13 && !(p.stats.crime >= 12 || p.crime.career)) html += renderStreetsCard();
   html += renderAlsoDoing();
   if (p.workHistory.length) html += `<div class="card"><h2>Work history</h2>${p.workHistory.slice().reverse().map(w => kv(esc(w.title), `${w.years} yr, ${fmtMoney(w.pay)}, ${w.why}`)).join('')}</div>`;
   return html;

@@ -56,7 +56,7 @@ function addPerson(s, role, opts) {
 // Criminal career. `state` is the embedded Underworld game state once the
 // career starts; `inherit` carries a parent's operation to an heir.
 function freshCrime() {
-  return { career: false, originId: null, state: null, monthsLeft: MONTHS_PER_YEAR, record: 0, inherit: null, victoryLogged: false };
+  return { career: false, originId: null, state: null, record: 0, inherit: null, victoryLogged: false };
 }
 
 function freshPlayer(opts) {

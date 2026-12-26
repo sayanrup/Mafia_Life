@@ -369,7 +369,7 @@ registerAct('dev_wash', (s, id) => {
   const v = Math.min(dirtyCash(s), Math.round(buildBill(d) * 0.3));
   if (v <= 0) return null;
   markUsed(s, `dev_${id}_wash`);
-  s.person.crime.state.player.cash.dirty -= v;
+  takeDirty(s, v);
   estateOf(s).money += Math.round(v * 0.9);
   d.shady++;
   addLawHeat(s, 15); adjust(s, { crime: 2 });

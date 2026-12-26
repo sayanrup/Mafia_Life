@@ -112,6 +112,11 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
           if (typeof DEALS !== 'undefined' && !G.person.prison && G.person.social) { for (const d of offersOf(G)) starts.push(['brand', d.id]); if (Object.keys(G.person.social.accounts).length > 1) starts.push(['cross_from']); if (G.house && G.house.office) { if (r() < 0.2) ACTS.staff_doctor(G); if (r() < 0.2) ACTS.staff_books(G); starts.push([staffOf(G).ceo ? 'ceo' : 'ceo_hire']); } }
           if (typeof ROUTINE !== 'undefined' && !G.person.prison && r() < 0.25) { starts.push(['routine', pick(['diet', 'move', 'sleep'])]); if (G.person.age >= 6) { const h = pick(HOBBIES); ACTS.hobby_start(G, h.id); if (G.person.hobbies.active[0]) starts.push(['hobby', G.person.hobbies.active[0]]); } if (G.person.age >= 18) starts.push(['trust'], ['heir_pick'], ['gifts'], ['life_cover'], ['push']); }
           if (typeof LIVING !== 'undefined' && G.person.age >= 18 && r() < 0.1) starts.push(['living']);
+          if (typeof renderOutfit === 'function' && G.person.age >= 14 && !G.person.prison && !G.person.law.case) {
+            const m = G.person.mob; for (const g of m.gigs) starts.push(['gig', g]);
+            if (G.person.age >= 16 && !m.out && r() < 0.2) starts.push(['mob_join'], ['mob_join'], ['mob_join']);
+            if (m.out || m.rackets.length) { starts.push(['mob_orders'], ['mob_hire'], ['rackets_new'], ['rackets_new']); ACTS.mob_up(G); ACTS.mob_lunch(G); if (r() < 0.03) starts.push(['mob_coup'], ['mob_out']); for (const x of m.men) starts.push(['mob_man', x.id]); for (const x of m.rackets) starts.push(['racket', x.id], ['racket', x.id]); if (m.turf) { starts.push(['turf', Math.floor(r() * 8)], ['turf', Math.floor(r() * 8)]); for (const g of m.gangs) starts.push(['gang', g.id]); } for (const k of Object.keys(WASHES)) if (r() < 0.3) ACTS.wash(G, k, 'all'); if (r() < 0.3) ACTS.eyes(G, pick(Object.keys(EYES))); }
+          }
           for (const st of starts) {
             if (r() > 0.18 || !POPUPS[st[0]]) continue; // skips popups from later phases
             let v = st;

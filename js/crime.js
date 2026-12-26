@@ -1,14 +1,11 @@
 /* ============================================================
-   SECOND CHANCE - crime: mischief, record, prison, and the
-   criminal career (the Underworld mafia game, embedded)
+   SECOND CHANCE - crime: mischief, record, prison, and the way
+   into and out of the life
 
    - Kids and teens can get up to mischief to build Street Smarts
      (stats.crime). Getting caught builds a criminal record.
-   - At 16+ you can get into "the life". That opens the Crime screen,
-     which runs the Underworld game in an iframe
-     (legacy/index.html?embed=1). It shares clean cash and health with
-     your life, and each of its turns is one month (12 per year).
-   - Arrest, death and gang wars there become prison or death here.
+   - From 16 you can get into the life: js/mob.js (outfits, rackets,
+     streets, clean money) and js/underworld.js (jobs, crew, prison).
    ============================================================ */
 
 /* ---------------- Mischief ---------------- */
@@ -132,33 +129,7 @@ for (const id of ['read', 'workout', 'meditate', 'study', 'doctor']) {
   if (a) a.prison = true;
 }
 
-/* ---------------- Yearly crime upkeep ---------------- */
-
-function yearCrime(s) {
-  const p = s.person;
-  const c = p.crime;
-  c.monthsLeft = MONTHS_PER_YEAR;
-  if (!c.career || !c.state) return;
-
-  const heat = c.state.player.heat;
-  if (heat.pd >= 70 || heat.feds >= 70) {
-    adjust(s, { stress: 6 });
-    log(s, 'The heat from your criminal life is keeping you up at night.', 'crime');
-  }
-  // Running from an arrest doesn't work forever.
-  if (c.state.meta.pendingArrest && !p.prison) {
-    crimeArrest(s, c.state);
-  }
-}
-
-/* ---------------- Entering the life ---------------- */
-
-const CRIME_ORIGINS = [
-  { id: 'hustler', label: 'Work the street corners (Street Hustler)', cond: () => true },
-  { id: 'military', label: 'Put your discipline to work (Ex-Military)', cond: s => s.person.stats.fitness >= 55 },
-  { id: 'smuggler', label: 'Use your crew contacts (Smuggler)', cond: s => s.person.flags.crewContact || s.person.stats.crime >= 30 || !!s.person.crime.inherit },
-  { id: 'corporate', label: 'Bring a business brain (Corporate Dropout)', cond: s => s.person.stats.smarts >= 60 || s.person.education.level === 'college' }
-];
+/* ---------------- Into the life, and out ---------------- */
 
 function canEnterCrime(s) {
   const p = s.person;
@@ -167,146 +138,16 @@ function canEnterCrime(s) {
   return null;
 }
 
-function startCrimeCareer(s, originId) {
-  const c = s.person.crime;
-  c.career = true;
-  if (!c.state) c.originId = originId;
-  c.openNow = true;
-  return c.state
-    ? 'You got back into the life. Your old contacts remember you.'
-    : c.inherit
-      ? `You took over ${c.inherit.from}'s criminal operation.`
-      : `You got into the life. Your criminal career starts now. Open the Crime screen to make your moves.`;
-}
-
 function goStraight(s) {
   const c = s.person.crime;
   if (!c.career) return { ok: false, text: "You're not in the life." };
   c.career = false;
+  leaveOutfit(s);
+  s.person.mob.rackets = [];
   adjust(s, { karma: 5, stress: -5 });
-  const text = 'You walked away from the life. Your old operation is on ice if you ever come back.';
+  const text = 'You walked away from the life.';
   log(s, text, 'crime');
   return { ok: true, text };
-}
-
-// A childhood of mischief gives you a head start on the streets.
-function crimeBoost(s) {
-  const p = s.person;
-  return {
-    streetRep: Math.round(p.stats.crime / 4),
-    crew: (p.stats.crime >= 50 ? 2 : p.stats.crime >= 25 ? 1 : 0) + (p.under ? p.under.crew.length : 0),
-    pdHeat: Math.min(30, p.crime.record * 5)
-  };
-}
-
-/* ---------------- Bridge to the embedded mafia game ---------------- */
-
-let CRIME_EXITING = false;
-
-const CRIME_BRIDGE = {
-  getBoot() {
-    if (!G || !G.person.crime.career) return null;
-    const p = G.person;
-    const c = p.crime;
-    const base = { cleanCash: p.money, health: p.stats.health };
-    if (c.state) return Object.assign(base, { mode: 'load', state: c.state });
-    return Object.assign(base, {
-      mode: 'new',
-      charData: { name: `${p.first} ${p.last}`, era: 'modern', customEra: '', cityName: p.city, originId: c.originId || 'hustler' },
-      boost: crimeBoost(G),
-      inherit: c.inherit
-    });
-  },
-
-  onSave(state) {
-    if (!G || CRIME_EXITING) return;
-    const p = G.person;
-    const c = p.crime;
-    c.state = state;
-    c.inherit = null;
-    p.money = Math.round(state.player.cash.clean);
-    p.stats.health = clamp(Math.round(state.player.health), 0, 100);
-    handleCrimeOutcome(G, state);
-    saveGame();
-    updateCrimeBar();
-  },
-
-  monthsLeft() { return G ? G.person.crime.monthsLeft : 0; },
-  useMonth() {
-    G.person.crime.monthsLeft = Math.max(0, G.person.crime.monthsLeft - 1);
-    saveGame();
-    updateCrimeBar();
-  },
-  backToLife() { exitCrimeView(); }
-};
-window.CRIME_BRIDGE = CRIME_BRIDGE; // the embedded game reaches it via window.parent
-
-// Leave the Crime screen. Deferred so the iframe isn't torn down while
-// its own code is still running.
-function exitCrimeView(banner) {
-  CRIME_EXITING = true;
-  setTimeout(() => {
-    CRIME_EXITING = false;
-    if (banner) G.banner = banner;
-    TAB = G.person.alive ? 'life' : TAB;
-    saveGame();
-    render();
-    window.scrollTo(0, 0);
-  }, 0);
-}
-
-function crimeArrest(s, state) {
-  const p = s.person;
-  const feds = state.player.heat.feds >= 100;
-  const years = feds ? rand(6, 12) : rand(2, 6);
-  // The empire survives, but the cash and heat don't.
-  state.meta.gameOver = false;
-  state.meta.gameOverReason = null;
-  state.meta.pendingArrest = false;
-  state.player.heat.pd = 0;
-  state.player.heat.feds = 0;
-  state.player.cash.dirty = 0;
-  // The case goes to court (law.js): a lawyer or a plea deal can cut the years.
-  openCase(s, feds ? 'federal racketeering' : 'organized crime', 3, { years });
-  return years;
-}
-
-function handleCrimeOutcome(s, state) {
-  const p = s.person;
-  const c = p.crime;
-  if (!state.meta.gameOver) return;
-  switch (state.meta.gameOverReason) {
-    case 'victory':
-      if (!c.victoryLogged) {
-        c.victoryLogged = true;
-        adjust(s, { happiness: 20 });
-        log(s, `Your crew now runs every district in ${p.city}. You are the most powerful person in the city.`, 'crime');
-      }
-      return; // the mafia game shows its own victory screen
-    case 'arrest': {
-      const years = crimeArrest(s, state);
-      exitCrimeView({ title: 'Busted', text: `You were arrested. Your dirty cash was seized, and you face up to ${years} years in prison. Your case goes to court.` });
-      return;
-    }
-    case 'death':
-      c.state = null;
-      c.career = false;
-      killPlayer(s, 'killed in a gang shooting');
-      exitCrimeView();
-      return;
-    case 'gangs':
-      c.state = null;
-      c.career = false;
-      if (chance(0.5)) {
-        killPlayer(s, 'hunted down by rival gangs');
-        exitCrimeView();
-      } else {
-        adjust(s, { happiness: -15, stress: 15 });
-        log(s, 'Every gang in the city wanted you dead. You burned your operation to the ground and got out alive.', 'crime');
-        exitCrimeView({ title: 'Out of the life', text: 'The gangs turned on you. You escaped with your life, but your criminal operation is gone.' });
-      }
-      return;
-  }
 }
 
 /* ---------------- Crime events ---------------- */
@@ -314,12 +155,11 @@ function handleCrimeOutcome(s, state) {
 const CRIME_EVENTS = [
   {
     id: 'crime_entry', milestone: true,
+    setup: s => { ensureTown(s); return { g: s.person.mob.gangs.map(g => [g.id, g.name, g.nature]) }; },
     title: 'Getting into the life',
-    text: s => s.person.crime.inherit
-      ? `${s.person.crime.inherit.from}'s old crew is waiting to see what you'll do. How do you want to run things?`
-      : "There's money on the streets for anyone willing to take it. How do you break in?",
-    choices: CRIME_ORIGINS.map(o => ({ label: o.label, cond: o.cond, effect: s => startCrimeCareer(s, o.id) }))
-      .concat([{ label: 'Actually, never mind', effect: () => 'You decided to stay on the straight and narrow, for now.' }])
+    text: s => (s.person.crime.inherit ? `${s.person.crime.inherit.from}'s old people are waiting to see what you will do.` : 'A car, a long drive, and a room with a lamp. They have been asking about you. So have the others.'),
+    choices: [0, 1, 2].map(i => ({ label: (s, c) => (c.g[i] ? `${c.g[i][1]}. The chief is ${MOB_NATURES[c.g[i][2]][0]}` : ''), cond: (s, c) => !s.person.mob.out && !!c.g[i], effect: (s, c) => { const o = joinOutfit(s, c.g[i][0]); if (!o) return 'The door was shut.'; log(s, `You were let in by ${o.name}.`, 'milestone'); return `"You can start by moving my car," said ${o.chief.first} ${o.chief.last}. It is under Crime, The outfit.`; } }))
+      .concat([{ label: 'Take the chair that was left to you', cond: s => !!s.person.crime.inherit && s.person.age >= 18, effect: s => mobInherit(s) || 'The room was empty.' }, { label: 'Go home', effect: () => 'You went home. They let you. That was the polite part of it.' }])
   },
   {
     id: 'dare_steal', minAge: 9, maxAge: 15,

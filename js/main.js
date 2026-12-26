@@ -84,7 +84,7 @@ function uiAgeUp() {
   if (!G || !G.person.alive || G.pendingEvent) return;
   LAST_STATS = Object.assign({}, G.person.stats);
   POPUP = null;
-  if (TAB !== 'crime') TAB = 'life'; // the year is told at home
+  TAB = 'life'; // the year is told at home
   ageUp(G);
   sound(G.person.alive ? 'age' : 'end');
   LOG_EXPANDED = false;
@@ -99,27 +99,8 @@ function uiAgeUp() {
 function uiChoose(idx) {
   const res = resolvePendingEvent(G, idx);
   if (res) G.banner = { title: res.title, text: res.text };
-  // Starting a criminal career drops you straight onto the streets.
-  if (G.person.crime.openNow) {
-    G.person.crime.openNow = false;
-    if (!G.pendingEvent && crimeTabAvailable()) TAB = 'crime';
-  }
   saveGame();
   render();
-}
-
-function uiEnterCrime() {
-  const blocker = canEnterCrime(G);
-  if (blocker) { commit({ text: blocker }); return; }
-  if (G.pendingEvent) return;
-  setPendingEvent(G, 'crime_entry');
-  saveGame();
-  render();
-}
-
-function uiGoStraight() {
-  if (!confirm('Walk away from your criminal career?')) return;
-  commit(goStraight(G));
 }
 
 function uiActivity(id) { commit(doActivity(G, id)); }
@@ -170,7 +151,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== ' ' && e.key !== 'Enter') return;
   const tag = (e.target && e.target.tagName) || '';
   if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A'].includes(tag)) return;
-  if (!G || !G.person.alive || G.pendingEvent || POPUP || G.banner || TAB === 'crime') return;
+  if (!G || !G.person.alive || G.pendingEvent || POPUP || G.banner) return;
   e.preventDefault();
   uiAgeUp();
 });

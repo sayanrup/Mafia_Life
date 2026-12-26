@@ -88,7 +88,7 @@ function stopAuto() { if (AUTO) { clearInterval(AUTO); AUTO = null; } }
 function uiAutoplay() {
   if (AUTO) { stopAuto(); render(); return; }
   AUTO = setInterval(() => {
-    if (!G || !G.person.alive || G.pendingEvent || G.banner || POPUP || TAB === 'crime') { stopAuto(); if (G) render(); return; }
+    if (!G || !G.person.alive || G.pendingEvent || G.banner || POPUP) { stopAuto(); if (G) render(); return; }
     uiAgeUp();
   }, 1100);
   render();

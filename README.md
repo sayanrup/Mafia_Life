@@ -6,7 +6,7 @@ A year-by-year life simulator that runs entirely in your browser. No build step,
 
 You're born, grow up, go to school, find work, fall in love, raise a family, and eventually die. Then you can carry on as one of your children.
 
-Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and at 16 get into the life. That unlocks the full Underworld mafia game as your criminal career.
+Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and at 16 get into the life. From there it is gigs, an outfit, rackets, streets and money that needs cleaning.
 
 ## How it plays
 
@@ -24,18 +24,17 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **Hustles**: 13 side callings (author, musician, actor, game maker, creator, comics, restaurant, start-up, politics, gems, farm, practice, guru), up to four in a life.
 - **Property**: a yearly market, surveys and faults, mortgages, renovations, tenants you choose or an agent finds, holiday lets, land and developments.
 - **Lifestyle**: hobbies, health conditions that check-ups can catch, treatment, and health insurance.
-- **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and mafia arrests go to court too.
+- **Law**: heat builds from crimes. Arrests go to court, where you can fight, take a plea deal for probation, or hire a lawyer. Petty crime is handled here, and so do organised crime arrests.
 - **Money**: a bank account, credit score and loans, with income tax and living costs.
 - **Relationships**: partners have traits, and dates have types. Trust and passion both matter. Grudges, favors, affairs and family time all play a part.
 - **Mischief**: from age 5 you can prank, skip school, shoplift, sell snacks at school, tag walls, pickpocket, joyride or run errands for a local crew. Success builds **Street Smarts**. Getting caught gets you grounded, then a juvenile record, and as an adult, fines or prison. A record blocks police jobs and makes other employers nervous.
-- **Crime career**: at 16+ you can "get into the life", from Work or when a crew recruits you. Pick how you break in (Street Hustler, Ex-Military, Smuggler, or Corporate Dropout). That opens the **Crime** tab, which runs the full Underworld mafia game: street crimes, heists, crews and lieutenants, drug operations, smuggling, rival gangs, police and feds, laundering, the Commission and the Criminal World.
-  - Each mafia turn is one month, so you get 12 per Age Up.
-  - Clean cash and health are shared with your life. Dirty cash stays in the operation.
-  - Street Smarts and your record give you a head start (street rep, crew, police heat).
-  - Getting arrested sends you to prison for 2–12 years. Your dirty cash is seized, but the operation waits for you.
-  - Dying on the streets ends your life. If the gangs turn on you, you might escape with your life, or you might not.
-  - You can go straight at any time and come back later.
-  - Your heir can take over your operation in the same city, with the same rivals.
+- **Organised crime**, inside the life, with no second game to switch to. Under Crime:
+  - **Gigs**: three a year out of five on offer, 14 in all, each with one bad moment and three ways through it.
+  - **The outfit**: knock on one of three doors, or start your own. Do what the chief wants, have Sunday lunch, pay upstairs, and climb from associate to boss. Hire earners, muscle, talkers and finders. A boss sets the way: quiet, earn or push.
+  - **Rackets**: 14 kinds, from looking after shops to the long road, each with four moves of its own a year, five sizes, and somebody in charge.
+  - **Turf**: eight streets, three rivals, lunches, truces, tribute and war.
+  - **Clean money**: six ways to wash it, or your own businesses, and a bar that shows how closely they look. At the end of it there is a knock on the door.
+  - Sixteen things that happen to people who do this, heirs who can take the chair, and a way out. Saves from the old mafia game come across.
 - **Prison**: serve your time, read, work out, work in the kitchen, fight in the yard, keep your head down to cut your sentence, or try to escape.
 - **Health**: aging, fitness, stress, smoking, random illness, and death risk that grows with age and poor health.
 - **Legacy**: 100 milestones in ten groups, a life goal, a timeline with portraits you can save as a picture, a will (shares, homes, charity, a guardian, a letter), inheritance tax, a family trust, and a funeral where people say what they remember. Play on as a child, grandchild, sibling, niece or nephew: grown heirs already have work and a family of their own.
@@ -102,8 +101,9 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `js/money.js` | Bank, credit score, loans |
 | `js/dynasty.js`, `js/milestones.js` | Will, tax, trust, heirs, funeral, timeline; the 100 milestones |
 | `js/legacy.js` | Life goals, legacy score, legacy actions and the This Year panel |
-| `js/crime.js` | Mischief, criminal record, prison, crime events, and the bridge to the embedded mafia game |
-| `legacy/` | The Underworld mafia game, which serves as the crime-career engine. `legacy/js/embed.js` runs it inside the Crime tab (`legacy/index.html?embed=1`) |
+| `js/crime.js` | Mischief, criminal record, prison, crime events, and the way in and out of the life |
+| `js/mob.js`, `js/mob_data.js` | Organised crime: outfits, people, rackets, streets, clean money; its words and numbers |
+| `legacy/` | The original Underworld mafia game, playable on its own at `legacy/index.html`. The life no longer uses it |
 | `js/popups.js`, `js/avatar.js`, `js/ui.js` | The popup engine, portraits, and rendering. Theme in `css/theme.css` |
 | `js/main.js` | UI handlers and boot |
 | `docs/` | Design, and the build prompts that produced this code (see below) |

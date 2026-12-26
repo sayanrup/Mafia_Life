@@ -23,7 +23,6 @@ function ageUp(s) {
   // Smarts above your comfort level fade a little every year, so staying sharp takes practice.
   const over = p.stats.smarts - smartsComfort(p.iq);
   if (over > 0) p.stats.smarts -= Math.min(over, 2);
-  yearCrime(s);
   yearMoney(s);
   yearBody(s);
   yearPeople(s);

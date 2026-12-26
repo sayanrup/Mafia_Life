@@ -60,7 +60,6 @@ function rollIQ() {
   return clamp(Math.round(100 + 15 * z), 70, 145);
 }
 
-const MONTHS_PER_YEAR = 12; // mafia turns per year of life
 
 const CITIES = ['New York', 'Los Angeles', 'Chicago', 'London', 'Manchester', 'Mumbai', 'Delhi', 'Kolkata', 'Bengaluru', 'Toronto', 'Sydney', 'Dublin', 'Singapore', 'Dubai', 'Cape Town', 'Lagos'];
 

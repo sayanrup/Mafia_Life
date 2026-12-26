@@ -231,8 +231,7 @@ registerAct('biz_close', (s, id) => {
   return { ok: true, title: 'Closed', text: `You sold the shelves and turned the sign around. ${fmtMoney(got)}.` };
 });
 
-// Dirty money from the mafia game goes through the till.
-function dirtyCash(s) { const c = s.person.crime; return c && c.state && c.state.player ? c.state.player.cash.dirty : 0; }
+// Dirty money (js/mob.js) goes through the till.
 function washLimit(s, b) { return Math.round(bizSales(s, b) * 0.4); }
 registerAct('biz_wash', (s, id, share) => {
   const b = bizById(s, id);
@@ -240,7 +239,7 @@ registerAct('biz_wash', (s, id, share) => {
   const v = Math.min(dirtyCash(s), Math.round(washLimit(s, b) * share));
   if (v <= 0) return null;
   markUsed(s, 'wash_' + id);
-  s.person.crime.state.player.cash.dirty -= v;
+  takeDirty(s, v);
   b.cash += Math.round(v * 0.85);
   const heat = Math.round(share * 12);
   addLawHeat(s, heat);
