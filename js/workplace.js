@@ -11,16 +11,16 @@
 
 // boss: yearly drift of your standing, prog: yearly promotion progress
 const CHIEFS = {
-  fair: { label: 'Fair', desc: 'Says what is wrong, and then what is right.', boss: 1, prog: 3, stress: 0 },
-  sharp: { label: 'Sharp', desc: 'Has read it. All of it. Before you.', boss: -2, prog: 6, stress: 3 },
-  lazy: { label: 'Never there', desc: 'There is a jacket on the chair. It has been there since May.', boss: 0, prog: -2, stress: -2 },
-  vain: { label: 'Vain', desc: 'It was their idea. It is always their idea.', boss: 0, prog: -4, stress: 2 },
-  scared: { label: 'Frightened', desc: 'Has asked for that in writing, and then for the writing in writing.', boss: 1, prog: -3, stress: 1 },
-  warm: { label: 'Kind', desc: 'Knows the names of your people, and asks.', boss: 3, prog: 2, stress: -3 },
-  wild: { label: 'Brilliant, and impossible', desc: 'Rings at midnight with an idea. It is a good idea.', boss: -1, prog: 9, stress: 5 }
+  fair: { label: 'Fair', desc: 'Honest and fair. Rewards good work.', boss: 1, prog: 3, stress: 0 },
+  sharp: { label: 'Sharp', desc: 'Notices every mistake.', boss: -2, prog: 6, stress: 3 },
+  lazy: { label: 'Never there', desc: 'Little help, little trouble.', boss: 0, prog: -2, stress: -2 },
+  vain: { label: 'Vain', desc: 'Likes praise. Takes credit for your work.', boss: 0, prog: -4, stress: 2 },
+  scared: { label: 'Frightened', desc: 'Afraid of risk and new ideas.', boss: 1, prog: -3, stress: 1 },
+  warm: { label: 'Kind', desc: 'Easy to get on with.', boss: 3, prog: 2, stress: -3 },
+  wild: { label: 'Brilliant, and impossible', desc: 'You learn a lot, with a lot of stress.', boss: -1, prog: 9, stress: 5 }
 };
 const FIRST_WEEKS = {
-  early: ['Come in early', '🌅', 'You had the building to yourself, and learned where everything is.', 'Output rises a little every year.'],
+  early: ['Come in early', '🌅', 'You had the building to yourself, and learned where everything is.', 'You do your job a little better every year.'],
   friend: ['Learn everybody\'s name', '👋', 'Forty-one names, and one dog.', 'People at work warm to you faster.'],
   quiet: ['Keep your head down', '🎧', 'Nobody noticed you. That was rather the idea.', 'Less stress, every year.'],
   bold: ['Say that it could be done better', '💡', 'There was a silence. Then somebody asked how.', 'Promotion comes faster. Bosses take longer.']
@@ -77,10 +77,10 @@ registerPopup('chief', s => {
   const n = CHIEFS[c.nature];
   const lock = usedThisYear(s, 'chief') ? 'Once a year is plenty.' : null;
   return { title: `${esc(c.first)} ${esc(c.last)}`, icon: '🕴️', text: `Your boss. ${n.desc}`, meter: j.bond || 1, options: [
-    { label: 'Ask how they got here', icon: '💬', desc: 'Everybody likes that question.', act: 'chief_do', args: ['ask'], locked: lock },
-    { label: 'Let them take the credit', icon: '🎁', desc: 'For your idea. In front of people.', act: 'chief_do', args: ['credit'], locked: lock },
-    { label: 'Tell them the truth', icon: '🗣️', desc: 'About the thing nobody mentions.', act: 'chief_do', args: ['truth'], locked: lock },
-    { label: 'Go over their head', icon: '🪜', desc: 'To the person above them. There is no way back down.', act: 'chief_do', args: ['above'], locked: lock }] };
+    { label: 'Ask how they got here', icon: '💬', desc: 'They like to talk about themselves.', act: 'chief_do', args: ['ask'], locked: lock },
+    { label: 'Let them take the credit', icon: '🎁', desc: 'They like you more. You lose some credit.', act: 'chief_do', args: ['credit'], locked: lock },
+    { label: 'Tell them the truth', icon: '🗣️', desc: 'Some bosses respect it. Others do not.', act: 'chief_do', args: ['truth'], locked: lock },
+    { label: 'Go over their head', icon: '🪜', desc: 'Complain to their boss. It will harm the relationship.', act: 'chief_do', args: ['above'], locked: lock }] };
 });
 registerAct('chief_do', (s, what) => {
   const j = s.person.job;
@@ -97,7 +97,7 @@ registerAct('chief_do', (s, what) => {
 registerPopup('leave', s => {
   const j = s.person.job;
   if (!j) return null;
-  return { title: 'Take a year', icon: '🗓️', text: 'Half pay, no promotion, and your place is kept. Some things only come once.', options: j.leave ? [{ label: 'Go back to work', icon: '💼', desc: 'They have moved your plant.', act: 'leave_take', args: [null] }] : Object.entries(LEAVE_KINDS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[2], act: 'leave_take', args: [id], locked: j.partTime ? 'You are part-time.' : usedThisYear(s, 'leave') ? 'Decided this year.' : x[3](s) })) };
+  return { title: 'Take a year', icon: '🗓️', text: 'Half pay, no promotion, and your place is kept. Some things only come once.', options: j.leave ? [{ label: 'Go back to work', icon: '💼', desc: 'End your leave.', act: 'leave_take', args: [null] }] : Object.entries(LEAVE_KINDS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[2], act: 'leave_take', args: [id], locked: j.partTime ? 'You are part-time.' : usedThisYear(s, 'leave') ? 'Decided this year.' : x[3](s) })) };
 });
 registerAct('leave_take', (s, id) => {
   const j = s.person.job;

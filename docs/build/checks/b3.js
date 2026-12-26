@@ -50,7 +50,7 @@ module.exports = async (page, fail) => {
   if (r.work < 60) fail('employment at 40: ' + r.work);
   if (r.pay < 32000 || r.pay > 95000) fail('median pay at 40: ' + r.pay);
   // Through real clicks: a move at work, then an interview.
-  await page.click('.opt:has-text("Take a case")');
+  await page.click('.opt:has-text("Take a big case")');
   await page.click('#popup-root .close');
   await page.evaluate(() => { G.used = {}; G.applied = 0; G.jobBoard = [{ careerId: 'office', partTime: false, employer: 'Pell Associates' }]; CAREER_TAB = 'full'; render(); });
   await page.click('.opt:has-text("Pell Associates")');

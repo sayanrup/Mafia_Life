@@ -9,10 +9,10 @@
 
 // [label, icon, a year, share of tax they get back, chance the tax office looks, line]
 const ACCOUNTANTS = {
-  none: ['Do it yourself', '👟', 0, 0, 0.05, 'In a shoebox, in April. You have to remember to do it.'], clerk: ['A local accountant', '✏️', 600, 0.05, 0.03, 'Two pencils. Never hurries.'], firm: ['An accountancy firm', '🏢', 3500, 0.1, 0.022, 'They found your bicycle, and deducted it.'],
-  ca: ['A chartered accountant', '🎓', 9000, 0.15, 0.012, 'Letters after the name. Reads page nine.'], big4: ['One of the Big Four', '🏙️', 45000, 0.24, 0.006, 'Eleven people in one room, all called James. They bill for the biscuits. For the very rich.'], office: ['The family office', '🏛️', 0, 0.26, 0.004, 'She sits down the hall. The office pays her.'], shark: ['Somebody Danny knows', '🦈', 9000, 0.32, 0.075, 'Does not write to you. Rings. From a car.']
+  none: ['Do it yourself', '👟', 0, 0, 0.05, 'Free. You have to do it yourself every year.'], clerk: ['A local accountant', '✏️', 600, 0.05, 0.03, 'Cheap and simple.'], firm: ['An accountancy firm', '🏢', 3500, 0.1, 0.022, 'Finds more ways to save tax.'],
+  ca: ['A chartered accountant', '🎓', 9000, 0.15, 0.012, 'An expert. Saves more, with less risk.'], big4: ['One of the Big Four', '🏙️', 45000, 0.24, 0.006, 'The best and safest. Only worth it if you are very rich.'], office: ['The family office', '🏛️', 0, 0.26, 0.004, 'Your own accountant. The office pays.'], shark: ['A dishonest accountant', '🦈', 9000, 0.32, 0.075, 'Saves the most, and is the most likely to get you caught.']
 };
-const TAX_STYLES = { honest: ['Tell them everything', '🕊️', 0, 0, 0.15, 'You sleep.'], claims: ['Claim for everything', '🧾', 0.08, 0.03, 0.55, 'The dog is a security expense.'], hide: ['Leave some of it out', '🤫', 0.32, 0.1, 1.8, 'A second notebook. It is a crime, and it has a cupboard.'] };
+const TAX_STYLES = { honest: ['Report everything', '🕊️', 0, 0, 0.15, 'Report all of your income. Safest.'], claims: ['Claim for everything', '🧾', 0.08, 0.03, 0.55, 'Pay a little less, with a little more risk.'], hide: ['Leave some of it out', '🤫', 0.32, 0.1, 1.8, 'Hide income from the tax office. It is a crime.'] };
 
 // Everything that came in this year, not only wages.
 function taxPaid(s) {

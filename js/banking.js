@@ -15,8 +15,8 @@
 const SAFE_RATE = 0.045;
 const SAFE_LIMIT = 20000;
 const TERMS = { 1: 0.04, 3: 0.051, 5: 0.062 };
-const POTS = { rain: ['A rainy day', '🌧️', 'Used first, before you ever owe anybody.'], home: ['A front door', '🏠', 'For a deposit.'], wed: ['A wedding', '💒', 'Or a very good party.'], trip: ['Far away', '🧳', 'You have a photograph of it on the fridge.'] };
-const CARDS = { plain: ['A plain card', '💳', 2000, 0.24, 560, 0, 'It is beige.'], silver: ['A silver card', '🥈', 9000, 0.19, 680, 0.01, 'It makes a small noise on a table.'], black: ['A black card', '⬛', 60000, 0.16, 780, 0.02, 'It is metal. It has set off an airport.'] };
+const POTS = { rain: ['A rainy day', '🌧️', 'Used first, before you ever owe anybody.'], home: ['A front door', '🏠', 'For a deposit.'], wed: ['A wedding', '💒', 'Or a very good party.'], trip: ['Far away', '🧳', 'Choose how much to move abroad.'] };
+const CARDS = { plain: ['A basic card', '💳', 2000, 0.24, 560, 0, 'Low limit, high interest. Easy to get.'], silver: ['A silver card', '🥈', 9000, 0.19, 680, 0.01, 'Higher limit. Needs a good credit score.'], black: ['A black card', '⬛', 60000, 0.16, 780, 0.02, 'Very high limit. Needs an excellent credit score.'] };
 const bankOf = s => s.person.bank;
 function bankHeld(b) { return !b ? 0 : (b.savings || 0) + (b.safe ? b.safe.v : 0) + (b.terms || []).reduce((t, x) => t + x.v, 0) + Object.values(b.pots || {}).reduce((t, v) => t + v, 0); }
 NET_WORTH_HOOKS.push(s => bankHeld(bankOf(s)) - bankOf(s).savings - (bankOf(s).card ? bankOf(s).card.owed : 0));
@@ -56,7 +56,7 @@ registerAct('bank_do', (s, w, dir, how) => {
   if (w === 'savings') b.savings += v * k; else if (w === 'safe') { b.safe.v += v * k; if (k > 0) b.safe.put += v; } else b.pots[w] = have + v * k;
   return { ok: true, title: dir === 'in' ? 'Put away' : 'Taken out', text: `${fmtMoney(v)}. ${pick(dir === 'in' ? ['It has gone somewhere quiet.', 'The person behind the glass said "lovely".', 'You felt taller, all the way to the bus.'] : ['It was warm, somehow.', 'You counted it. You always count it.'])}`, stay: true };
 });
-registerPopup('bank_term', s => ({ title: 'Lock it away', icon: '🔐', text: 'You cannot touch it. That is what you are paying for, except that they are paying you.', html: kvRow('In your pocket', fmtMoney(s.person.money)) + amountBox('5,000'), options: Object.entries(TERMS).map(([y, r]) => ({ label: `For ${y} year${y > 1 ? 's' : ''}`, icon: '🔐', fx: [[`${Math.round(r * 1000) / 10}% a year`]], act: 'term_open', args: [Number(y)], locked: noAdult(s) || (s.person.money < 500 ? 'From $500.' : s.person.bank.terms.length >= 6 ? 'Six is enough.' : null) })) }));
+registerPopup('bank_term', s => ({ title: 'Lock it away', icon: '🔐', text: 'You cannot use this money until the time is over. The interest is higher.', html: kvRow('In your pocket', fmtMoney(s.person.money)) + amountBox('5,000'), options: Object.entries(TERMS).map(([y, r]) => ({ label: `For ${y} year${y > 1 ? 's' : ''}`, icon: '🔐', fx: [[`${Math.round(r * 1000) / 10}% a year`]], act: 'term_open', args: [Number(y)], locked: noAdult(s) || (s.person.money < 500 ? 'From $500.' : s.person.bank.terms.length >= 6 ? 'Six is enough.' : null) })) }));
 registerAct('term_open', (s, y) => {
   const p = s.person;
   if (!TERMS[y] || noAdult(s) || p.bank.terms.length >= 6) return null;
@@ -91,7 +91,7 @@ registerAct('repay_do', (s, how) => { const p = s.person; const max = Math.min(p
 registerPopup('bank_card', s => {
   const p = s.person;
   const c = p.bank.card;
-  if (!c) return { title: 'A credit card', icon: '💳', text: 'It is not your money. It feels like your money.', options: Object.entries(CARDS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[6], fx: [[`Up to ${fmtMoney(x[2])}`], [`${Math.round(x[3] * 100)}% a year`, 'down'], ...(x[5] ? [[`${x[5] * 100}% back`]] : [])], act: 'card_open', args: [id], locked: noAdult(s) || (p.bank.credit < x[4] ? `Needs a credit score of ${x[4]}. Yours is ${Math.round(p.bank.credit)}.` : p.flags.bankrupt && p.age - p.flags.bankrupt < 6 ? 'They have a long memory.' : null) })) };
+  if (!c) return { title: 'A credit card', icon: '💳', text: 'Pays when your cash runs out. You pay interest on what you owe.', options: Object.entries(CARDS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[6], fx: [[`Up to ${fmtMoney(x[2])}`], [`${Math.round(x[3] * 100)}% a year`, 'down'], ...(x[5] ? [[`${x[5] * 100}% back`]] : [])], act: 'card_open', args: [id], locked: noAdult(s) || (p.bank.credit < x[4] ? `Needs a credit score of ${x[4]}. Yours is ${Math.round(p.bank.credit)}.` : p.flags.bankrupt && p.age - p.flags.bankrupt < 6 ? 'They have a long memory.' : null) })) };
   const x = CARDS[c.tier];
   return { title: x[0], icon: x[1], text: `You owe ${fmtMoney(c.owed)} of ${fmtMoney(x[2])}. ${Math.round(x[3] * 100)}% a year on whatever is left.`, html: amountBox('300'), options: [typed('Spend that much', '🛍️', 'card_do', ['spend', 'typed'], c.owed >= x[2] ? 'It has been declined. Loudly.' : null, 'It goes into your pocket.'), typed('Pay that much off', '✂️', 'card_do', ['pay', 'typed'], c.owed < 1 ? 'You owe nothing.' : p.money < 1 ? 'You have no cash.' : null), typed('Pay it all off', '🎈', 'card_do', ['pay', 'all'], c.owed < 1 ? 'You owe nothing.' : p.money < c.owed ? `Needs ${fmtMoney(c.owed)}.` : null), typed('Cut it up', '✂️', 'card_do', ['close', 'all'], c.owed >= 1 ? 'Pay it off first.' : null)] };
 });
@@ -127,8 +127,8 @@ function coverShort(s, need) {
 
 /* ---------------- Investing: brokers, bets against, rolling over ---------------- */
 
-const BROKERS = { post: ['Fidelity', '🏦', 0, 0.004, 'Solid. There is a man in a cardigan.'], app: ['Robinhood', '📱', 120, 0.0015, 'It is on your telephone. You look at it in lifts.'], grand: ['A private bank in Geneva', '🏛️', 2500, 0.0004, 'He rings you. He says "we". He tells you one thing a year that he should not.'] };
-registerPopup('broker', s => ({ title: 'Who do you buy through?', icon: '🏛️', text: 'They take a slice of everything, coming and going.', options: Object.entries(BROKERS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[4], fx: [[x[2] ? `${fmtMoney(x[2])} a year` : 'Free', x[2] ? 'cost' : ''], [`Takes ${Math.round(x[3] * 10000) / 100}%`]], act: 'broker_set', args: [id], locked: s.person.inv.broker === id ? 'You use them.' : null })) }));
+const BROKERS = { post: ['Fidelity', '🏦', 0, 0.004, 'Free to use, normal fees.'], app: ['Robinhood', '📱', 120, 0.0015, 'A small yearly cost and lower fees.'], grand: ['A private bank in Geneva', '🏛️', 2500, 0.0004, 'Expensive, very low fees, and one good tip a year.'] };
+registerPopup('broker', s => ({ title: 'Who do you buy through?', icon: '🏛️', text: 'A broker takes a fee each time you buy or sell.', options: Object.entries(BROKERS).map(([id, x]) => ({ label: x[0], icon: x[1], desc: x[4], fx: [[x[2] ? `${fmtMoney(x[2])} a year` : 'Free', x[2] ? 'cost' : ''], [`Takes ${Math.round(x[3] * 10000) / 100}%`]], act: 'broker_set', args: [id], locked: s.person.inv.broker === id ? 'You use them.' : null })) }));
 registerAct('broker_set', (s, id) => { if (!BROKERS[id]) return null; s.person.inv.broker = id; return { ok: true, title: BROKERS[id][0], text: id === 'grand' ? 'He sent a car. It was for your papers.' : id === 'app' ? 'It has asked to send you notifications. It has already sent you nine.' : 'They sent a letter, a card, and a small calculator.', stay: true }; });
 registerAct('div_roll', s => { s.person.inv.roll = !s.person.inv.roll; return { ok: true, text: s.person.inv.roll ? 'What they pay you will buy more of the same.' : 'What they pay you comes to you.', stay: true }; });
 registerAct('asset_typed', (s, id, w) => {
@@ -229,5 +229,5 @@ function renderInvestTools() {
   ensureBanking(G);
   const l = Object.keys(p.shorts);
   return `${l.length ? `<div class="card"><h2>Bets against</h2>${l.map(id => { const v = shortValue(G, id) - p.shorts[id].margin; return `<div class="item"><div class="item-info"><div class="item-title">${ASSETS[id].name}</div><div class="muted small">${fmtMoney(p.shorts[id].margin)} on it falling. <span class="${v < 0 ? 'debt' : 'gain'}">${v < 0 ? '-' : '+'}${fmtMoney(Math.abs(v))}</span></div></div>${actBtn('Close it', 'short_close', [id])}</div>`; }).join('')}</div>` : ''}
-    <div class="card"><h2>How you invest</h2><div class="opts">${optionButton({ label: BROKERS[p.inv.broker][0], icon: BROKERS[p.inv.broker][1], desc: `Takes ${Math.round(feeRate(G) * 10000) / 100}%. Change who you buy through.`, act: 'popup_open', args: ['broker'] })}${optionButton({ label: p.inv.roll ? 'Pay-outs buy more: on' : 'Pay-outs buy more: off', icon: '🔁', desc: 'What you are paid goes straight back in.', act: 'div_roll' })}</div></div>`;
+    <div class="card"><h2>How you invest</h2><div class="opts">${optionButton({ label: BROKERS[p.inv.broker][0], icon: BROKERS[p.inv.broker][1], desc: `Takes ${Math.round(feeRate(G) * 10000) / 100}%. Change who you buy through.`, act: 'popup_open', args: ['broker'] })}${optionButton({ label: p.inv.roll ? 'Pay-outs buy more: on' : 'Pay-outs buy more: off', icon: '🔁', desc: 'Dividends buy more shares by themselves.', act: 'div_roll' })}</div></div>`;
 }

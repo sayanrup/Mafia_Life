@@ -32,34 +32,34 @@ const AREA_PHASES = {
 
 // [name, tier, kind, low price, high price, note]
 const PROPERTY_TYPES = [
-  ['Lock-up garage', 'Starter', 'garage', 14000, 38000, 'Not a home. People keep things in it.'],
-  ['Studio apartment', 'Starter', 'flat', 90000, 150000, 'You can cook without getting out of bed.'],
-  ['Starter condo', 'Starter', 'flat', 110000, 185000, 'Thin walls, thick carpets.'],
-  ['Small bungalow', 'Starter', 'house', 120000, 210000, 'One floor, no excuses.'],
-  ['Narrowboat', 'Starter', 'flat', 60000, 115000, 'The address changes. The damp does not.'],
-  ['Basement flat', 'Starter', 'flat', 80000, 140000, 'A view of shoes.'],
-  ['Mobile home', 'Starter', 'house', 35000, 80000, 'It has not moved since 1988.'],
-  ['Three-bedroom house', 'Family', 'house', 210000, 380000, 'A tree, a fence, a neighbour who waves.'],
-  ['Townhouse', 'Family', 'house', 260000, 480000, 'Mostly stairs.'],
-  ['Suburban home', 'Family', 'house', 230000, 420000, 'The lawn is a commitment.'],
-  ['Railway cottage', 'Family', 'house', 190000, 330000, 'You will know the timetable by heart.'],
-  ['Converted chapel', 'Family', 'house', 320000, 560000, 'Every cough is an event.'],
-  ['Garden maisonette', 'Family', 'flat', 200000, 340000, 'Half a house, all of the garden.'],
-  ['Warehouse loft', 'Family', 'flat', 300000, 620000, 'Brick, beams and a heating bill.'],
-  ['Farmhouse', 'Family', 'house', 350000, 700000, 'It comes with a barn and an opinion.'],
-  ['Corner shop with flat', 'Business', 'shop', 180000, 420000, 'Someone will always want milk.'],
-  ['Small office floor', 'Business', 'shop', 300000, 800000, 'Forty desks and one good kettle.'],
-  ['Workshop unit', 'Business', 'shop', 150000, 390000, 'Noise is allowed here.'],
-  ['Cafe premises', 'Business', 'shop', 220000, 520000, 'It has been four cafes in ten years.'],
-  ['Block of six flats', 'Business', 'block', 900000, 2200000, 'Six boilers. Think about that.'],
-  ['Luxury penthouse', 'Luxury', 'flat', 900000, 3200000, 'The lift opens into your life.'],
-  ['Hillside villa', 'Luxury', 'house', 800000, 2600000, 'The pool sees more sun than you.'],
-  ['Country estate', 'Luxury', 'house', 1500000, 6500000, 'There is a room you have not found yet.'],
-  ['Lakeside mansion', 'Luxury', 'house', 2400000, 9500000, 'The lake is included, up to the middle.'],
-  ['Clifftop castle', 'Luxury', 'house', 6000000, 24000000, 'Cold, magnificent, slightly damp.'],
-  ['Building plot', 'Land', 'land', 30000, 140000, 'Nettles today.'],
-  ['Woodland', 'Land', 'land', 40000, 180000, 'It asks nothing of you.'],
-  ['Farmland', 'Land', 'land', 90000, 600000, 'Good soil and a stubborn gate.']
+  ['Lock-up garage', 'Starter', 'garage', 14000, 38000, 'For a car or storage. You cannot live in it.'],
+  ['Studio apartment', 'Starter', 'flat', 90000, 150000, 'One small room. Cheap.'],
+  ['Starter condo', 'Starter', 'flat', 110000, 185000, 'A small, simple flat.'],
+  ['Small bungalow', 'Starter', 'house', 120000, 210000, 'A small house on one floor.'],
+  ['Narrowboat', 'Starter', 'flat', 60000, 115000, 'A home on a canal boat.'],
+  ['Basement flat', 'Starter', 'flat', 80000, 140000, 'Cheap, below street level, with little light.'],
+  ['Mobile home', 'Starter', 'house', 35000, 80000, 'Very cheap to buy.'],
+  ['Three-bedroom house', 'Family', 'house', 210000, 380000, 'A normal family home with a garden.'],
+  ['Townhouse', 'Family', 'house', 260000, 480000, 'A narrow house on several floors.'],
+  ['Suburban home', 'Family', 'house', 230000, 420000, 'A family house outside the centre.'],
+  ['Railway cottage', 'Family', 'house', 190000, 330000, 'A small house next to the railway.'],
+  ['Converted chapel', 'Family', 'house', 320000, 560000, 'An old church turned into a home.'],
+  ['Garden maisonette', 'Family', 'flat', 200000, 340000, 'A flat with its own garden.'],
+  ['Warehouse loft', 'Family', 'flat', 300000, 620000, 'A large open flat in an old warehouse.'],
+  ['Farmhouse', 'Family', 'house', 350000, 700000, 'A big house in the country.'],
+  ['Corner shop with flat', 'Business', 'shop', 180000, 420000, 'A small shop with a flat above it.'],
+  ['Small office floor', 'Business', 'shop', 300000, 800000, 'Offices to let to a company.'],
+  ['Workshop unit', 'Business', 'shop', 150000, 390000, 'Space for a small workshop or factory.'],
+  ['Cafe premises', 'Business', 'shop', 220000, 520000, 'A building fitted for a cafe.'],
+  ['Block of six flats', 'Business', 'block', 900000, 2200000, 'Six homes, six rents, more repairs.'],
+  ['Luxury penthouse', 'Luxury', 'flat', 900000, 3200000, 'A large flat at the top of a tower.'],
+  ['Hillside villa', 'Luxury', 'house', 800000, 2600000, 'A large house with a pool and a view.'],
+  ['Country estate', 'Luxury', 'house', 1500000, 6500000, 'A very large house with land.'],
+  ['Lakeside mansion', 'Luxury', 'house', 2400000, 9500000, 'A very large house by a lake.'],
+  ['Clifftop castle', 'Luxury', 'house', 6000000, 24000000, 'A real castle by the sea.'],
+  ['Building plot', 'Land', 'land', 30000, 140000, 'Empty land where homes can be built.'],
+  ['Woodland', 'Land', 'land', 40000, 180000, 'Trees. Cheap to own.'],
+  ['Farmland', 'Land', 'land', 90000, 600000, 'Land for growing food.']
 ];
 
 const FAULTS = [
@@ -69,34 +69,34 @@ const FAULTS = [
 
 // [id, label, desc, cost at $300k, value %, rent %, condition, years, kinds]
 const RENOVATIONS = [
-  ['paint', 'Paint and carpets', 'Quick, cheap, forgiving.', 6000, 3, 5, 14, 0, 'flat house shop block'],
-  ['kitchen', 'New kitchen', 'The room people buy.', 20000, 8, 9, 15, 0, 'flat house block'],
-  ['bathroom', 'New bathroom', 'Water where it should be.', 13000, 5, 7, 12, 0, 'flat house block'],
-  ['garden', 'Garden', 'It will look like nothing until May.', 9000, 4, 4, 5, 0, 'house'],
-  ['insulate', 'Insulation and heat pump', 'Warm, quiet, smug.', 21000, 8, 8, 16, 0, 'flat house block shop'],
-  ['solar', 'Solar panels', 'The roof gets a job.', 15000, 5, 4, 5, 0, 'house shop block'],
-  ['extension', 'Extension', 'One more room, one more year.', 60000, 19, 16, 8, 1, 'house'],
-  ['loft', 'Loft conversion', 'The boxes have to go somewhere.', 45000, 16, 13, 12, 1, 'house'],
-  ['basement', 'Dig out the basement', 'Do not ask what they found.', 90000, 21, 15, 12, 2, 'house'],
-  ['pool', 'Swimming pool', 'Lovely for nine weeks.', 70000, 13, 14, 4, 1, 'house'],
-  ['smart', 'Smart home', 'The lights know you are home. So does the fridge.', 18000, 5, 7, 5, 0, 'flat house block'],
-  ['restore', 'Full restoration', 'Down to the bones and back.', 130000, 33, 24, 60, 2, 'house flat block'],
-  ['terrace', 'Roof terrace', 'You and the pigeons.', 48000, 17, 14, 6, 1, 'flat block'],
-  ['shopfit', 'Refit the shop floor', 'New front, new rent.', 38000, 13, 20, 22, 1, 'shop'],
-  ['furnish', 'Furnish it', 'A bed, a table, and four chairs that agree with each other.', 9000, 1, 12, 4, 0, 'flat house'],
-  ['laundry', 'Washing machine and dishwasher', 'The two quietest arguments in the world, ended.', 4500, 1, 6, 3, 0, 'flat house block'],
-  ['fibre', 'Fast internet, paid for', 'Nobody has ever thanked a landlord so warmly.', 2500, 1, 5, 0, 0, 'flat house block shop'],
-  ['windows', 'New windows', 'You can no longer hear the road, or what next door thinks.', 17000, 6, 7, 12, 0, 'flat house block shop'],
-  ['locks', 'Good locks, and lights outside', 'They come home later now, and sleep better.', 5000, 2, 5, 4, 0, 'flat house block shop garage'],
-  ['parking', 'A place to park', 'In this town. Imagine.', 14000, 6, 8, 2, 0, 'flat house block shop'],
-  ['door', 'A door that opens by itself', 'You press it twice, to watch.', 6000, 7, 10, 14, 0, 'garage']
+  ['paint', 'Paint and carpets', 'Cheap and quick. Looks fresh.', 6000, 3, 5, 14, 0, 'flat house shop block'],
+  ['kitchen', 'New kitchen', 'Adds a lot of value.', 20000, 8, 9, 15, 0, 'flat house block'],
+  ['bathroom', 'New bathroom', 'Modern and clean.', 13000, 5, 7, 12, 0, 'flat house block'],
+  ['garden', 'Garden', 'Plants, grass and a place to sit.', 9000, 4, 4, 5, 0, 'house'],
+  ['insulate', 'Insulation and heat pump', 'Lower energy bills.', 21000, 8, 8, 16, 0, 'flat house block shop'],
+  ['solar', 'Solar panels', 'The house makes its own electricity.', 15000, 5, 4, 5, 0, 'house shop block'],
+  ['extension', 'Extension', 'Adds a room.', 60000, 19, 16, 8, 1, 'house'],
+  ['loft', 'Loft conversion', 'Turn the attic into a room.', 45000, 16, 13, 12, 1, 'house'],
+  ['basement', 'Dig out the basement', 'Adds a floor below the house. Slow and costly.', 90000, 21, 15, 12, 2, 'house'],
+  ['pool', 'Swimming pool', 'A luxury that costs a lot.', 70000, 13, 14, 4, 1, 'house'],
+  ['smart', 'Smart home', 'Control lights and heating by phone.', 18000, 5, 7, 5, 0, 'flat house block'],
+  ['restore', 'Full restoration', 'Rebuild the whole home. The biggest gain.', 130000, 33, 24, 60, 2, 'house flat block'],
+  ['terrace', 'Roof terrace', 'Outdoor space on the roof.', 48000, 17, 14, 6, 1, 'flat block'],
+  ['shopfit', 'Refit the shop floor', 'Better for shops, so they pay more.', 38000, 13, 20, 22, 1, 'shop'],
+  ['furnish', 'Furnish it', 'Let it with furniture for a higher rent.', 9000, 1, 12, 4, 0, 'flat house'],
+  ['laundry', 'Washing machine and dishwasher', 'Tenants pay more for these.', 4500, 1, 6, 3, 0, 'flat house block'],
+  ['fibre', 'Fast internet, paid for', 'Cheap, and tenants pay more.', 2500, 1, 5, 0, 0, 'flat house block shop'],
+  ['windows', 'New windows', 'Warmer and quieter.', 17000, 6, 7, 12, 0, 'flat house block shop'],
+  ['locks', 'Good locks, and lights outside', 'Safer for the people who live there.', 5000, 2, 5, 4, 0, 'flat house block shop garage'],
+  ['parking', 'A place to park', 'A parking space for the home.', 14000, 6, 8, 2, 0, 'flat house block shop'],
+  ['door', 'A door that opens by itself', 'An electric garage door.', 6000, 7, 10, 14, 0, 'garage']
 ];
 const RENO_BY_ID = Object.fromEntries(RENOVATIONS.map(r => [r[0], r]));
 
 const AGENTS = {
   local: { label: 'Local letting agent', fee: 0.1, floor: 50, tenant: 0, desc: 'Finds tenants and fixes what breaks.' },
   agency: { label: 'Established agency', fee: 0.13, floor: 68, tenant: 15, desc: 'Better tenants, better upkeep.' },
-  premium: { label: 'Premium property firm', fee: 0.17, floor: 80, tenant: 30, desc: 'They iron the curtains.' }
+  premium: { label: 'Premium property firm', fee: 0.17, floor: 80, tenant: 30, desc: 'The best tenants and the best upkeep.' }
 };
 const TENANTS = [
   { id: 'dream', label: 'Dream tenant', min: 82, pay: 1, wear: 1, lines: ['painted the fence without being asked', 'sent a photo of the cherry tree in flower'] },
@@ -105,11 +105,11 @@ const TENANTS = [
   { id: 'bad', label: 'Difficult tenant', min: 0, pay: 0.7, wear: 9, lines: ['removed a wall', 'keeps something in the bath and will not say what'] }
 ];
 const RENTALS = [
-  { id: 'share', label: 'Room in a shared house', cost: 7800, joy: -1, desc: 'Four people, one fridge, many labels.' },
-  { id: 'studio', label: 'Studio', cost: 11400, joy: 0, desc: 'Everything within reach.' },
-  { id: 'onebed', label: 'One-bedroom flat', cost: 15000, joy: 1, desc: 'A door you can close.' },
-  { id: 'house', label: 'Small house', cost: 24000, joy: 2, desc: 'A hall. An actual hall.' },
-  { id: 'penthouse', label: 'City penthouse', cost: 84000, joy: 4, desc: 'The doorman knows your name.' }
+  { id: 'share', label: 'Room in a shared house', cost: 7800, joy: -1, desc: 'Cheapest. You share with three others.' },
+  { id: 'studio', label: 'Studio', cost: 11400, joy: 0, desc: 'One room of your own.' },
+  { id: 'onebed', label: 'One-bedroom flat', cost: 15000, joy: 1, desc: 'A separate bedroom.' },
+  { id: 'house', label: 'Small house', cost: 24000, joy: 2, desc: 'More space, and quieter.' },
+  { id: 'penthouse', label: 'City penthouse', cost: 84000, joy: 4, desc: 'Luxury in the centre.' }
 ];
 function rentCost(s) {
   const p = s.person;
@@ -318,9 +318,9 @@ registerPopup('listing', (s, id) => {
     html: kvRow('Price', fmtMoney(l.price) + (l.deal ? ' (a bargain)' : '')) + kvRow('Area', areaPhase(s, l.area).label) + (l.kind === 'land' ? '' : kvRow('Condition', `${l.cond} of 100`)) + kvRow('Could let for', `${fmtMoney(marketRent(s, fake))} a year`)
       + kvRow('Survey', l.surveyed ? (f ? `Found ${f.label}. About ${fmtMoney(f.cost)} to fix.` : 'Nothing wrong with it.') : 'Not done') + kvRow('Mortgage', `${Math.round(depositPct(s, l.kind) * 100)}% down, ${Math.round(mortgageRate(s) * 1000) / 10}% a year`),
     options: [
-      { label: 'Offer 10% less', desc: 'They may say no, and then it is gone.', act: 'home_offer', args: [id, 0.9], locked: usedThisYear(s, 'offer_' + id) ? 'You already made an offer.' : null },
+      { label: 'Offer 10% less', desc: 'They may refuse, and then you cannot buy it.', act: 'home_offer', args: [id, 0.9], locked: usedThisYear(s, 'offer_' + id) ? 'You already made an offer.' : null },
       { label: 'Pay the asking price', desc: fmtMoney(l.price), act: 'popup_open', args: ['home_pay', id, l.price] },
-      { label: 'Get a survey first', desc: 'Find out what is under the paint.', fx: [['$500', 'cost']], act: 'home_survey', args: [id], locked: l.surveyed ? 'Done.' : s.person.money < 500 ? 'Needs $500.' : null }
+      { label: 'Get a survey first', desc: 'Find hidden problems before you buy.', fx: [['$500', 'cost']], act: 'home_survey', args: [id], locked: l.surveyed ? 'Done.' : s.person.money < 500 ? 'Needs $500.' : null }
     ]
   };
 });
@@ -360,7 +360,7 @@ registerPopup('home', (s, id) => {
   const go = (label, desc, popup, locked) => o.push({ label, desc, act: 'popup_open', args: [popup, id], locked });
   if (h.kind === 'land') { go('Build on it', 'A house, flats or shops of your own.', 'home_build', h.work ? 'Building already.' : null); }
   else {
-    if (['house', 'flat'].includes(h.kind) && !here) o.push({ label: 'Move in', icon: '🔑', desc: 'Your things, their curtains.', act: 'home_live', args: [id], locked: occupied(h) ? 'A tenant lives here.' : h.co ? 'It belongs to the company.' : null });
+    if (['house', 'flat'].includes(h.kind) && !here) o.push({ label: 'Move in', icon: '🔑', desc: 'Live here yourself.', act: 'home_live', args: [id], locked: occupied(h) ? 'A tenant lives here.' : h.co ? 'It belongs to the company.' : null });
     if (here) o.push({ label: 'Rent it out', icon: '🏷️', act: 'home_let', args: [id], locked: 'You live here. Move somewhere else first.' });
     if (!here) o.push({ label: h.rented ? (h.pool ? 'Empty the building' : h.tenant ? 'End the tenancy' : 'Stop letting') : 'Rent it out', desc: h.rented ? '' : `About ${fmtMoney(marketRent(s, h))} a year.`, act: 'home_let', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
     if (['house', 'flat'].includes(h.kind) && !here && !h.tenant && !h.pool) o.push({ label: h.short ? 'Stop holiday lets' : 'Holiday lets', desc: h.short ? '' : `Up to ${fmtMoney(marketRent(s, h) * 1.6)} in a good year, much less in a bad one. Wears the place out, and tires you.`, act: 'home_short', args: [id], locked: h.work ? 'Not while the builders are in.' : null });
@@ -460,7 +460,7 @@ registerPopup('home_tenant', (s, id) => {
   if (!t) return null;
   const used = usedThisYear(s, 'tenant_' + id) ? 'You spoke this year.' : null;
   return { title: esc(t.name), text: `${TENANTS.find(x => x.id === t.type).label}, ${t.years} year${t.years === 1 ? '' : 's'}. ${t.lease > 0 ? `Lease: ${t.lease} more year${t.lease > 1 ? 's' : ''}.` : 'No lease.'} On terms with you: ${Math.round(t.bond)}.`, meter: t.bond || 1, options: [
-    { label: 'Drop by with a plant', act: 'tenant_act', args: [id, 'visit'], locked: used }, { label: 'Chase the rent', desc: 'Gets the money. Costs the mood.', act: 'tenant_act', args: [id, 'chase'], locked: used || (t.owed ? null : 'Nothing is owed.') },
+    { label: 'Drop by with a plant', act: 'tenant_act', args: [id, 'visit'], locked: used }, { label: 'Chase the rent', desc: 'You get the money. The tenant is less happy.', act: 'tenant_act', args: [id, 'chase'], locked: used || (t.owed ? null : 'Nothing is owed.') },
     { label: 'Offer a new lease', desc: `Two more years at ${fmtMoney(marketRent(s, h) * h.rentLevel)}.`, act: 'tenant_act', args: [id, 'renew'], locked: t.lease > 0 ? 'The lease is still running.' : t.bond < 35 ? 'They would rather not.' : null },
     { label: 'Evict them', desc: t.lease > 0 ? 'Breaking a lease costs a quarter of a year of rent.' : 'Costs a month of rent in fees.', act: 'tenant_act', args: [id, 'evict'] }] };
 });
@@ -550,7 +550,7 @@ registerAct('rental_take', (s, id) => {
   log(s, `You moved into a ${r.label.toLowerCase()}.`, 'money');
   return { ok: true, text: `${r.desc} The first night, you slept on a coat.${back ? ` ${back}` : ''}` };
 });
-registerPopup('agents', s => ({ title: 'Letting agents', text: 'They find tenants, chase rent and keep every let home above a set condition. Repairs are billed to you.', options: Object.entries(AGENTS).map(([id, a]) => ({ label: a.label, desc: a.desc, fx: [[`${Math.round(a.fee * 100)}% of rent`, 'cost'], [`Condition ${a.floor}+`]], act: 'agent_set', args: [id], locked: s.person.agent === id ? 'Your agent now.' : null })).concat(s.person.agent ? [{ label: 'Do it yourself', desc: 'Cheaper. Louder phone.', act: 'agent_set', args: [null] }] : []) }));
+registerPopup('agents', s => ({ title: 'Letting agents', text: 'They find tenants, chase rent and keep every let home above a set condition. Repairs are billed to you.', options: Object.entries(AGENTS).map(([id, a]) => ({ label: a.label, desc: a.desc, fx: [[`${Math.round(a.fee * 100)}% of rent`, 'cost'], [`Condition ${a.floor}+`]], act: 'agent_set', args: [id], locked: s.person.agent === id ? 'Your agent now.' : null })).concat(s.person.agent ? [{ label: 'Do it yourself', desc: 'No fee, but you do the work.', act: 'agent_set', args: [null] }] : []) }));
 registerAct('agent_set', (s, id) => { s.person.agent = id; return { ok: true, text: id ? `${AGENTS[id].label} has your keys, labelled.` : 'You have your keys back in a biscuit tin.' }; });
 
 // Projects started before js/estate.js replaced them still finish.

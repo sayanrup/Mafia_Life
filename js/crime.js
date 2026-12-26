@@ -52,25 +52,25 @@ function gotCaught(s, o) {
 const noCareer = s => !s.person.crime.career;
 
 const MISCHIEF = [
-  { id: 'prank', label: 'Pull a prank', desc: 'Whoopee cushions, fake spiders, glitter bombs.', minAge: 5, maxAge: 17,
+  { id: 'prank', label: 'Pull a prank', desc: 'Play a harmless joke on somebody.', minAge: 5, maxAge: 17,
     o: { difficulty: 20, gain: 2, fun: 4, label: 'Prank', win: 'Your prank was legendary. Everyone is still talking about it.', lose: 'You got caught red-handed setting up your prank.' } },
-  { id: 'skip_school', label: 'Skip school', desc: 'Freedom! Your grades might disagree.', minAge: 7, maxAge: 17, cond: s => !!s.person.education.enrolled,
+  { id: 'skip_school', label: 'Skip school', desc: 'A free day. Your grades fall.', minAge: 7, maxAge: 17, cond: s => !!s.person.education.enrolled,
     run: s => { s.person.education.grades = clamp(s.person.education.grades - 3, 0, 100); return attemptMischief(s, { difficulty: 25, gain: 1, fun: 5, label: 'Truancy', win: 'You skipped school and spent the day at the arcade.', lose: 'The school called home about your absence.' }); } },
-  { id: 'shoplift_candy', label: 'Shoplift candy', desc: 'Pocket a candy bar when nobody is looking.', minAge: 6, maxAge: 12,
+  { id: 'shoplift_candy', label: 'Shoplift candy', desc: 'Steal something small from a shop.', minAge: 6, maxAge: 12,
     o: { difficulty: 30, gain: 3, fun: 2, karma: 2, label: 'Shoplifting', win: 'You walked out with a pocket full of candy.', lose: 'The store clerk grabbed you by the collar.' } },
   { id: 'hustle', label: 'Sell snacks at school', desc: 'Buy low at the store, sell high at recess.', minAge: 8, maxAge: 17,
     o: { difficulty: 25, gain: 2, money: [15, 90], label: 'Hustling', win: c => `Your snack empire made ${fmtMoney(c)} this year.`, lose: 'A teacher confiscated your whole stash.' } },
-  { id: 'graffiti', label: 'Tag a wall', desc: 'Leave your mark on the neighborhood.', minAge: 11, maxAge: 25, cond: noCareer,
+  { id: 'graffiti', label: 'Tag a wall', desc: 'Paint graffiti on a wall.', minAge: 11, maxAge: 25, cond: noCareer,
     o: { difficulty: 35, gain: 3, fun: 3, label: 'Vandalism', serious: true, win: 'Your tag is all over the train yard now.', lose: 'A patrol car rolled up while the paint was still wet.' } },
-  { id: 'shoplift', label: 'Shoplift', desc: 'Lift something you can resell.', minAge: 13, cond: noCareer,
+  { id: 'shoplift', label: 'Shoplift', desc: 'Steal something you can sell.', minAge: 13, cond: noCareer,
     o: { difficulty: 40, gain: 3, money: [30, 220], karma: 2, label: 'Shoplifting', serious: true, win: c => `You lifted electronics and flipped them for ${fmtMoney(c)}.`, lose: 'Store security tackled you in the parking lot.' } },
-  { id: 'pickpocket', label: 'Pickpocket', desc: 'Light fingers in a crowd.', minAge: 13, cond: noCareer,
+  { id: 'pickpocket', label: 'Pickpocket', desc: 'Steal a wallet in a crowd.', minAge: 13, cond: noCareer,
     o: { difficulty: 45, gain: 4, money: [20, 180], karma: 3, label: 'Pickpocketing', serious: true, win: c => `You worked the crowd downtown and came away with ${fmtMoney(c)}.`, lose: 'Your mark felt your hand in their pocket and screamed for help.' } },
-  { id: 'street_fight', label: 'Pick a fight', desc: 'Earn some respect the hard way.', minAge: 13, maxAge: 35, cond: noCareer,
+  { id: 'street_fight', label: 'Pick a fight', desc: 'Get respect, and perhaps get hurt.', minAge: 13, maxAge: 35, cond: noCareer,
     run: s => { if (statCheck(s.person.stats.fitness, 50, 'fitness')) { adjust(s, { crime: 3, karma: -2, happiness: 3 }); return 'You won the fight. People on the block look at you differently now.'; } adjust(s, { health: -8, crime: 1 }); return 'You lost the fight and limped home with a black eye.'; } },
-  { id: 'joyride', label: 'Steal a car for a joyride', desc: 'Fast, loud and very illegal.', minAge: 15, maxAge: 30, cond: noCareer,
+  { id: 'joyride', label: 'Steal a car for a joyride', desc: 'Exciting, and a serious crime.', minAge: 15, maxAge: 30, cond: noCareer,
     o: { difficulty: 55, gain: 6, fun: 8, karma: 3, label: 'Car theft', serious: true, win: 'You hotwired a sports car and tore across town before ditching it.', lose: 'You crashed into a fire hydrant two blocks away.' } },
-  { id: 'errands', label: 'Run errands for a local crew', desc: 'Deliver packages. Ask no questions.', minAge: 14, cond: noCareer,
+  { id: 'errands', label: 'Run errands for a local crew', desc: 'Deliver packages for criminals.', minAge: 14, cond: noCareer,
     run: s => { s.person.flags.crewContact = true; return attemptMischief(s, { difficulty: 40, gain: 5, money: [100, 450], karma: 2, label: 'Drug running', serious: true, win: c => `You ran packages across town for ${fmtMoney(c)}. The crew noticed you.`, lose: 'Police stopped you with a package you could not explain.' }); } }
 ];
 
@@ -114,9 +114,9 @@ function yearPrison(s) {
 const PRISON_ACTIVITIES = [
   { id: 'behave', label: 'Keep your head down', desc: 'Good behavior might shorten your sentence.',
     run: s => { adjust(s, { karma: 2 }); if (s.person.prison.yearsLeft > 1 && chance(0.35)) { s.person.prison.yearsLeft--; return 'The parole board noticed your good behavior and cut a year off your sentence.'; } return 'You kept your head down and stayed out of trouble.'; } },
-  { id: 'prison_job', label: 'Work in the prison kitchen', desc: 'Pennies an hour, but it passes the time.',
+  { id: 'prison_job', label: 'Work in the prison kitchen', desc: 'Very low pay. Keeps you busy.',
     run: s => { adjust(s, { money: rand(80, 300), stress: -2 }); return 'You worked shifts in the kitchen.'; } },
-  { id: 'yard_fight', label: 'Fight in the yard', desc: 'Respect inside comes at a price.',
+  { id: 'yard_fight', label: 'Fight in the yard', desc: 'Get respect, and perhaps get hurt.',
     run: s => { if (statCheck(s.person.stats.fitness, 55, 'fitness')) { adjust(s, { crime: 4, karma: -3 }); return 'You won a fight in the yard. Nobody messes with you now.'; } adjust(s, { health: -12, crime: 1 }); return 'You lost a fight in the yard and spent a week in the infirmary.'; } },
   { id: 'escape', label: 'Attempt an escape', desc: 'If it fails, you get more time.',
     run: s => { const p = s.person; if (statCheck(p.stats.crime + p.stats.smarts / 3, 85, 'crime')) { p.prison = null; recordOffense(s, 'escaping from prison', 2); addLawHeat(s, 40); adjust(s, { happiness: 15, crime: 8 }); return 'You slipped out during a laundry run. You are free, and wanted.'; } p.prison.yearsLeft += 2; p.prison.total += 2; adjust(s, { health: -5, happiness: -8 }); return 'The guards caught you at the fence. Two years were added to your sentence.'; } }

@@ -121,7 +121,7 @@ registerAct('slot_load', (s, n) => {
   return null;
 });
 registerPopup('journal', s => ({
-  title: 'Your journal', icon: '📖', text: 'Write anything. Nothing here changes the game.',
+  title: 'Your journal', icon: '📖', text: 'Your own notes. They do not change the game.',
   html: `<textarea id="journal-text" rows="9" maxlength="6000" placeholder="Dear me...">${esc(s.journal || '')}</textarea>`,
   options: [{ label: 'Save', icon: '✅', act: 'journal_save' }]
 }));

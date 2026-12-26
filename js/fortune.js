@@ -19,10 +19,10 @@ const SHIELDS = ['#2f6b4f', '#7a2e3a', '#2f4a7a', '#5b3f7a', '#8a5a1f', '#2c2f33
 const SIGNS = ['🦊', '🦉', '🐻', '🦌', '🐝', '🌳', '⚓', '🗝️', '🌾', '⭐'];
 const MOTTOES = ['We remember', 'Still here', 'Quietly, then all at once', 'Nothing wasted', 'Ask our neighbours', 'Bread first', 'The door is open', 'Never on a Sunday'];
 const GIVING = {
-  hospital: { label: 'The hospital', icon: '🏥', desc: 'Beds, and somebody to stand beside them.', done: 'You are in better health for it. So is everybody.' },
-  school: { label: 'The schools', icon: '🏫', desc: 'Roofs, books, a music teacher.', done: 'Children in the family start with sharper minds.' },
-  art: { label: 'The museum', icon: '🖼️', desc: 'So that it is free on Sundays.', done: 'People are a little happier, and so are you.' },
-  streets: { label: 'The poor side of town', icon: '🥣', desc: 'Soup, heating, nobody asking why.', done: 'Your karma grows, every year.' }
+  hospital: { label: 'The hospital', icon: '🏥', desc: 'More beds and nurses.', done: 'You are in better health for it. So is everybody.' },
+  school: { label: 'The schools', icon: '🏫', desc: 'Better buildings, books and teachers.', done: 'Children in the family start with sharper minds.' },
+  art: { label: 'The museum', icon: '🖼️', desc: 'Free entry for everybody.', done: 'People are a little happier, and so are you.' },
+  streets: { label: 'The poor side of town', icon: '🥣', desc: 'Food and heating for people in need.', done: 'Your karma grows, every year.' }
 };
 const BOARDS = {
   bank: { label: 'The bank', icon: '🏦', perk: 'Half a percent off your mortgages and loans.' },
@@ -141,12 +141,12 @@ registerPopup('house_office', s => {
   const h = s.house;
   if (!h) return null;
   const p = s.person;
-  if (!h.office) return { title: 'The family office', icon: '🏛️', text: 'A quiet floor with a good carpet, where the money works and you do not.', options: [{ label: 'Open it', icon: '🔑', fx: [['$250,000', 'cost']], act: 'office_open', locked: houseTier(s) < 2 ? 'Needs standing of 350.' : p.money < 250000 ? `Needs $250,000. You have ${fmtMoney(p.money)}.` : null }] };
+  if (!h.office) return { title: 'The family office', icon: '🏛️', text: 'Your own team that invests the family\'s money.', options: [{ label: 'Open it', icon: '🔑', fx: [['$250,000', 'cost']], act: 'office_open', locked: houseTier(s) < 2 ? 'Needs standing of 350.' : p.money < 250000 ? `Needs $250,000. You have ${fmtMoney(p.money)}.` : null }] };
   const o = h.office;
   const opt = [];
   opt.push({ label: 'Put that in', icon: '📥', act: 'office_typed', args: ['in'], locked: houseOnce(s, 'office') || (p.money < 1000 ? 'You have nothing to put in.' : null) }, { label: 'Take that out', icon: '📤', desc: 'At most a fifth of it a year.', act: 'office_typed', args: ['out'], locked: houseOnce(s, 'office') || (o.money < 5000 ? 'There is nothing to take.' : null) });
   for (const f of [0.25, 0.6]) { const v = Math.floor(p.money * f / 1000) * 1000; opt.push({ label: `Put in ${fmtMoney(v)}`, icon: '📥', act: 'office_move', args: [v], locked: houseOnce(s, 'office') || (v < 1000 ? 'You have nothing to put in.' : null) }); }
-  { const v = Math.floor(o.money * 0.2 / 1000) * 1000; opt.push({ label: `Take out ${fmtMoney(v)}`, icon: '📤', desc: 'The council will notice.', act: 'office_move', args: [-v], locked: houseOnce(s, 'office') || (v < 1000 ? 'There is not enough in it.' : null) }); }
+  { const v = Math.floor(o.money * 0.2 / 1000) * 1000; opt.push({ label: `Take out ${fmtMoney(v)}`, icon: '📤', desc: 'Lowers the standing of the House.', act: 'office_move', args: [-v], locked: houseOnce(s, 'office') || (v < 1000 ? 'There is not enough in it.' : null) }); }
   for (const [id, x] of Object.entries(OFFICE_STYLES)) opt.push({ label: x[0], icon: { careful: '🐢', balanced: '⚖️', bold: '🐎' }[id], desc: x[3], fx: [[`About ${Math.round(x[1] * 1000) / 10}% a year`], [`Swings of ${Math.round(x[2] * 100)}%`, 'down']], act: 'office_style', args: [id], locked: o.style === id ? 'The way it runs now.' : null });
   opt.push({ label: 'Change the adviser', icon: '🕴️', desc: ADVISERS[o.adviser][0], act: 'popup_open', args: ['house_adviser'] });
   for (const v of [0, 0.02, 0.05]) opt.push({ label: v ? `Pay the family ${Math.round(v * 100)}% a year` : 'Pay the family nothing', icon: '💌', desc: v ? 'Half comes to you. The rest keeps everybody friendly.' : 'It grows faster. Christmas is colder.', act: 'office_pay', args: [v], locked: o.allowance === v ? 'The rule now.' : null });
@@ -162,11 +162,11 @@ registerAct('office_adviser', (s, id) => { if (!s.house || !s.house.office || !A
 /* ---------------- The season ---------------- */
 
 const SEASON = [['opera', 'The opera', '🎭', 'Four hours. Everybody dies, singing.', 'creative'], ['regatta', 'The regatta', '⛵', 'Boats, hats, and wind.', 'fitness'], ['ball', 'The winter ball', '💃', 'Every eye in the room, and yours.', 'looks'], ['dinner', 'The governor\'s dinner', '🍽️', 'Eleven courses and one real question.', 'smarts']];
-registerPopup('house_season', s => ({ title: 'The season', icon: '🎩', text: 'Four evenings a year when it matters who was standing next to whom.', options: SEASON.flatMap(([id, label, icon, desc, stat]) => {
+registerPopup('house_season', s => ({ title: 'The season', icon: '🎩', text: 'Four events a year where rich families meet. They raise your standing.', options: SEASON.flatMap(([id, label, icon, desc, stat]) => {
   const cost = Math.max(40000, Math.round(netWorth(s) * 0.002 / 1000) * 1000);
   const lock = houseTier(s) < 1 ? 'You are not invited. Standing of 150 first.' : houseOnce(s, 'season_' + id);
   return [{ label, icon, desc: `${desc} ${{ creative: 'Creative', fitness: 'Fitness', looks: 'Looks', smarts: 'Smarts' }[stat]} helps.`, fx: [['$2,000', 'cost']], act: 'season_go', args: [id, false, 2000], locked: lock || (s.person.money < 2000 ? 'Needs $2,000.' : null) },
-    ...(houseTier(s) >= 2 ? [{ label: `Host ${label.toLowerCase()}`, icon, desc: 'Your name on the card. Your fault if the soup is cold.', fx: [[fmtMoney(cost), 'cost']], act: 'season_go', args: [id, true, cost], locked: lock || (s.person.money < cost ? `Needs ${fmtMoney(cost)}. You have ${fmtMoney(s.person.money)}.` : null) }] : [])];
+    ...(houseTier(s) >= 2 ? [{ label: `Host ${label.toLowerCase()}`, icon, desc: 'If it goes well, your standing rises.', fx: [[fmtMoney(cost), 'cost']], act: 'season_go', args: [id, true, cost], locked: lock || (s.person.money < cost ? `Needs ${fmtMoney(cost)}. You have ${fmtMoney(s.person.money)}.` : null) }] : [])];
 }) }));
 registerAct('season_go', (s, id, host, cost) => {
   const e = SEASON.find(x => x[0] === id);
@@ -184,12 +184,12 @@ registerAct('season_go', (s, id, host, cost) => {
 /* ---------------- In the dark ---------------- */
 
 const DARK_DEEDS = [
-  ['message', 'Send a message', '🐟', 'One fish, wrapped in one newspaper.', 40, 0, { dread: 22, heat: 9, karma: -6 }, 'They have moved. They left the kettle on.'],
-  ['protect', 'Look after a street', '🏮', 'Nobody steals there now. Nobody dares.', 45, 60000, { dread: 14, heat: 4, karma: 1, deeds: 3 }, 'An old woman kissed your hand. A shopkeeper counted his fingers.'],
-  ['judge', 'Have dinner with a judge', '⚖️', 'He did not see the envelope. He has it, but he did not see it.', 50, 150000, { dread: 16, heat: 6, karma: -5 }, 'He recommends the fish. He says that you should never worry about anything.'],
-  ['peace', 'Sit down with the other families', '🍷', 'Everybody faces the door.', 60, 40000, { dread: 26, heat: 7, karma: -2 }, 'Three hours, eleven bottles, one map. There is a line on the map now.']
+  ['message', 'Send a message', '🐟', 'Threaten somebody who is in your way.', 40, 0, { dread: 22, heat: 9, karma: -6 }, 'They have moved. They left the kettle on.'],
+  ['protect', 'Look after a street', '🏮', 'Your people keep a street safe. They pay in respect.', 45, 60000, { dread: 14, heat: 4, karma: 1, deeds: 3 }, 'An old woman kissed your hand. A shopkeeper counted his fingers.'],
+  ['judge', 'Have dinner with a judge', '⚖️', 'Pay a judge to be your friend.', 50, 150000, { dread: 16, heat: 6, karma: -5 }, 'He recommends the fish. He says that you should never worry about anything.'],
+  ['peace', 'Sit down with the other families', '🍷', 'Make peace with other crime families.', 60, 40000, { dread: 26, heat: 7, karma: -2 }, 'Three hours, eleven bottles, one map. There is a line on the map now.']
 ];
-registerPopup('house_dark', s => ({ title: 'The other ledger', icon: '🕶️', text: 'Being feared opens doors too. It closes some of the first kind.', options: DARK_DEEDS.map(d => ({ label: d[1], icon: d[2], desc: d[3], fx: [[`Feared +${d[6].dread}`], [`Heat +${d[6].heat}`, 'down'], ...(d[5] ? [[fmtMoney(d[5]), 'cost']] : [])], act: 'dark_do', args: [d[0]], locked: houseOnce(s, 'dark_' + d[0]) || (s.person.stats.crime < d[4] ? `Needs Street Smarts of ${d[4]}. Yours is ${Math.round(s.person.stats.crime)}.` : s.person.money < d[5] ? `Needs ${fmtMoney(d[5])}. You have ${fmtMoney(s.person.money)}.` : null) })) }));
+registerPopup('house_dark', s => ({ title: 'Dark deeds', icon: '🕶️', text: 'Crimes that make people fear your family. They hurt your good name.', options: DARK_DEEDS.map(d => ({ label: d[1], icon: d[2], desc: d[3], fx: [[`Feared +${d[6].dread}`], [`Heat +${d[6].heat}`, 'down'], ...(d[5] ? [[fmtMoney(d[5]), 'cost']] : [])], act: 'dark_do', args: [d[0]], locked: houseOnce(s, 'dark_' + d[0]) || (s.person.stats.crime < d[4] ? `Needs Street Smarts of ${d[4]}. Yours is ${Math.round(s.person.stats.crime)}.` : s.person.money < d[5] ? `Needs ${fmtMoney(d[5])}. You have ${fmtMoney(s.person.money)}.` : null) })) }));
 registerAct('dark_do', (s, id) => {
   const d = DARK_DEEDS.find(x => x[0] === id);
   if (!d || !s.house || usedThisYear(s, 'house_dark_' + id) || s.person.stats.crime < d[4] || s.person.money < d[5]) return null;
@@ -339,7 +339,7 @@ function renderHouse() {
     <div class="card"><h2>Standing</h2>${ladder(HOUSE_TIERS, h.standing, 'fill-good')}</div>
     ${dark ? `<div class="card"><h2>Feared</h2>${ladder(FEAR_TIERS, h.feared, 'fill-bad')}<div class="small muted">${['', 'Shopkeepers know the name.', 'People forget what they saw: heat fades faster.', 'Judges listen when you are in court.', 'The city asks before it does anything.'][fearTier(G)]}</div></div>` : ''}
     <div class="card"><h2>The family</h2>${kvRow('Seat', seat ? esc(seat.name) : 'None chosen')}${kvRow('Rich list', `Number ${rank}`)}${kvRow('Council', h.council >= 65 ? 'Fond of you' : h.council >= 35 ? 'Patient' : 'Meeting without you')}${h.feud ? kvRow('Feud', `With the ${h.feud.with}s`) : ''}${h.allied.length ? kvRow('Friends', [...new Set(h.allied)].slice(-3).join(', ')) : ''}
-      <div class="opts" style="margin-top:10px">${op('The season', '🎩', 'Four evenings a year.', 'house_season')}${op('What the next one starts with', '🎁', `${h.perks.length} of ${perkSlots(G)} chosen.`, 'house_perks')}${dark ? op('The other ledger', '🕶️', 'Things done after dark.', 'house_dark') : ''}${op('The rich list', '📜', 'Twenty other families.', 'house_rich')}${op('Crest and seat', '🛡️', 'Colours, animal, address.', 'house_look')}</div></div>`;
+      <div class="opts" style="margin-top:10px">${op('The season', '🎩', 'Four evenings a year.', 'house_season')}${op('What the next one starts with', '🎁', `${h.perks.length} of ${perkSlots(G)} chosen.`, 'house_perks')}${dark ? op('Dark deeds', '🕶️', 'Crimes that make people fear your family.', 'house_dark') : ''}${op('The rich list', '📜', 'Compare yourself with twenty other families.', 'house_rich')}${op('Crest and seat', '🛡️', 'Colours, animal, address.', 'house_look')}</div></div>`;
 }
 function renderGiving() {
   const h = G.house;

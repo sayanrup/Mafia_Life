@@ -259,11 +259,11 @@ registerAct('intern', (s, id) => {
 const WORK_ACTIONS = {
   hard: { label: 'Work harder', desc: 'More output, more progress, more strain.', fx: [['Output +'], ['Stress +6', 'down']],
     run: (s, j) => { j.performance = clamp(j.performance + rand(8, 14), 0, 100); j.progress = clamp(j.progress + 12, 0, 100); j.burnout = clamp(j.burnout + 10, 0, 100); adjust(s, { stress: 6 }); return pick(['You were first in and last out. The cleaner knows your birthday.', 'You carried the project over the line and then carried its boxes.']); } },
-  coast: { label: 'Take it easy', desc: 'Do the job and go home.', fx: [['Stress -8'], ['Output -6', 'down']],
+  coast: { label: 'Take it easy', desc: 'Less stress, slower progress.', fx: [['Stress -8'], ['Output -6', 'down']],
     run: (s, j) => { j.performance = clamp(j.performance - 6, 0, 100); j.burnout = clamp(j.burnout - 20, 0, 100); adjust(s, { stress: -8, happiness: 3 }); return 'You left at five, every day, in daylight.'; } },
   learn: { label: 'Learn a new skill', desc: 'Pay for a course that helps the next promotion.', cost: 1500, fx: [['Progress +15'], ['Smarts +']],
     run: (s, j) => { j.progress = clamp(j.progress + 15, 0, 100); adjust(s, { smarts: 2 }); return 'You came back with a folder, a badge and two useful ideas.'; } },
-  boss: { label: 'Lunch with the boss', desc: 'Gets you noticed, for better or worse.', fx: [['Boss +']],
+  boss: { label: 'Lunch with the boss', desc: 'They may like you more, or less.', fx: [['Boss +']],
     run: (s, j) => { const ok = statCheck((s.person.stats.looks + s.person.stats.smarts) / 2, 45, 'looks'); j.bond = clamp(j.bond + (ok ? 12 : -6), 0, 100); return ok ? 'You talked about sailing. You have never been on a boat.' : 'You had the soup. It was not a day for soup.'; } }
 };
 
@@ -344,7 +344,7 @@ registerPopup('raise', s => {
     title: 'Ask for a raise', text: `You earn ${fmtMoney(jobSalary(j))} a year. How do you open?`,
     options: [
       { label: 'With results', desc: 'Best when your output is high.', act: 'raise_ask', args: ['results'], locked: used },
-      { label: 'With the market', desc: 'Best in good times, and if you did your homework.', act: 'raise_ask', args: ['market'], locked: used },
+      { label: 'With the market', desc: 'Best when the economy is good.', act: 'raise_ask', args: ['market'], locked: used },
       { label: 'With loyalty', desc: 'Best after five years or more.', act: 'raise_ask', args: ['loyalty'], locked: used }
     ]
   };
@@ -375,7 +375,7 @@ registerAct('raise_done', (s, pct, pushy) => {
 
 registerPopup('hours', s => !s.person.job ? null : ({
   title: 'Change how you work',
-  options: [['office', 'In the office', 'Boss notices you more.'], ['home', 'From home', 'Less stress, slower promotion.'], ['four', 'Four-day week', '8% less pay, much less stress.'], ['half', 'Half days', 'Half the pay. Your children see you in daylight.']].map(([id, label, desc]) =>
+  options: [['office', 'In the office', 'Boss notices you more.'], ['home', 'From home', 'Less stress, slower promotion.'], ['four', 'Four-day week', '8% less pay, much less stress.'], ['half', 'Half days', 'Half the pay, much more free time.']].map(([id, label, desc]) =>
     ({ label, desc, act: 'hours_set', args: [id], locked: s.person.job && s.person.job.hours === id ? 'This is what you do now.' : usedThisYear(s, 'work_hours') ? 'You asked this year.' : null }))
 }));
 registerAct('hours_set', (s, id) => {
@@ -388,7 +388,7 @@ registerAct('hours_set', (s, id) => {
 });
 registerPopup('pension', s => !s.person.job ? null : ({
   title: 'Workplace pension', text: `Pot: ${fmtMoney(s.person.pensionPot || 0)}. Your employer adds 3%, and it grows about 5% a year. You draw on it when you retire.`,
-  options: [0, 3, 5, 8, 15].map(p => ({ label: p ? `Pay in ${p}%` : 'Opt out', desc: p ? `${fmtMoney(jobSalary(s.person.job) * p / 100)} a year from your pay.` : 'You lose the employer money too.', act: 'pension_set', args: [p], locked: s.person.job.pension === p ? 'Your choice now.' : null }))
+  options: [0, 3, 5, 8, 15].map(p => ({ label: p ? `Pay in ${p}%` : 'Opt out', desc: p ? `${fmtMoney(jobSalary(s.person.job) * p / 100)} a year from your pay.` : 'Keep all of your pay. Your employer pays nothing either.', act: 'pension_set', args: [p], locked: s.person.job.pension === p ? 'Your choice now.' : null }))
 }));
 registerAct('pension_set', (s, p) => { if (s.person.job) s.person.job.pension = p; return { popup: 'pension' }; });
 
@@ -396,9 +396,9 @@ registerPopup('colleague', (s, i) => {
   const c = s.person.job && s.person.job.team[i];
   if (!c) return null;
   const used = usedThisYear(s, 'team_' + i) ? 'You had your moment this year.' : null;
-  const o = [{ label: 'Buy them a coffee', desc: 'Small, and it adds up.', act: 'team', args: [i, 'coffee'], locked: used }];
-  if (c.role === 'mentor') o.push({ label: 'Ask for advice', desc: 'They have made all the mistakes already.', act: 'team', args: [i, 'advice'], locked: used });
-  if (c.role === 'rival') o.push({ label: 'Clear the air', desc: 'It could go either way.', act: 'team', args: [i, 'truce'], locked: used }, { label: 'Undermine them', desc: 'Quietly. It works until it does not.', act: 'team', args: [i, 'undermine'], locked: used });
+  const o = [{ label: 'Buy them a coffee', desc: 'They like you a little more.', act: 'team', args: [i, 'coffee'], locked: used }];
+  if (c.role === 'mentor') o.push({ label: 'Ask for advice', desc: 'Learn from their experience.', act: 'team', args: [i, 'advice'], locked: used });
+  if (c.role === 'rival') o.push({ label: 'Clear the air', desc: 'It could go either way.', act: 'team', args: [i, 'truce'], locked: used }, { label: 'Undermine them', desc: 'Helps your career, harms karma, and may come out.', act: 'team', args: [i, 'undermine'], locked: used });
   if (c.role === 'ally') o.push({ label: 'Cover for each other', desc: 'You both get more done.', act: 'team', args: [i, 'cover'], locked: used });
   if (c.bond >= 70 && c.role !== 'rival') o.push({ label: 'See them outside work', desc: 'They become a friend.', act: 'team', args: [i, 'friend'], locked: used });
   return { title: `${c.first} ${c.last}`, text: `${TEAM_ROLES[c.role]}. Bond ${Math.round(c.bond)}.`, meter: c.bond || 1, options: o };
@@ -455,7 +455,7 @@ function quitJob(s, how) {
   log(s, `You left your job as ${t}.`, 'career');
   return { ok: true, text };
 }
-registerPopup('quit', () => ({ title: 'Leave your job?', options: [{ label: 'Give notice', desc: 'Politely, with a cake.', act: 'quit', args: ['notice'] }, { label: 'Walk out', desc: 'Loudly. It will feel wonderful for a week.', act: 'quit', args: ['loud'] }], close: 'Stay' }));
+registerPopup('quit', () => ({ title: 'Leave your job?', options: [{ label: 'Give notice', desc: 'Leave on good terms.', act: 'quit', args: ['notice'] }, { label: 'Walk out', desc: 'Leave at once. Bad for your name.', act: 'quit', args: ['loud'] }], close: 'Stay' }));
 registerAct('quit', (s, how) => quitJob(s, how));
 registerAct('retire', s => {
   const p = s.person;
@@ -584,8 +584,8 @@ function renderMyWork() {
       ${typeof renderSpecialism === 'function' && !j.partTime ? renderSpecialism(G) : ''}
       <div class="card"><h2>This year at work</h2><div class="opts">${Object.entries(WORK_ACTIONS).map(([id, a]) => act(id, a)).join('')}
         ${j.partTime ? '' : optionButton({ label: 'Ask for promotion', desc: `Progress ${Math.round(j.progress)} of 100.`, act: 'popup_open', args: ['promotion'] })}
-        ${optionButton({ label: 'Ask for a raise', desc: 'Pick your argument.', act: 'popup_open', args: ['raise'] })}
-        ${optionButton({ label: TEMPTATIONS[c.field], desc: 'Pays well. Ends jobs, and worse.', fx: [['Heat', 'down']], act: 'tempt', args: [], locked: usedThisYear(G, 'work_tempt') ? 'Done this year.' : null })}</div></div>
+        ${optionButton({ label: 'Ask for a raise', desc: 'Choose how to ask.', act: 'popup_open', args: ['raise'] })}
+        ${optionButton({ label: TEMPTATIONS[c.field], desc: 'Pays well. You can lose your job and go to court.', fx: [['Heat', 'down']], act: 'tempt', args: [], locked: usedThisYear(G, 'work_tempt') ? 'Done this year.' : null })}</div></div>
       <div class="card"><h2>People at work</h2>${j.chief ? `<button class="person" ${actAttr('popup_open', 'chief')}><span class="avatar">${renderAvatar({ skin: hashId(j.chief.first + j.chief.last) % 6, hair: hashId(j.chief.last) % 6, style: hashId(j.chief.first) % 6 }, 54, 3)}</span><span class="person-info"><span class="item-title">${esc(j.chief.first)} ${esc(j.chief.last)}</span><span class="muted small" style="display:block">Your boss. ${CHIEFS[j.chief.nature].label}. Thinks ${j.bond >= 65 ? 'well' : j.bond >= 40 ? 'something' : 'the worst'} of you.</span></span></button>` : ''}${j.team.map((t, i) => `<button class="person" ${actAttr('popup_open', 'colleague', i)}><span class="avatar">${renderAvatar({ skin: hashId(t.first + t.last) % 6, hair: hashId(t.last) % 6, style: hashId(t.first) % 6 }, 38, i)}</span>
         <span class="person-info"><span class="item-title">${esc(t.first)} ${esc(t.last)}</span><span class="muted small" style="display:block">${TEAM_ROLES[t.role]}, bond ${Math.round(t.bond)}</span></span></button>`).join('')}</div>
       <div class="card"><h2>Terms</h2>${j.partTime ? '' : kv('Pension', `${j.pension}% (pot ${fmtMoney(p.pensionPot)})`)}${kv('Hours', { office: 'In the office', home: 'From home', four: 'Four-day week', half: 'Half days' }[j.hours])}

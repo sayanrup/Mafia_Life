@@ -24,9 +24,9 @@ const MORE_ACTIVITIES = [
     run: s => { const p = s.person; p.flags.languages = (p.flags.languages || 0) + 1; adjust(s, { smarts: rand(3, 5), happiness: 2 }); return `You took a ${pick(['Spanish', 'Japanese', 'French', 'Arabic', 'Portuguese', 'Mandarin'])} class.`; } },
 
   /* ---------- Exercise ---------- */
-  { id: 'playground', group: 'Exercise', label: 'Climb everything in the park', desc: 'Free. Fitness and happiness.', minAge: 3, maxAge: 12,
+  { id: 'playground', group: 'Exercise', label: 'Play in the park', desc: 'Free. Fitness and happiness.', minAge: 3, maxAge: 12,
     run: s => { adjust(s, { fitness: rand(2, 3), happiness: 3 }); return 'You got to the top. Getting down took a grown-up, and a ladder.'; } },
-  { id: 'dance', group: 'Exercise', label: 'Dance in the kitchen', desc: 'Free. Happiness, and a little Fitness.', minAge: 3,
+  { id: 'dance', group: 'Exercise', label: 'Dance at home', desc: 'Free. Happiness, and a little Fitness.', minAge: 3,
     run: s => { adjust(s, { fitness: 1, happiness: 4, stress: -3 }); return 'Somebody was watching from the door. They joined in.'; } },
   { id: 'bike', group: 'Exercise', label: 'Ride your bike', desc: 'Free. Fitness, and somewhere to go.', minAge: 5,
     run: s => { adjust(s, { fitness: rand(2, 3), happiness: 2, health: 1 }); return 'You went right to the edge of the map, and had a sandwich, and came back.'; } },
@@ -60,7 +60,7 @@ const MORE_ACTIVITIES = [
   /* ---------- Socialise ---------- */
   { id: 'hang_out', group: 'Socialise', label: 'Hang out with friends', desc: 'Happiness, and a closer friendship.', minAge: 6, cond: s => livingPeople(s, 'friend').length > 0,
     run: s => { const f = randomFriend(s); adjustCloseness(f, rand(6, 12)); adjust(s, { happiness: 3 }); return `You spent a lot of time with ${f.first} this year.`; } },
-  { id: 'house_party', group: 'Socialise', label: 'Throw a house party', desc: 'Great time or total disaster.', minAge: 13, maxAge: 17,
+  { id: 'house_party', group: 'Socialise', label: 'Throw a house party', desc: 'Can go very well or very badly.', minAge: 13, maxAge: 17,
     run: s => { if (chance(0.6)) { adjust(s, { happiness: 8 }); return 'You threw a legendary party while your parents were away.'; } parents(s).forEach(n => adjustCloseness(n, -6)); adjust(s, { health: -3, stress: 4 }); return 'The party got out of hand. Your parents came home early.'; } },
   { id: 'night_out', group: 'Socialise', label: 'Night out', desc: 'Bars and clubs. Maybe romance. $100.', minAge: 18, cost: () => 100,
     run: s => { adjust(s, { happiness: 5, stress: -3 }); if (!courtBlocker(s) && s.person.prospects.length < MAX_PROSPECTS && chance(0.35)) { const q = newProspect(s, 'at a bar'); s.person.prospects.push(q); return `You met ${q.first} at a bar, and talked until the chairs were on the tables. Look under Love.`; } return 'You had a great night out on the town.'; } },

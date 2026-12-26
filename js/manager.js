@@ -11,10 +11,10 @@
 
 // weights: what each effect is worth to somebody with this in mind. reserve: share of a year's costs left alone.
 const VISIONS = {
-  growth: { label: 'Growth', icon: '🚀', keep: 100, ads: 'big', reserve: 0.12, desc: 'Bigger every year. All of the profit goes back in, and so does some of your sleep.', w: { s: 1, b: 5, f: 1, q: 0.7, m: 0.3, c: -2, cash: 0.5, bank: 0.7, karma: 0.2, worker: 0.1 } },
+  growth: { label: 'Growth', icon: '🚀', keep: 100, ads: 'big', reserve: 0.12, desc: 'Grow as fast as possible. All of the profit stays in the business.', w: { s: 1, b: 5, f: 1, q: 0.7, m: 0.3, c: -2, cash: 0.5, bank: 0.7, karma: 0.2, worker: 0.1 } },
   steady: { label: 'Steady', icon: '⚓', keep: 50, ads: 'small', reserve: 0.3, desc: 'Good work, happy staff, low costs. Half of the profit comes to you.', w: { s: 0.5, b: 3, f: 0.4, q: 1.1, m: 1, c: -4.5, cash: 0.8, bank: 1.2, karma: 0.5, worker: 0.3 } },
-  ipo: { label: 'Ready for an IPO', icon: '🔔', keep: 75, ads: 'big', reserve: 0.15, desc: 'Known, tidy and profitable. The books, the board, the bank and the roadshow, one after the other.', w: { s: 0.8, b: 4, f: 1.3, q: 1, m: 0.4, c: -3, cash: 0.4, bank: 1, karma: 0.4, worker: 0.1 } },
-  own: { label: 'I decide everything', icon: '✋', keep: null, desc: 'They open the door, and close it. The rest is for you.' }
+  ipo: { label: 'Ready for an IPO', icon: '🔔', keep: 75, ads: 'big', reserve: 0.15, desc: 'Prepares the business to sell shares on the stock market.', w: { s: 0.8, b: 4, f: 1.3, q: 1, m: 0.4, c: -3, cash: 0.4, bank: 1, karma: 0.4, worker: 0.1 } },
+  own: { label: 'I decide everything', icon: '✋', keep: null, desc: 'The manager only runs the day. You do everything else.' }
 };
 const visionOf = b => (b && managerOf(b) ? (VISIONS[b.vision] ? b.vision : 'steady') : null);
 const runsItself = b => { if (boardRuns(b)) return true; const v = visionOf(b); return !!v && v !== 'own'; };

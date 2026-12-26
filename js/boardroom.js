@@ -53,7 +53,7 @@ registerPopup('sale', (s, id) => {
   const b = x.biz;
   const t = BIZ_BY_ID[b.type];
   const mine = foldInto(s, x);
-  const o = [{ label: 'Look at the books', icon: '🔎', desc: x.looked ? SNAGS[x.snag][0] : 'Two accountants, two days, one cupboard.', fx: x.looked ? [] : [[fmtMoney(x.ask * 0.01), 'cost']], act: 'sale_look', args: [id], locked: x.looked ? SNAGS[x.snag][0] : s.person.money < x.ask * 0.01 ? `Needs ${fmtMoney(x.ask * 0.01)}.` : null }];
+  const o = [{ label: 'Look at the books', icon: '🔎', desc: x.looked ? SNAGS[x.snag][0] : 'Pay accountants to find problems.', fx: x.looked ? [] : [[fmtMoney(x.ask * 0.01), 'cost']], act: 'sale_look', args: [id], locked: x.looked ? SNAGS[x.snag][0] : s.person.money < x.ask * 0.01 ? `Needs ${fmtMoney(x.ask * 0.01)}.` : null }];
   for (const [pct, line] of [[100, 'They will say yes.'], [90, 'They may say yes.'], [78, 'They may ask you to leave.']]) { const v = Math.round(x.ask * pct / 100); o.push({ label: pct === 100 ? 'Pay what they ask' : `Offer ${pct}%`, icon: '🤝', desc: line, fx: [[fmtMoney(v), 'cost']], act: 'sale_offer', args: [id, pct, false], locked: saleBlock(s, x) || (usedThisYear(s, 'sale_' + id) ? 'They have heard your offer.' : s.person.money < v ? `Needs ${fmtMoney(v)}. You have ${fmtMoney(s.person.money)}.` : null) }); }
   if (mine) o.push({ label: `Buy it, and fold it into ${mine.name}`, icon: '🧩', desc: `${foldLevels(mine, b) ? `${mine.name} goes up ${foldLevels(mine, b)} level${foldLevels(mine, b) > 1 ? 's' : ''}` : `${mine.name} sells a little more, for good`}. It does not need a place of its own.`, fx: [[fmtMoney(x.ask), 'cost']], act: 'sale_offer', args: [id, 100, true], locked: saleBlock(s, x, true) || (usedThisYear(s, 'sale_' + id) ? 'They have heard your offer.' : s.person.money < x.ask ? `Needs ${fmtMoney(x.ask)}. You have ${fmtMoney(s.person.money)}.` : null) });
   return { title: b.name, icon: t.icon, text: `${t.name}, open for ${b.years} years. ${x.why}`, html: kvRow('They ask', fmtMoney(x.ask)) + kvRow('Level', b.level) + kvRow('Sales', `${fmtMoney(b.last.sales)} a year`) + kvRow('Profit', `${b.last.profit < 0 ? '-' : ''}${fmtMoney(Math.abs(b.last.profit))} a year`) + statBar('Quality', b.quality) + statBar('Fame', b.fame) + statBar('Staff morale', b.morale) + '<div style="height:8px"></div>', options: o };
@@ -93,10 +93,10 @@ function renderSales(s) {
 
 // [label, icon, share, price x value, years, level, line, yes, no]
 const ROUNDS = {
-  friends: ['Friends and family', '🫶', 5, 1.1, 0, 1, 'They believe in you. That is the frightening part.', 'Your aunt has put in her bathroom money.', 'Your aunt has read the plan. She asked very good questions.'],
-  angel: ['An angel investor', '😇', 12, 1.15, 1, 1, 'She was in your business before you were.', 'She wrote the cheque on her knee, and has rung every Sunday since.', 'She said to come back when it was real.'],
-  venture: ['Venture capital', '🚀', 20, 1.35, 2, 3, 'They wear soft shoes, and would like it to be a hundred times bigger.', 'They have put in the money, and a beanbag.', 'They said that they loved it. It means no.'],
-  equity: ['Private equity', '🧊', 30, 1.2, 4, 4, 'They have never lost money, and never remembered a birthday.', 'A man called Grant now has a desk.', 'Grant did not finish his coffee.']
+  friends: ['Friends and family', '🫶', 5, 1.1, 0, 1, 'A small amount, easy to get.', 'Your aunt has put in her bathroom money.', 'Your aunt has read the plan. She asked very good questions.'],
+  angel: ['An angel investor', '😇', 12, 1.15, 1, 1, 'One rich person with experience.', 'She wrote the cheque on her knee, and has rung every Sunday since.', 'She said to come back when it was real.'],
+  venture: ['Venture capital', '🚀', 20, 1.35, 2, 3, 'A large amount for fast-growing companies.', 'They have put in the money, and a beanbag.', 'They said that they loved it. It means no.'],
+  equity: ['Private equity', '🧊', 30, 1.2, 4, 4, 'The largest amount. They want results.', 'A man called Grant now has a desk.', 'Grant did not finish his coffee.']
 };
 function roundBlock(s, b, k) {
   const r = ROUNDS[k];
@@ -139,9 +139,9 @@ registerAct('round_out', (s, id) => {
 const LEAD_BANKS = { big: ['Goldman Sachs', 7, 32, 'Seven in every hundred. Nine people in very good coats.'], mid: ['HSBC', 5, 22, 'Five in every hundred. One of them remembers your name.'], small: ['A small bank by the river', 2, 10, 'Two in every hundred. He will do it himself, on Sunday.'] };
 // [label, icon, line, cost as a share of sales, readiness, text]
 const PREP = {
-  books: ['Three years of clean books', '📚', 'Auditors. They open every drawer.', 0.015, 24, 'They found nine dollars. They have written four pages about the nine dollars.'],
-  board: ['A proper board', '🪑', 'People who are allowed to tell you that you are wrong.', 0.02, 22, 'One of them told you, within a minute.'],
-  tour: ['The roadshow', '✈️', 'Eleven cities, nine days, one story.', 0.02, 22, 'By the end you believed it as well.']
+  books: ['Three years of clean books', '📚', 'Auditors check your accounts.', 0.015, 24, 'They found nine dollars. They have written four pages about the nine dollars.'],
+  board: ['A proper board', '🪑', 'Experienced people who advise you.', 0.02, 22, 'One of them told you, within a minute.'],
+  tour: ['The roadshow', '✈️', 'Travel to meet investors.', 0.02, 22, 'By the end you believed it as well.']
 };
 function readiness(b) { const q = b.prep || {}; return Math.min(100, Object.keys(PREP).reduce((t, k) => t + (q[k] ? PREP[k][4] : 0), 0) + (q.bank ? LEAD_BANKS[q.bank][2] : 0)); }
 const prepCost = (b, k) => Math.round((b.last ? b.last.sales : bizCosts(b)) * PREP[k][3]);
@@ -186,7 +186,7 @@ const sharePrice = b => Math.round(bizCap(b) / SHARES_OUT * 100) / 100;
 const shareText = b => `$${sharePrice(b).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const PROMISES = { low: ['Promise little', 0, 7, -5, 'About the same as last year. You said it very quietly.'], fair: ['Promise a good year', 0.07, 13, -10, 'A little more than last year.'], bold: ['Promise the moon', 0.2, 24, -22, 'You said a number, and somebody gasped.'] };
 // [label, icon, line]
-const PUB_ACTS = { buyback: ['Buy back shares', '🧲', 'The till buys 5% of the company, and tears it up. You own more of what is left.'], issue: ['Sell new shares', '🖨️', 'One new share for every ten. The till fills, and everybody owns a little less.'], special: ['Pay a special dividend', '🎁', 'A quarter of the till, to everybody who owns a piece.'], sell: ['Sell some of your own', '💼', 'A tenth of what you own. They will notice.'], agm: ['Hold the yearly meeting', '🍪', 'Four hundred people. They come for the biscuits, and one of them has a question.'], analyst: ['Have lunch with the analysts', '🥗', 'They eat very little, and write down everything.'] };
+const PUB_ACTS = { buyback: ['Buy back shares', '🧲', 'The business buys 5% of its own shares. You then own a larger part.'], issue: ['Sell new shares', '🖨️', 'Raises cash. Every owner has a slightly smaller part.'], special: ['Pay a special dividend', '🎁', 'Pays a quarter of the till to all owners.'], sell: ['Sell some of your own', '💼', 'Cash for you. The market may not like it.'], agm: ['Hold the yearly meeting', '🍪', 'Answer the shareholders\' questions.'], analyst: ['Have lunch with the analysts', '🥗', 'Convince them, and the price rises.'] };
 function pubBlock(s, b, k) {
   if (s.person.prison) return 'Not from prison.';
   if (k !== 'sell' && !controls(b)) return `The board decides that. You have ${seatWords(b)}.`;
@@ -333,16 +333,16 @@ registerAct('corp_press', (s, id, k) => {
 /* What the owner can do with it: three a year, each once.
    [label, icon, line, chance, [value %, margin, karma, trend] if it works, if not, text, text] */
 const CORP_MOVES = {
-  product: ['Launch something new', '🎁', 'It has been in a locked room for two years.', 0.55, [9, 0.5, 0, 2], [-5, -0.5, 0, 0], 'There was a queue. There is a picture of the queue, in the lobby.', 'It is back in the locked room.'],
-  research: ['Pay for research', '🔬', 'Nobody will thank you until you have gone.', 0.7, [4, 0, 1, 3], [-2, 0, 0, 0], 'They have made it a third smaller. They would not say what it was.', 'They have learned a great deal about what it is not.'],
-  abroad: ['Open abroad', '🌏', 'Somewhere with nine hundred million people, and different plugs.', 0.5, [12, 0, 0, 2], [-8, -1, 0, -1], 'They love it there. They eat it with a spoon.', 'The name means something. You should have asked about the name.'],
-  cut: ['Cut the costs', '✂️', 'You have a list. It has people on it.', 0.75, [3, 2.5, -6, -1], [-3, 0.5, -7, -2], 'Profits are up. The canteen is very quiet.', 'You have cut the person who knew how it worked.'],
-  train: ['Look after the staff', '🧑‍🏫', 'Training, a nursery, a roof garden.', 0.85, [3, 0.5, 5, 1], [-1, -0.5, 2, 0], 'People have begun to say "we".', 'There are bees in the roof garden.'],
-  brand: ['A very large campaign', '📣', 'It is one word, on a bus, in nineteen countries.', 0.62, [7, -0.5, 0, 1], [-4, -1, 0, 0], 'Children are drawing it.', 'Nobody knows what the word means. Nor do you.'],
-  green: ['Make it clean', '🌱', 'All of it. Even the chimney.', 0.75, [3, -0.5, 8, 1], [-3, -1, 4, 0], 'There is a kingfisher behind the factory.', 'It cost twice as much, and the kingfisher has not come.'],
-  factory: ['Build a new factory', '🏗️', 'You will wear a hat, and hold a spade.', 0.65, [8, 1, 0, 1], [-7, 0, 0, -1], 'It hums. Four thousand people have work.', 'It is on a slope.'],
-  small: ['Buy a small clever rival', '🐟', 'Before it is a large one.', 0.6, [8, 0, -1, 2], [-5, -0.5, 0, 0], 'They have brought a dog, and nine good ideas.', 'The clever ones left on the Monday. You own the dog.'],
-  division: ['Sell off a part of it', '🧱', 'The part that makes the other thing.', 0.8, [-6, 2, 0, 0], [-9, 0.5, 0, 0], 'It is smaller, and it breathes better.', 'It turns out that everything went through that part.']
+  product: ['Launch something new', '🎁', 'A new product. Can be a hit or a failure.', 0.55, [9, 0.5, 0, 2], [-5, -0.5, 0, 0], 'There was a queue. There is a picture of the queue, in the lobby.', 'It is back in the locked room.'],
+  research: ['Pay for research', '🔬', 'Pays off slowly.', 0.7, [4, 0, 1, 3], [-2, 0, 0, 0], 'They have made it a third smaller. They would not say what it was.', 'They have learned a great deal about what it is not.'],
+  abroad: ['Open abroad', '🌏', 'Sell in a new country. High risk, high reward.', 0.5, [12, 0, 0, 2], [-8, -1, 0, -1], 'They love it there. They eat it with a spoon.', 'The name means something. You should have asked about the name.'],
+  cut: ['Cut the costs', '✂️', 'Fire people to raise the profit.', 0.75, [3, 2.5, -6, -1], [-3, 0.5, -7, -2], 'Profits are up. The canteen is very quiet.', 'You have cut the person who knew how it worked.'],
+  train: ['Look after the staff', '🧑‍🏫', 'Better training and working conditions.', 0.85, [3, 0.5, 5, 1], [-1, -0.5, 2, 0], 'People have begun to say "we".', 'There are bees in the roof garden.'],
+  brand: ['A big advertising campaign', '📣', 'Advertise in many countries.', 0.62, [7, -0.5, 0, 1], [-4, -1, 0, 0], 'Children are drawing it.', 'Nobody knows what the word means. Nor do you.'],
+  green: ['Reduce pollution', '🌱', 'Cleaner factories. Better name.', 0.75, [3, -0.5, 8, 1], [-3, -1, 4, 0], 'There is a kingfisher behind the factory.', 'It cost twice as much, and the kingfisher has not come.'],
+  factory: ['Build a new factory', '🏗️', 'Make more. Expensive.', 0.65, [8, 1, 0, 1], [-7, 0, 0, -1], 'It hums. Four thousand people have work.', 'It is on a slope.'],
+  small: ['Buy a small rival', '🐟', 'Get its people and ideas.', 0.6, [8, 0, -1, 2], [-5, -0.5, 0, 0], 'They have brought a dog, and nine good ideas.', 'The clever ones left on the Monday. You own the dog.'],
+  division: ['Sell off a part of it', '🧱', 'Cash now, a smaller company.', 0.8, [-6, 2, 0, 0], [-9, 0.5, 0, 0], 'It is smaller, and it breathes better.', 'It turns out that everything went through that part.']
 };
 const corpLeft = (s, c) => 3 - ((s.groupUsed && s.groupUsed['corp_' + c.id]) || 0);
 registerPopup('corp_moves', (s, id) => { const c = companyById(s, id); if (!c || c.stake <= 50) return null; const n = corpLeft(s, c); return { title: `Run ${c.name}`, icon: '🗂️', text: n > 0 ? `${n} of 3 big things left this year.` : 'That is enough for one year.', options: Object.entries(CORP_MOVES).map(([k, m]) => ({ label: m[0], icon: m[1], desc: `${m[2]} ${oddsWord(m[3])}.`, fx: [[`Value ${m[4][0] > 0 ? '+' : ''}${m[4][0]}%`, m[4][0] < 0 ? 'down' : ''], ...(m[4][1] ? [[`Margin ${m[4][1] > 0 ? '+' : ''}${m[4][1]}`, m[4][1] < 0 ? 'down' : '']] : []), ...(m[4][2] ? [[`Karma ${m[4][2] > 0 ? '+' : ''}${m[4][2]}`, m[4][2] < 0 ? 'down' : '']] : [])], act: 'corp_move', args: [id, k], locked: usedThisYear(s, `cm_${id}_${k}`) ? 'Done this year.' : n <= 0 ? 'Next year.' : null })) }; });
@@ -395,7 +395,7 @@ function corpExtras(s, c) {
     if (c.debt) for (const x of [0.25, 1]) o.push({ label: x === 1 ? 'Pay off what it owes' : 'Pay down a quarter of its debt', icon: '🏦', fx: [[fmtMoney(c.debt * x), 'cost']], act: 'corp_repay', args: [id, x], locked: s.person.money < c.debt * x ? `Needs ${fmtMoney(c.debt * x)}.` : null });
     return o;
   }
-  o.push({ label: 'Look at the books', icon: '🔎', desc: c.looked ? hidText(hidOf(c)) : 'Before you own what is in them.', fx: c.looked ? [] : [[fmtMoney(lookCost(c)), 'cost']], act: 'corp_look', args: [id], locked: c.looked ? hidText(hidOf(c)) : s.person.money < lookCost(c) ? `Needs ${fmtMoney(lookCost(c))}.` : null });
+  o.push({ label: 'Look at the books', icon: '🔎', desc: c.looked ? hidText(hidOf(c)) : 'Find hidden problems before you buy.', fx: c.looked ? [] : [[fmtMoney(lookCost(c)), 'cost']], act: 'corp_look', args: [id], locked: c.looked ? hidText(hidOf(c)) : s.person.money < lookCost(c) ? `Needs ${fmtMoney(lookCost(c))}.` : null });
   o.push({ label: 'Buy it with borrowed money', icon: '🏦', desc: `A third from you. ${c.name} owes the rest.`, fx: [[fmtMoney(lboPrice(c) * 0.35), 'cost']], act: 'corp_lbo', args: [id], locked: lboBlock(s, c) });
   if (c.listed) {
     o.push({ label: `Stand for the board (${c.seats || 0} of your 3)`, icon: '🪑', desc: 'Each seat makes a takeover easier. Two give you a voice.', act: 'corp_seat', args: [id], locked: seatBlock(s, c) });

@@ -22,7 +22,7 @@ const LIFE_GOALS = [
   { id: 'founder', label: 'Build something', desc: 'Grow a business to level 5.', check: s => (s.person.biz || []).some(b => b.level >= 5) },
   { id: 'hit', label: 'Make a hit', desc: 'Have a hit in any hustle.', check: s => s.person.hustles.list.some(h => h.works.some(w => w.result === 'hit' || w.result === 'smash')) },
   { id: 'office', label: 'Hold office', desc: 'Win an election.', check: s => s.person.hustles.list.some(h => h.office >= 0) },
-  { id: 'kingpin', label: 'Run the city', desc: 'Take over every district in your criminal career.', check: s => !!s.person.crime.victoryLogged }
+  { id: 'kingpin', label: 'Run the city', desc: 'Control all eight areas of the town.', check: s => !!s.person.crime.victoryLogged }
 ];
 const LIFE_GOALS_BY_ID = Object.fromEntries(LIFE_GOALS.map(g => [g.id, g]));
 

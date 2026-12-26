@@ -44,6 +44,6 @@ module.exports = async (page, fail) => {
   await page.click('#popup-root .opt >> nth=0');
   if (!(await page.evaluate(() => G.person.biz.length))) fail('founding through clicks');
   await page.click('#popup-root .close');
-  await page.click('.opt:not(:disabled):has-text("Bake in the morning")');
+  await page.click('.opt:not(:disabled):has-text("Bake fresh every morning")');
   if (!await page.$('#popup-root')) fail('an action should show its result');
 };

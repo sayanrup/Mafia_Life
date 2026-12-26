@@ -28,7 +28,7 @@ const BOSS_STYLES = {
 };
 const CORP_PLANS = {
   steady: { label: 'Steady as it goes', grow: 0, pay: 0.5, desc: 'Half of profit comes to the owners.' }, grow: { label: 'Grow', grow: 4, pay: 0.1, desc: 'Almost everything goes back in.' },
-  milk: { label: 'Take the money', grow: -5, pay: 0.95, desc: 'Big dividends. The company shrinks.' }, clean: { label: 'Do it properly', grow: 1, pay: 0.35, desc: 'Fewer scandals, better sleep, karma.' }
+  milk: { label: 'Take the money', grow: -5, pay: 0.95, desc: 'Big dividends. The company shrinks.' }, clean: { label: 'Do it properly', grow: 1, pay: 0.35, desc: 'Honest business. Fewer scandals, better karma.' }
 };
 const CORP_A = ['Gull', 'Harrow', 'Tern', 'Vesper', 'Alder', 'Marlow', 'Quill', 'Orrin', 'Fable', 'Cobalt', 'Saint', 'Linden', 'Rook', 'Ember', 'Hollis', 'Juniper', 'Pike', 'Sable', 'Wren', 'Castor'];
 const CORP_B = { Retail: 'Stores', Food: 'Kitchens', Media: 'Press', Automotive: 'Motors', Property: 'Estates', Nightlife: 'Rooms', Fitness: 'Athletic', Fashion: 'Apparel', Hospitality: 'Hotels', Technology: 'Systems', Sport: 'United', Entertainment: 'Pictures', Health: 'Pharma', Finance: 'Trust', Transport: 'Air', Farming: 'Farms', Beauty: 'Beauty', Energy: 'Energy', Events: 'Events', Services: 'Services', Education: 'Schools' };

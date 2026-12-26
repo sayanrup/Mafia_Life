@@ -10,11 +10,11 @@
    ============================================================ */
 
 const RAISING = {
-  play: ['Play with them', '🪁', 'On the floor, with the good voices.', { joy: 7, creative: 3 }, 4, 6, ['You were a horse for four hours. You were quite a good horse.', 'The fort had rules. You broke one, and were tried.', 'They laughed until they had hiccups, and then blamed you for the hiccups.']],
-  help: ['Help with school', '📚', 'Fractions, at the kitchen table.', { smarts: 4, grades: 7 }, 4, 3, ['It turns out that you do not know fractions either. You learned them together.', 'The volcano worked. The ceiling will need paint.', 'They got it, suddenly, and explained it to you slowly.']],
-  teach: ['Teach them something of yours', '🧰', 'Whatever you are best at. For better or worse.', {}, 4, 4, ['They hold it the way you hold it. You had not noticed that you hold it that way.', 'They were terrible, and then, on the fourth Sunday, they were not.']],
-  strict: ['Be strict', '📏', 'Bed at eight. Yes, tonight as well.', { grades: 5, joy: -5 }, 0, -4, ['A door was slammed. It was opened again, a little, to check that you had heard.', 'They said that nobody else has to. You rang nobody else. Nobody else has to.']],
-  there: ['Just be there', '🛋️', 'Same sofa. Nobody saying much.', { joy: 5 }, 5, 8, ['Halfway through the film they put their feet on you, as if you were furniture. It was the best part.', 'They told you nothing for an hour, and then everything in four minutes.']]
+  play: ['Play with them', '🪁', 'Makes them happy and creative.', { joy: 7, creative: 3 }, 4, 6, ['You were a horse for four hours. You were quite a good horse.', 'The fort had rules. You broke one, and were tried.', 'They laughed until they had hiccups, and then blamed you for the hiccups.']],
+  help: ['Help with school', '📚', 'Better grades.', { smarts: 4, grades: 7 }, 4, 3, ['It turns out that you do not know fractions either. You learned them together.', 'The volcano worked. The ceiling will need paint.', 'They got it, suddenly, and explained it to you slowly.']],
+  teach: ['Teach them something of yours', '🧰', 'They learn from your best stat.', {}, 4, 4, ['They hold it the way you hold it. You had not noticed that you hold it that way.', 'They were terrible, and then, on the fourth Sunday, they were not.']],
+  strict: ['Be strict', '📏', 'Better grades, less joy.', { grades: 5, joy: -5 }, 0, -4, ['A door was slammed. It was opened again, a little, to check that you had heard.', 'They said that nobody else has to. You rang nobody else. Nobody else has to.']],
+  there: ['Just be there', '🛋️', 'Brings you closer.', { joy: 5 }, 5, 8, ['Halfway through the film they put their feet on you, as if you were furniture. It was the best part.', 'They told you nothing for an hour, and then everything in four minutes.']]
 };
 const KID_SCHOOLS = { public: ['The school down the road', 0, 0, 'Noisy, warm, close.'], good: ['The good school', 9000, 6, 'There is a waiting list for the waiting list.'], board: ['Boarding school', 26000, 11, 'Latin, mud, and letters home.'] };
 const kidList = s => s.people.filter(n => n.alive && n.role === 'child');
@@ -36,9 +36,9 @@ function upWord(v) { return v >= 80 ? 'A happy childhood' : v >= 60 ? 'Doing wel
 const canConceive = (s, n) => !!n && n.age >= 18 && s.person.age >= 18 && ((n.gender !== s.person.gender) || n.gender === 'nonbinary' || s.person.gender === 'nonbinary') && n.age <= 47 && s.person.age <= 50;
 const PATHS = {
   ivf: ['With a doctor\'s help', '🧪', 21000, [1, 2], 'A year or two of clinics. It does not always work.', 0.62],
-  carry: ['Somebody carries the child for you', '🤰', 74000, [1, 2], 'A kind stranger, a great many forms.', 0.95],
-  adopt: ['Adopt a baby', '🍼', 14000, [1, 3], 'A long wait, and then a phone call on a Tuesday.', 0.95],
-  older: ['Adopt an older child', '🎒', 7000, [1, 1], 'They come with a bag, a favourite cup, and some questions.', 0.97]
+  carry: ['Use a surrogate', '🤰', 74000, [1, 2], 'Another woman carries the baby. Expensive.', 0.95],
+  adopt: ['Adopt a baby', '🍼', 14000, [1, 3], 'You may have to wait a long time.', 0.95],
+  older: ['Adopt an older child', '🎒', 7000, [1, 1], 'Quicker. They need time to trust you.', 0.97]
 };
 function pathBlocker(s, k) {
   const p = s.person;
@@ -52,7 +52,7 @@ function pathBlocker(s, k) {
   if (p.expecting.some(e => e.kind === k)) return 'Under way.';
   return p.money < PATHS[k][2] ? `Needs ${fmtMoney(PATHS[k][2])}. You have ${fmtMoney(p.money)}.` : null;
 }
-registerPopup('kid_paths', s => ({ title: 'A child', icon: '🍼', text: 'There is more than one way for somebody to arrive.', options: Object.entries(PATHS).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[4], fx: [[fmtMoney(x[2]), 'cost'], [`${x[3][0] === x[3][1] ? 'A year' : `${x[3][0]} to ${x[3][1]} years`}`]], act: 'kid_path', args: [k], locked: pathBlocker(s, k) })) }));
+registerPopup('kid_paths', s => ({ title: 'A child', icon: '🍼', text: 'Choose how to have a child.', options: Object.entries(PATHS).map(([k, x]) => ({ label: x[0], icon: x[1], desc: x[4], fx: [[fmtMoney(x[2]), 'cost'], [`${x[3][0] === x[3][1] ? 'A year' : `${x[3][0]} to ${x[3][1]} years`}`]], act: 'kid_path', args: [k], locked: pathBlocker(s, k) })) }));
 registerAct('kid_path', (s, k) => {
   if (!PATHS[k] || pathBlocker(s, k)) return null;
   const x = PATHS[k];
@@ -138,12 +138,12 @@ registerPopup('kid_grown', (s, id) => {
   const gift = Math.max(1000, Math.round(s.person.money * 0.05 / 500) * 500);
   const babies = s.people.some(x => x.parentId === id && x.alive && x.age < 12);
   return { title: `${esc(n.first)}, grown up`, icon: '📞', text: kidLine(n), options: [
-    { label: 'Ring them', icon: '📞', desc: 'About nothing. That is the point.', act: 'kg_do', args: [id, 'ring'], locked: once('ring') },
-    { label: 'Go and stay', icon: '🧳', desc: 'Three days. Not four.', fx: [['$300', 'cost']], act: 'kg_do', args: [id, 'stay'], locked: once('stay') || (s.person.money < 300 ? 'Needs $300.' : null) },
-    { label: 'Help them out', icon: '💵', desc: 'Pretend that it is a loan.', fx: [[fmtMoney(gift), 'cost']], act: 'kg_do', args: [id, 'money'], locked: once('money') || (s.person.money < gift ? `Needs ${fmtMoney(gift)}.` : null) },
-    { label: 'Give advice', icon: '🧭', desc: 'They did not ask.', act: 'kg_do', args: [id, 'advice'], locked: once('advice') },
-    ...(babies ? [{ label: 'Look after the little ones', icon: '🧸', desc: 'A weekend. You will need another weekend.', act: 'kg_do', args: [id, 'sit'], locked: once('sit') }] : []),
-    ...(n.closeness < 30 ? [{ label: 'Say sorry', icon: '✉️', desc: 'Without the word "but".', act: 'kg_do', args: [id, 'sorry'], locked: once('sorry') }] : [])] };
+    { label: 'Ring them', icon: '📞', desc: 'A phone call. Brings you closer.', act: 'kg_do', args: [id, 'ring'], locked: once('ring') },
+    { label: 'Go and stay', icon: '🧳', desc: 'Visit them for a few days.', fx: [['$300', 'cost']], act: 'kg_do', args: [id, 'stay'], locked: once('stay') || (s.person.money < 300 ? 'Needs $300.' : null) },
+    { label: 'Help them out', icon: '💵', desc: 'Give them money.', fx: [[fmtMoney(gift), 'cost']], act: 'kg_do', args: [id, 'money'], locked: once('money') || (s.person.money < gift ? `Needs ${fmtMoney(gift)}.` : null) },
+    { label: 'Give advice', icon: '🧭', desc: 'It may help or annoy them.', act: 'kg_do', args: [id, 'advice'], locked: once('advice') },
+    ...(babies ? [{ label: 'Look after the little ones', icon: '🧸', desc: 'Look after your grandchildren.', act: 'kg_do', args: [id, 'sit'], locked: once('sit') }] : []),
+    ...(n.closeness < 30 ? [{ label: 'Say sorry', icon: '✉️', desc: 'Repair the relationship.', act: 'kg_do', args: [id, 'sorry'], locked: once('sorry') }] : [])] };
 });
 registerAct('kg_do', (s, id, what) => {
   const n = kidById(s, id);
@@ -189,10 +189,10 @@ registerPopup('old_parent', (s, id) => {
   const once = k => usedThisYear(s, `op_${id}_${k}`) ? 'Done this year.' : null;
   const f = Math.round(n.frail || 0);
   return { title: `Looking after ${esc(n.first)}`, icon: '🫖', text: `${f >= 70 ? 'They need somebody every day now.' : f >= 40 ? 'The stairs have got longer.' : 'Slower, but still winning at cards.'}`, html: statBar('Frail', f, true) + '<div style="height:8px"></div>', options: [
-    { label: 'Visit every week', icon: '🚪', desc: 'Milk, news, the same story.', fx: [['Stress +4', 'down']], act: 'op_do', args: [id, 'visit'], locked: once('visit') },
+    { label: 'Visit every week', icon: '🚪', desc: 'They are less lonely.', fx: [['Stress +4', 'down']], act: 'op_do', args: [id, 'visit'], locked: once('visit') },
     { label: 'Pay for a nurse', icon: '🩺', fx: [['$18,000', 'cost']], act: 'op_do', args: [id, 'nurse'], locked: once('nurse') || (f < 25 ? 'They would throw her out.' : s.person.money < 18000 ? `Needs $18,000. You have ${fmtMoney(s.person.money)}.` : null) },
     { label: n.livesHere ? 'They live with you' : 'Have them move in', icon: '🛏️', desc: 'The small room, and the big chair.', act: 'op_do', args: [id, 'move'], locked: n.livesHere ? 'Every morning, the radio.' : s.person.housing === 'parents' ? 'You live with them.' : f < 35 ? 'They like their own kettle.' : null },
-    { label: 'Ask them everything', icon: '🎙️', desc: 'How they met. What the war was like. Where the photographs are.', act: 'op_do', args: [id, 'ask'], locked: n.asked ? 'You have it all, on a tape.' : null }] };
+    { label: 'Ask them everything', icon: '🎙️', desc: 'Hear their life story before it is too late.', act: 'op_do', args: [id, 'ask'], locked: n.asked ? 'You have it all, on a tape.' : null }] };
 });
 registerAct('op_do', (s, id, what) => {
   const n = s.people.find(x => x.id === id && x.alive);

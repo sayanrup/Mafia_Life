@@ -36,10 +36,10 @@ const PLOT_PROBLEMS = {
   bones: { label: 'Something old and important under the grass', note: 'Archaeologists will add a year to the building.' }
 };
 const MIXES = [
-  ['sale', 'Every home for sale', 'The most money, and the most letters against you.', 45, 1, 1],
-  ['shops', 'With shops and a square', 'Somewhere to buy milk. Costs a little more.', 58, 1.05, 1.03],
-  ['third', 'A third of them cheap homes', 'For nurses, drivers, and their children.', 74, 0.94, 1],
-  ['half', 'Half of them cheap homes', 'The council will stand up when you come in.', 90, 0.88, 0.99]
+  ['sale', 'Every home for sale', 'The most money. Neighbours like it least.', 45, 1, 1],
+  ['shops', 'With shops and a square', 'Useful for the people who live there. Costs a little more.', 58, 1.05, 1.03],
+  ['third', 'A third of them cheap homes', 'Less profit. Permission is easier to get.', 74, 0.94, 1],
+  ['half', 'Half of them cheap homes', 'The least profit. Permission is easiest to get.', 90, 0.88, 0.99]
 ];
 const BUILDERS = [
   ['cheap', 'The cheap one', 'He measures by eye. He has one eye.', 0.89, 34, 0.34],
@@ -48,10 +48,10 @@ const BUILDERS = [
 ];
 const DEV_EXTRAS = [['trees', 'Real trees', 'Not sticks in tubes.', 0.012, 0.015, 8], ['park', 'A park', 'With a pond, for falling into.', 0.025, 0.028, 12], ['school', 'A small school', 'Families move for this.', 0.05, 0.055, 16]];
 const ESTATE_STAFF = {
-  manager: { label: 'Property manager', pay: 60000, desc: 'Fuller buildings, happier people, and nothing falls below a fair state.' },
+  manager: { label: 'Property manager', pay: 60000, desc: 'Fewer empty homes and happier tenants. Keeps homes in fair condition.' },
   surveyor: { label: 'Surveyor', pay: 70000, desc: 'Free surveys, and better odds of permission.' },
-  foreman: { label: 'Site foreman', pay: 85000, desc: 'Half the delays. Knows every builder\'s mother.' },
-  sales: { label: 'Sales agent', pay: 65000, desc: 'Homes sell for 3% more. Uses the word "airy".' }
+  foreman: { label: 'Site foreman', pay: 85000, desc: 'Half as many delays.' },
+  sales: { label: 'Sales agent', pay: 65000, desc: 'Homes sell for 3% more.' }
 };
 const DEV_NAMES = ['Larkfield', 'Quarry Rise', 'Plum Orchard', 'Lantern Hill', 'Saltmarsh Row', 'Kestrel Green', 'Old Dairy Lane', 'Bellwater', 'Thistle Bank', 'Copper Beeches', 'Weaver\'s Yard', 'Foxglove End'];
 
@@ -220,7 +220,7 @@ registerPopup('dev_plot', (s, id) => {
     html: kvRow('Asking', fmtMoney(l.price)) + kvRow('Room for', `${z.homes} homes`) + kvRow('Area', areaPhase(s, l.area).label) + kvRow('Survey', l.surveyed ? (bad ? bad.label : 'Nothing but earth') : 'Not done') + (l.surveyed && bad ? `<p class="small warn">${bad.note}</p>` : '') + kvRow('Company cash', fmtMoney(c.money)) + '<div style="height:10px"></div>',
     options: [
       { label: 'Buy it', icon: '✍️', fx: [[fmtMoney(l.price), 'cost']], act: 'dev_buy', args: [id], locked: sizeLock(s, l.size) || (c.devs.length >= MAX_DEVS ? `You can run ${MAX_DEVS} at once.` : null) || needs(c.money, l.price) },
-      { label: 'Survey the ground', icon: '📐', desc: 'Find out now, or find out later.', fx: survey ? [[fmtMoney(survey), 'cost']] : [['Your surveyor does it free']], act: 'dev_survey', args: [id], locked: l.surveyed ? 'Done.' : needs(c.money, survey) },
+      { label: 'Survey the ground', icon: '📐', desc: 'Find problems before you build.', fx: survey ? [[fmtMoney(survey), 'cost']] : [['Your surveyor does it free']], act: 'dev_survey', args: [id], locked: l.surveyed ? 'Done.' : needs(c.money, survey) },
       { label: 'Ask for a better price', icon: '💬', desc: l.surveyed && bad ? 'You know something they hoped you did not.' : 'You can only ask once.', act: 'dev_haggle', args: [id], locked: l.asked ? 'You asked.' : null }
     ] };
 });
@@ -265,16 +265,16 @@ function devOptions(s, d) {
   if (d.step === 'permission') {
     if (d.mix) o.push({ label: 'Waiting for the council', icon: '⏳', act: 'dev_meet', args: [d.id], locked: 'You will hear when you age up.' });
     else open('Ask for permission', '📜', 'Decide what kind of place it is.', 'dev_mix');
-    o.push({ label: 'Meet the neighbours', icon: '☕', desc: 'Bring biscuits. Listen about the parking.', fx: [['Odds +9']], act: 'dev_meet', args: [d.id], locked: once('meet') || (d.goodwill >= 27 ? 'They have run out of things to say.' : null) });
-    if (canBribe(s)) { const v = Math.round(z.cost * 0.018); o.push({ label: 'Do a councillor a favour', icon: '🕶️', desc: 'He has always wanted a boat.', fx: [[fmtMoney(v), 'cost'], ['Heat +16', 'down']], act: 'dev_bribe', args: [d.id], locked: !d.mix ? 'Ask for permission first.' : d.bribed ? 'He has his boat.' : needs(c.money, v) }); }
+    o.push({ label: 'Meet the neighbours', icon: '☕', desc: 'Fewer objections to your plan.', fx: [['Odds +9']], act: 'dev_meet', args: [d.id], locked: once('meet') || (d.goodwill >= 27 ? 'They have run out of things to say.' : null) });
+    if (canBribe(s)) { const v = Math.round(z.cost * 0.018); o.push({ label: 'Do a councillor a favour', icon: '🕶️', desc: 'A bribe. Helps with permission, and is a crime.', fx: [[fmtMoney(v), 'cost'], ['Heat +16', 'down']], act: 'dev_bribe', args: [d.id], locked: !d.mix ? 'Ask for permission first.' : d.bribed ? 'He has his boat.' : needs(c.money, v) }); }
   } else if (d.step === 'money') {
     open('Find the money', '💰', `Building will cost about ${fmtMoney(buildBill(d))}.`, 'dev_fund');
   } else if (d.step === 'build') {
     if (!d.builder) { open('Choose a builder', '👷', 'Cheap, solid or excellent.', 'dev_builder'); open('Add something good', '🌳', d.extras.length ? `So far: ${d.extras.map(x => DEV_EXTRAS.find(e => e[0] === x)[1].toLowerCase()).join(', ')}.` : 'Trees, a park, a school.', 'dev_extras'); }
     else {
-      o.push({ label: 'Walk the site', icon: '🥾', desc: 'Things go right when you are looking at them.', fx: [['Fewer delays'], ['Quality +4']], act: 'dev_visit', args: [d.id], locked: once('visit') });
+      o.push({ label: 'Walk the site', icon: '🥾', desc: 'Better quality.', fx: [['Fewer delays'], ['Quality +4']], act: 'dev_visit', args: [d.id], locked: once('visit') });
       o.push({ label: 'Tell them to hurry', icon: '⏩', desc: 'May save a year. Will cost quality.', fx: [['Quality -12', 'down']], act: 'dev_rush', args: [d.id], locked: once('rush') || (d.left < 2 ? 'They are nearly done.' : null) });
-      if (canBribe(s)) o.push({ label: 'Lean on the builders', icon: '🕶️', desc: 'Two friends of yours admire their lorries.', fx: [['Costs -10%'], ['Heat +10', 'down'], ['Quality -8', 'down']], act: 'dev_lean', args: [d.id], locked: d.leaned ? 'They have got the idea.' : null });
+      if (canBribe(s)) o.push({ label: 'Lean on the builders', icon: '🕶️', desc: 'Threaten them. Faster, but a crime.', fx: [['Costs -10%'], ['Heat +10', 'down'], ['Quality -8', 'down']], act: 'dev_lean', args: [d.id], locked: d.leaned ? 'They have got the idea.' : null });
       const wash = Math.min(dirtyCash(s), Math.round(buildBill(d) * 0.3));
       if (dirtyCash(s) > 0) o.push({ label: 'Pay for concrete in cash', icon: '🧺', desc: `${fmtMoney(wash)} of dirty money goes into the ground.`, fx: [['Heat +15', 'down']], act: 'dev_wash', args: [d.id], locked: once('wash') });
     }
@@ -331,7 +331,7 @@ registerPopup('dev_fund', (s, id) => {
   const poor = credit < 640 ? `The bank wants a credit score of 640. Yours is ${credit}.` : null;
   const share = f => needs(c.money, Math.round(bill * f)) ;
   return { title: 'Find the money', icon: '💰', text: `About ${fmtMoney(bill)} with a solid builder. The company has ${fmtMoney(c.money)}.`, options: [
-    { label: 'Pay for it yourself', icon: '💵', desc: 'Every risk is yours. So is every penny.', act: 'dev_fund_set', args: [id, 'own'], locked: share(0.9) },
+    { label: 'Pay for it yourself', icon: '💵', desc: 'You take all of the risk and all of the profit.', act: 'dev_fund_set', args: [id, 'own'], locked: share(0.9) },
     { label: 'A bank', icon: '🏦', desc: 'Lends three quarters at 8%. It is paid first, whatever happens.', act: 'dev_fund_set', args: [id, 'bank'], locked: poor || share(0.22) },
     { label: 'A bank, with your own signature', icon: '✍️', desc: 'The same at 5.5%. If it fails, you owe it, not the company.', act: 'dev_fund_set', args: [id, 'signed'], locked: poor || share(0.22) },
     { label: 'Investors', icon: '🎩', desc: 'They pay four fifths of the building, and take 45% of the profit. They can lose their nerve.', act: 'dev_fund_set', args: [id, 'investors'], locked: share(0.17) },
@@ -384,7 +384,7 @@ registerPopup('dev_plan', (s, id) => {
   const left = d.early ? 0.67 : 1;
   const debt = d.lent + d.fund;
   return { title: `${z.homes} front doors`, icon: '🪧', text: `Worth about ${fmtMoney(v)} together. ${debt ? `${fmtMoney(debt)} is owed to others first.` : 'Nobody is owed a thing.'}`, options: [
-    { label: 'Sell them all now', icon: '💨', desc: 'Balloons, a queue, a man with a megaphone. Slightly cheaper.', fx: [[`About ${fmtMoney(v * left * 0.96)}`]], act: 'dev_plan_set', args: [id, 'all'] },
+    { label: 'Sell them all now', icon: '💨', desc: 'Quick money at a slightly lower price.', fx: [[`About ${fmtMoney(v * left * 0.96)}`]], act: 'dev_plan_set', args: [id, 'all'] },
     { label: 'Release them slowly', icon: '🐌', desc: `${z.sell + 1} years, a better price, and whatever the economy does meanwhile.`, fx: [[`About ${fmtMoney(v * left * 1.05)}`]], act: 'dev_plan_set', args: [id, 'slow'] },
     { label: 'Keep them and let them', icon: '🔑', desc: 'They become one building of yours, with rent every year.', fx: [[`${fmtMoney(v * 0.93 * 0.078)} a year when full`]], act: 'dev_plan_set', args: [id, 'keep'], locked: d.early ? 'You sold a third of them already.' : d.finance === 'investors' ? 'Your investors want their money.' : d.lent > v * 0.7 ? 'The bank will only leave its money in up to 70% of the value.' : null }] };
 });
@@ -592,11 +592,11 @@ registerPopup('rent_roll', s => {
 });
 
 const LANDLORD_ROUND = [
-  ['inspect', 'Inspect every home', '🔦', 'You find small things while they are small.', 0.0012, (s, h) => { h.cond = clamp(h.cond + 6, 0, 100); }, 'You found a tap, a gutter, and a parrot nobody had mentioned.'],
-  ['boilers', 'Service all the boilers', '🔥', 'Warm people pay on time.', 0.002, (s, h) => { h.cond = clamp(h.cond + 4, 0, 100); moodOf(h, 9); h.safe = true; }, 'One of them was from 1974, and proud of it.'],
-  ['raise', 'Raise every rent by 6%', '📈', 'More money. Fewer smiles.', 0, (s, h) => { h.rentLevel = Math.min(1.4, Math.round((h.rentLevel + 0.06) * 100) / 100); moodOf(h, -11); }, 'You used the word "regrettably". They underlined it.'],
-  ['cut', 'Take 6% off every rent', '🕊️', 'People stay for years.', 0, (s, h) => { h.rentLevel = Math.max(0.7, Math.round((h.rentLevel - 0.06) * 100) / 100); moodOf(h, 13); }, 'Somebody rang to ask if it was a mistake.'],
-  ['meet', 'Meet the residents', '☕', 'Tea, and a list.', 0, (s, h) => moodOf(h, 7), 'The list had thirty-one things on it. Nine of them were the bins.']
+  ['inspect', 'Inspect every home', '🔦', 'Find problems before they get expensive.', 0.0012, (s, h) => { h.cond = clamp(h.cond + 6, 0, 100); }, 'You found a tap, a gutter, and a parrot nobody had mentioned.'],
+  ['boilers', 'Service all the boilers', '🔥', 'Fewer breakdowns, happier tenants.', 0.002, (s, h) => { h.cond = clamp(h.cond + 4, 0, 100); moodOf(h, 9); h.safe = true; }, 'One of them was from 1974, and proud of it.'],
+  ['raise', 'Raise every rent by 6%', '📈', 'More money. Tenants are less happy.', 0, (s, h) => { h.rentLevel = Math.min(1.4, Math.round((h.rentLevel + 0.06) * 100) / 100); moodOf(h, -11); }, 'You used the word "regrettably". They underlined it.'],
+  ['cut', 'Take 6% off every rent', '🕊️', 'Less money. Tenants stay longer.', 0, (s, h) => { h.rentLevel = Math.max(0.7, Math.round((h.rentLevel - 0.06) * 100) / 100); moodOf(h, 13); }, 'Somebody rang to ask if it was a mistake.'],
+  ['meet', 'Meet the residents', '☕', 'Tenants are happier when you listen.', 0, (s, h) => moodOf(h, 7), 'The list had thirty-one things on it. Nine of them were the bins.']
 ];
 function moodOf(h, v) { if (h.pool) h.pool.mood = clamp(h.pool.mood + v, 0, 100); else if (h.tenant) h.tenant.bond = clamp(h.tenant.bond + v, 0, 100); }
 registerPopup('landlord', s => {
@@ -621,10 +621,10 @@ registerAct('landlord_do', (s, id) => {
 /* ---------------- Your own landlord ---------------- */
 
 const LANDLORD_NATURES = {
-  kind: { label: 'Kind', desc: 'Leaves tomatoes on the step.', rise: 0, fix: 0.9, back: [85, 100] },
-  absent: { label: 'Never there', desc: 'You have a number. It rings in an empty room.', rise: 1, fix: 0.3, back: [40, 100] },
-  strict: { label: 'Strict', desc: 'Has views about bicycles in the hall.', rise: 2, fix: 0.65, back: [60, 100] },
-  greedy: { label: 'Greedy', desc: 'Once charged you for a key you still had.', rise: 5, fix: 0.2, back: [0, 60] }
+  kind: { label: 'Kind', desc: 'Friendly, and says yes more often.', rise: 0, fix: 0.9, back: [85, 100] },
+  absent: { label: 'Never there', desc: 'Repairs take a long time.', rise: 1, fix: 0.3, back: [40, 100] },
+  strict: { label: 'Strict', desc: 'Many rules, but keeps promises.', rise: 2, fix: 0.65, back: [60, 100] },
+  greedy: { label: 'Greedy', desc: 'Raises the rent when possible.', rise: 5, fix: 0.2, back: [0, 60] }
 };
 function newTenancy(deposit) { return { name: `${pick(['Mr', 'Mrs', 'Ms'])} ${pick(LAST_NAMES)}`, nature: weightedPick(Object.keys(LANDLORD_NATURES), k => ({ kind: 3, absent: 3, strict: 3, greedy: 2 }[k])), years: 0, deposit: deposit || 0, factor: 1 }; }
 // Leaving: some or all of the deposit comes back.
@@ -655,9 +655,9 @@ registerPopup('my_landlord', s => {
   const n = LANDLORD_NATURES[t.nature];
   const once = k => usedThisYear(s, 'my_' + k) ? 'You asked this year.' : null;
   return { title: `Your landlord, ${esc(t.name)}`, icon: '🔑', text: n.desc, html: kvRow('Nature', t.years ? n.label : 'Too early to say') + kvRow('Rent', `${fmtMoney(rentCost(s))} a year`) + kvRow('Deposit held', fmtMoney(t.deposit)) + kvRow('Here for', `${t.years} year${t.years === 1 ? '' : 's'}`) + '<div style="height:10px"></div>', options: [
-    { label: 'Ask for repairs', icon: '🔧', desc: 'The window has not closed since you moved in.', act: 'my_repair', locked: once('repair') },
+    { label: 'Ask for repairs', icon: '🔧', desc: 'Your home gets better if they agree.', act: 'my_repair', locked: once('repair') },
     { label: 'Ask for a lower rent', icon: '💬', desc: 'Better odds the longer you have been a quiet tenant.', act: 'my_rent', locked: once('rent') },
-    { label: 'Paint it yourself', icon: '🎨', desc: 'It is not yours. It feels like it, for a while.', fx: [['$400', 'cost'], ['Happiness +4']], act: 'my_paint', locked: once('paint') || (s.person.money < 400 ? 'Needs $400.' : null) }] };
+    { label: 'Paint it yourself', icon: '🎨', desc: 'You pay. It makes the place nicer.', fx: [['$400', 'cost'], ['Happiness +4']], act: 'my_paint', locked: once('paint') || (s.person.money < 400 ? 'Needs $400.' : null) }] };
 });
 registerAct('my_repair', s => { const t = s.person.tenancy; if (!t || usedThisYear(s, 'my_repair')) return null; markUsed(s, 'my_repair'); const ok = chance(LANDLORD_NATURES[t.nature].fix); adjust(s, ok ? { happiness: 4, stress: -2 } : { stress: 3 }); return { ok, text: ok ? 'A man came with a bag, looked at the window, and spoke to it. It closes.' : 'You were told that the window is "characterful".', stay: true }; });
 registerAct('my_rent', s => { const t = s.person.tenancy; if (!t || usedThisYear(s, 'my_rent')) return null; markUsed(s, 'my_rent'); const ok = chance({ kind: 0.5, absent: 0.35, strict: 0.25, greedy: 0.08 }[t.nature] + Math.min(0.25, t.years * 0.05)); if (ok) t.factor = Math.max(0.8, Math.round((t.factor - 0.06) * 100) / 100); return { ok, text: ok ? 'They looked at you for a long time, and took 6% off.' : 'They laughed, and then saw that you meant it, and then laughed again.', stay: true }; });
@@ -669,7 +669,7 @@ const letHomes = s => s.person.homes.filter(h => h.rented && (h.tenant || (h.poo
 const bigLet = s => letHomes(s).slice().sort((a, b) => b.value - a.value)[0];
 const payAnyway = (s, v) => payOrOwe(s.person, Math.round(v));
 const ESTATE_EVENTS = [
-  { id: 'let_flood', minAge: 18, maxAge: 95, cooldown: 7, weight: 5, cond: s => letHomes(s).length > 0, title: 'Water', text: s => `A pipe has burst in your ${bigLet(s).name.toLowerCase()}. It is three in the morning, and the ceiling is on the sofa.`,
+  { id: 'let_flood', minAge: 18, maxAge: 95, cooldown: 7, weight: 5, cond: s => letHomes(s).length > 0, title: 'A flood', text: s => `A pipe has burst in your ${bigLet(s).name.toLowerCase()}. It is three in the morning, and the ceiling is on the sofa.`,
     choices: [
       { label: 'Go there now, with buckets', effect: s => { const h = bigLet(s); payAnyway(s, h.value * 0.004); moodOf(h, 22); adjust(s, { stress: 5, karma: 4 }); return 'You bailed until it got light. Somebody made you toast. They will tell people about this.'; } },
       { label: 'Send a plumber at nine', effect: s => { const h = bigLet(s); payAnyway(s, h.value * 0.007); moodOf(h, -4); return 'He came at eleven. By then it had found the electricity.'; } },

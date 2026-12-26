@@ -53,10 +53,10 @@ function worthIt(s, c) {
 
 // [name, icon, line, from age, a year before tax, hours, stress, effects a year, needs [stat, n]]
 const GIGS = {
-  paper: ['Paper round', '🗞️', 'Eleven streets, before breakfast. One of them has a goose.', 12, 1900, 5, 0, { fitness: 1 }], sitter: ['Babysitting', '🍼', 'They will be asleep by seven. They will not be asleep by seven.', 13, 2600, 6, 1, { karma: 1 }], dogs: ['Walking dogs', '🐕', 'Six leads, one of you.', 13, 3400, 8, -1, { fitness: 1, happiness: 1 }],
-  shelves: ['Stacking shelves at night', '🥫', 'Just you, and nine thousand tins.', 16, 7800, 14, 1, {}], tutor: ['Tutoring', '📐', 'He says that he understands. He does not understand.', 16, 8600, 8, 1, { smarts: 1, karma: 1 }, ['smarts', 55]], bar: ['Bar work', '🍺', 'You learn to hear one person in a crowd.', 18, 9600, 14, 2, { happiness: 1 }],
-  rides: ['Driving people home', '🚕', 'They tell you everything, and then they get out.', 21, 11500, 15, 1, {}], riders: ['Delivering food by bicycle', '🚲', 'It is always the top floor.', 16, 8200, 14, 1, { fitness: 2 }], fix: ['Fixing things for neighbours', '🔧', 'A drawer. A door. A marriage, once.', 18, 8800, 9, 0, { karma: 1 }, ['smarts', 40]],
-  model: ['Life model', '🪑', 'You sit extremely still. You keep your coat on, in this class.', 18, 5200, 5, -1, { looks: 1 }, ['looks', 50]], typing: ['Typing up interviews', '⌨️', 'At home, in your socks.', 16, 7000, 10, 1, { smarts: 1 }, ['smarts', 45]], choirboy: ['Weddings, with a keyboard', '🎹', 'You have played that song four hundred times.', 16, 7600, 7, 0, { creative: 1 }, ['creative', 50]]
+  paper: ['Paper round', '🗞️', 'Deliver newspapers early in the morning.', 12, 1900, 5, 0, { fitness: 1 }], sitter: ['Babysitting', '🍼', 'Look after children in the evening.', 13, 2600, 6, 1, { karma: 1 }], dogs: ['Walking dogs', '🐕', 'Walk other people\'s dogs.', 13, 3400, 8, -1, { fitness: 1, happiness: 1 }],
+  shelves: ['Stacking shelves at night', '🥫', 'Night work in a supermarket.', 16, 7800, 14, 1, {}], tutor: ['Tutoring', '📐', 'Teach pupils after school.', 16, 8600, 8, 1, { smarts: 1, karma: 1 }, ['smarts', 55]], bar: ['Bar work', '🍺', 'Serve drinks in the evening.', 18, 9600, 14, 2, { happiness: 1 }],
+  rides: ['Driving people home', '🚕', 'Drive passengers in your free time.', 21, 11500, 15, 1, {}], riders: ['Delivering food by bicycle', '🚲', 'Deliver meals. Keeps you fit.', 16, 8200, 14, 1, { fitness: 2 }], fix: ['Fixing things for neighbours', '🔧', 'Small repairs in people\'s homes.', 18, 8800, 9, 0, { karma: 1 }, ['smarts', 40]],
+  model: ['Life model', '🪑', 'Sit still while students draw you.', 18, 5200, 5, -1, { looks: 1 }, ['looks', 50]], typing: ['Typing up interviews', '⌨️', 'Easy work from home.', 16, 7000, 10, 1, { smarts: 1 }, ['smarts', 45]], choirboy: ['Weddings, with a keyboard', '🎹', 'Play music at weddings.', 16, 7600, 7, 0, { creative: 1 }, ['creative', 50]]
 };
 const MAX_GIGS = 1;
 function gigBlock(s, id) {
@@ -73,7 +73,7 @@ FLOW_HOOKS.push(s => (gigPay(s) ? [['Evening work', Math.round(gigPay(s) * 0.88)
 
 const TOP_RAISE = 1.8;
 const HUNTS = {
-  quiet: ['Look around, quietly', '🔎', 'Lunch hours, and a second telephone.', 0, 3, 0.12, -12], open: ['Tell everybody', '📣', 'You will hear from more people. So will your boss.', 0, 4, 1, -9], agent: ['Pay a recruiter', '📇', 'She calls you "candidate". She is very good.', 1500, 4, 0.05, -12]
+  quiet: ['Look around, quietly', '🔎', 'Search in secret. Your boss may find out.', 0, 3, 0.12, -12], open: ['Tell everybody', '📣', 'More offers, but your boss will know.', 0, 4, 1, -9], agent: ['Pay a recruiter', '📇', 'More offers, and nearly secret.', 1500, 4, 0.05, -12]
 };
 const OFFER_KINDS = {
   same: ['The same job, for more', '💵'], up: ['A step up', '🪜'], field: ['Something different', '🧭'], calm: ['Four days a week', '🌿'], risky: ['A very new company', '🎢']
@@ -142,7 +142,7 @@ registerPopup('offer', (s, i) => {
   const c = CAREERS_BY_ID[o.careerId];
   const diff = j && !j.partTime ? Math.round((offerPay(o) / jobSalary(j) - 1) * 100) : null;
   return { title: `${c.ladder[o.level]}`, icon: OFFER_KINDS[o.kind][1], text: `${cap(o.employer)}. ${OFFER_KINDS[o.kind][0]}.`, html: kvRow('Pay', `${fmtMoney(offerPay(o))} a year`) + (diff !== null ? kvRow('Against now', `${diff >= 0 ? '+' : ''}${diff}%`) : '') + kvRow('Stress', `${o.stress > 0 ? '+' : ''}${o.stress}`) + (o.shaky ? '<p class="small debt">It may not be there in a year.</p>' : '') + '<div style="height:8px"></div>', options: [
-    { label: 'Take it', icon: '🤝', act: 'offer_take', args: [i] }, ...(j && !j.partTime ? [{ label: 'Show it to your boss', icon: '📄', desc: 'They may pay you to stay. They may hold the door.', act: 'offer_show', args: [i], locked: usedThisYear(s, 'offer_show') ? 'You have done that this year.' : diff < 5 ? 'It is not enough to frighten anybody.' : null }] : []), { label: 'Turn it down', icon: '✋', act: 'offer_no', args: [i] }], close: 'Think about it' };
+    { label: 'Take it', icon: '🤝', act: 'offer_take', args: [i] }, ...(j && !j.partTime ? [{ label: 'Show it to your boss', icon: '📄', desc: 'They may pay you more, or let you go.', act: 'offer_show', args: [i], locked: usedThisYear(s, 'offer_show') ? 'You have done that this year.' : diff < 5 ? 'It is not enough to frighten anybody.' : null }] : []), { label: 'Turn it down', icon: '✋', act: 'offer_no', args: [i] }], close: 'Think about it' };
 });
 registerAct('offer_take', (s, i) => {
   const p = s.person;
