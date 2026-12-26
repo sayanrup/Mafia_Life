@@ -88,6 +88,7 @@ Conventions:
 | #78 | Our own shell: nested umbrellas in a sliding bar, a home that never scrolls, folding pages, drawn icons and portraits (`js/icons.js`, check b40) |
 | #79 | Organised crime inside the main game: gigs, the outfit, turf, rackets, clean money (`js/mob.js`, `js/mob_data.js`, check b41); the iframe is gone |
 | #80 | Acting and music in depth: records, labels, rooms, casting boards, credits, yearly moments (`js/stardom.js`, check b42); hustle cards in tabs |
+| #81 | Dating app with stats, age ranges and a line of your own, prenups with terms (`js/courtship.js`, check b43); every popup closes; Family and friends starts open |
 
 ## Autonomous mode (owner's instruction, 25 Dec 2026)
 
@@ -129,6 +130,9 @@ Built in nine groups. **No cap on hustles** (it replaces decision 9): burnout an
 30. Our own shell (26 Dec 2026): compact, little scrolling, few loose buttons, no size buttons; **nest and sub-group navigation as much as possible** under the umbrellas Life, People, Education, Work, Money and Legacy, with Crime and Royal joining the sliding bar when unlocked; line icons, not pixels
 31. **No switching to a second game**: crime is gigs, an outfit, rackets, turf and clean money in the main game's own screens, like Business and Work (cues from CoreLife, corelifesim.com, which the cloud environment can reach)
 32. Acting and music with CoreLife's features added to ours: film, series and extra boards, genres, seasons, set moments; labels or independent, singles, EPs, albums, features, videos, concerts by venue
+33. Family and friends keeps every section open from the start (`ALWAYS_OPEN` in `js/ui.js`); other long pages fold
+34. **Every popup has a close button.** `close: null` marks a scene: it shows "Leave it", and `POPUP_LEAVE[id]` in `js/popups.js` says what walking out costs. Life events (`#modal-root`) still need an answer
+35. Dating app shows stats (`ensureDateStats`), takes several age ranges (`AGE_RANGES`, all 18 or over; `dateAge` still decides), and a prenup (`PAPERS`) is offered before the wedding
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 

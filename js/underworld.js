@@ -81,6 +81,8 @@ registerAct('job_reply', (s, id, how, order, step, edge, c, i) => {
   return finishJob(s, t, how, next, f(good ? r[2] : r[3]));
 });
 registerPopup('job_next', (s, id, how, order, step, edge, c, line, good) => ({ title: good ? 'So far, so good' : 'That was not the plan', icon: good ? '🌙' : '😬', text: '', html: `<p class="result-text">${esc(line)}</p>`, options: [{ label: 'Go on', icon: '➡️', act: 'popup_open', args: ['job_scene', id, how, order, step, edge, c] }, { label: 'Leave it, all of it, now', icon: '🏃', desc: 'You can still walk away.', act: 'job_leave', args: [good] }], close: null }));
+POPUP_LEAVE.job_scene = s => ACTS.job_leave(s, true);
+POPUP_LEAVE.job_next = (s, id, how, order, step, edge, c, line, good) => ACTS.job_leave(s, good);
 registerAct('job_leave', (s, good) => { addLawHeat(s, good ? 1 : 5); adjust(s, { stress: -2 }); for (const c of crewOf(s)) c.loyal = clamp(c.loyal - 5, 0, 100); return { ok: true, title: 'You walked away', text: 'Nobody spoke on the way home. It is not the worst sort of silence.' }; });
 function finishJob(s, t, how, edge, line) {
   const p = s.person;

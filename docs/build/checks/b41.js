@@ -29,7 +29,7 @@ module.exports = async (page, fail) => {
     const old = newLife({}); delete old.person.mob; old.person.age = 35; old.person.crime = { career: true, state: { player: { rank: 'Capo', cash: { dirty: 90000 }, heat: { feds: 40 }, crew: { size: 9 }, affiliation: { type: 'member', gangId: 'x' }, extortionRackets: [{}], operations: {} }, gangs: { x: { name: 'The Kings' } }, ownedBusinesses: [{ purchasePrice: 10000 }], meta: {} }, monthsLeft: 4, record: 2, inherit: null };
     const mg = migrate(old).person; out.old = mg.mob.dirty === 98000 && mg.mob.out.rank === 2 && mg.mob.out.name === 'The Kings' && mg.mob.men.length === 5 && mg.crime.state === null && mg.crime.record === 2; out.json = JSON.parse(JSON.stringify(mg)).mob.rackets.length === 2;
     // Gigs, over many tries.
-    for (const g of GIGS_MOB) { let w = 0; for (let i = 0; i < 120; i++) { who(28, g.street + 8); G.person.mob.gigs = [g.id]; ACTS.gig_go(G, g.id); const x = ACTS.gig_reply(G, g.id, i % 3); if (x && x.ok) w++; } out.rate[g.id] = Math.round(w / 1.2); }
+    for (const g of GIGS_MOB) { let w = 0; for (let i = 0; i < 480; i++) { who(28, g.street + 8); G.person.mob.gigs = [g.id]; ACTS.gig_go(G, g.id); const x = ACTS.gig_reply(G, g.id, i % 3); if (x && x.ok) w++; } out.rate[g.id] = Math.round(w / 4.8); }
     // Forty years of it, by somebody who does everything.
     const res = { age: [], clean: [], rank: [], jail: 0, killed: 0, probe: [], take: [] };
     for (let n = 0; n < 40; n++) {

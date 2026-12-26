@@ -33,8 +33,24 @@ module.exports = async (page, fail) => {
   const shut = await page.evaluate(() => document.querySelectorAll('.card.shut').length); if (shut < 2) fail('sections should fold ' + shut);
   await page.click('.card.shut > h2 >> nth=0'); if (await page.evaluate(() => document.querySelectorAll('.card.shut').length) !== shut - 1) fail('unfold');
   await page.evaluate(() => render()); if (await page.evaluate(() => document.querySelectorAll('.card.shut').length) !== shut - 1) fail('an open section stays open');
+  const all = await page.evaluate(() => { for (let i = 0; i < 9; i++) addPerson(G, 'friend', { age: 30, closeness: 40 }); addPerson(G, 'child', { age: 5, closeness: 60 }); TAB = 'people'; render(); const n = [document.querySelectorAll('.card.folds').length, document.querySelectorAll('.card.shut').length]; TAB = 'bank'; render(); return n; }); if (all[0] < 2 || all[1]) fail('people should all be in view ' + all);
+  const bald = await page.evaluate(() => { const out = []; for (let k = 0; k < 6; k++) for (let c = 0; c < 8; c++) { let h = HAIR_COLORS[c]; for (let i = 0; i < 4 && tooClose(h, SKIN_TONES[k]); i++) h = shade(h, 0.72); if (tooClose(h, SKIN_TONES[k])) out.push(k + '/' + c); } return out; }); if (bald.length) fail('hair like skin ' + bald);
   await page.click('.sheet-head .round >> nth=0'); if (await page.evaluate(() => TAB) !== 'hub_money') fail('up to Money'); await page.click('.sheet-head .round >> nth=0'); if (await page.evaluate(() => TAB) !== 'life') fail('up to home');
   await page.click('.tile:has-text("Grow")'); await page.click('#popup-root .chip:has-text("Move")'); if (!(await page.textContent('#popup-root')).includes('left this year')) fail('kinds inside Grow'); await page.keyboard.press('Escape');
+  // Every popup has a way out, on a small phone too, and walking out of a scene works.
+  const out = await page.evaluate(() => {
+    const bad = []; const who = () => { G = newLife({ first: 'Tara', last: 'Reed' }); const p = G.person; p.age = 30; p.money = 1e6; p.stats.crime = 70; p.education.enrolled = null; G.pendingEvent = null; G.nextPopup = null; ensureTown(G); return p; };
+    const p = who(); p.job = freshJob(CAREERS_BY_ID.teacher); ensurePlace(G); const kid = addPerson(G, 'child', { age: 1, closeness: 50 }); ensureKid(G, kid); let n = 0;
+    p.under.crew.push({ id: 'a', first: 'A', last: 'B', skill: 60, nerve: 60, loyal: 60 }); p.mob.gigs = ['boat'];
+    if (!p.prospects.length) p.prospects.push({ uid: 'z', first: 'Lucas', last: 'Lind', age: 31, gender: 'male', job: 'vet', met: 'at a bar', bio: 'x', look: { skin: 1, hair: 1, style: 1 }, trait: Object.keys(LIKES)[0], match: 70, spark: 60, good: 1, dates: 2 });
+    const q = p.prospects[0]; const s0 = q.spark;
+    for (const [id, ...args] of [['court_scene', q.uid, Object.keys(COURT_DATES)[0], 0], ['gig_scene', 'boat'], ['job_scene', 'shed', 'quiet', [0, 1], 0, 0, 'A'], ['trip_do', Object.keys(TRIPS)[0], Object.keys(TRAVEL_STYLE)[0], null], ['trip_twist', 0], ['parole'], ['raise_offer', 5], ['first_week'], ['kid_name', kid.id], ['interview', 0, 0, 0, [0, 1, 2]]]) {
+      G.pendingEvent = null; G.banner = null; G.nextPopup = null; if (id === 'interview' && !G.jobBoard.length) refreshJobBoard(G); POPUP = { id, args }; TAB = 'life'; render(); if (!document.querySelector('#popup-root')) { bad.push('not shown ' + id); continue; } n++;
+      const x = document.querySelector('#popup-root .round'); if (!x || !document.querySelector('#popup-root .close') || x.getBoundingClientRect().width < 34) { bad.push('no close ' + id); continue; } x.click(); for (let i = 0; i < 3 && document.querySelector('#popup-root .close'); i++) document.querySelector('#popup-root .close').click(); if (POPUP) bad.push('stuck ' + id); }
+    if (q.spark >= s0) bad.push('leaving a date costs nothing'); if ((p.job.raise || 1) <= 1) bad.push('the raise was lost');
+    TAB = 'love'; POPUP = null; G.pendingEvent = null; G.nextPopup = null; G.banner = null; render(); const w = document.querySelector('.sheet-scroll').getBoundingClientRect().right; for (const e of document.querySelectorAll('.person *')) if (e.getBoundingClientRect().right > w) bad.push('over the edge ' + e.className); return { bad: [...new Set(bad)], n };
+  });
+  if (out.bad.length || out.n < 9) fail('closing ' + JSON.stringify(out)); await page.evaluate(() => { G = newLife({}); G.person.age = 30; G.pendingEvent = null; TAB = 'life'; render(); });
   await page.click('.menu-btn'); await page.fill('#menu-find', 'trust'); await page.click('.found .opt:visible'); if (await page.evaluate(() => TAB) !== 'heirs') fail('search');
   await page.click('.age-btn'); if (await page.evaluate(() => TAB) !== 'life') fail('the year is told at home');
   await page.evaluate(() => { window.UNFOLD = true; });

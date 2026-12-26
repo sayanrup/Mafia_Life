@@ -111,11 +111,16 @@ function renderPopup() {
   const v = def(G, ...(POPUP.args || []));
   if (!v) { POPUP = null; return ''; }
   const meter = v.meter ? `<div class="meter"><i style="width:${clamp(v.meter, 0, 100)}%"></i></div>` : '';
-  const options = v.options && v.options.length ? `<div class="opts">${v.options.map(optionButton).join('')}</div>` : '';
-  return popupShell(v.title, `${meter}${v.html || ''}${options}`, v.close === null ? '' : v.close || 'Close', 'popup-root', v.text, v.icon);
+  const options = v.options && v.options.length ? `<div class="opts">${v.options.map(o => optionButton(v.close === null && !o.icon ? Object.assign({}, o, { icon: '' }) : o)).join('')}</div>` : '';
+  return popupShell(v.title, `${meter}${v.html || ''}${options}`, v.close || (v.close === null ? 'Leave it' : 'Close'), 'popup-root', v.text, v.icon);
 }
 
-registerAct('popup_close', () => {
+// Every popup can be closed. Walking out of a scene that has begun (close: null)
+// still means something: POPUP_LEAVE says what, by popup id.
+const POPUP_LEAVE = {};
+registerAct('popup_close', s => {
+  const leave = POPUP && !POPUP.result && POPUP_LEAVE[POPUP.id];
+  if (leave) { const res = leave(s, ...(POPUP.args || [])); if (res) return res; }
   const back = POPUP && POPUP.back;
   return back ? { popup: back.id, args: back.args } : null;
 });

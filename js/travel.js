@@ -64,6 +64,7 @@ registerAct('trip_go', (s, id, k, who) => {
   return { popup: 'trip_do', args: [id, k, n ? n.id : null] };
 });
 registerPopup('trip_do', (s, id, k, who) => TRIPS[id] && { title: TRIPS[id][0], icon: TRIPS[id][1], text: `${TRIPS[id][4]} You have a week.`, options: TRIPS[id][5].map((d, i) => ({ label: d[0], act: 'trip_done', args: [id, k, who, i] })), close: null });
+POPUP_LEAVE.trip_do = (s, id, k, who) => (TRIPS[id] ? ACTS.trip_done(s, id, k, who, rand(0, TRIPS[id][5].length - 1)) : null); // it is paid for: the week happens
 registerAct('trip_done', (s, id, k, who, i) => {
   const t = TRIPS[id];
   const d = t && t[5][i];
