@@ -93,7 +93,7 @@ const gigOdds = (s, g) => clamp(56 + (s.person.stats.crime - g.diff) * 0.85 - (s
 function mobGigBlock(s, g) { return mobBlock(s) || (usedThisYear(s, 'gig_' + g.id) ? 'Done this year.' : (s.used.mobGigs || 0) >= GIGS_A_YEAR ? 'Three a year. You do have to sleep.' : s.person.stats.crime < g.street ? `Needs Street Smarts of ${g.street}. Yours is ${Math.round(s.person.stats.crime)}.` : null); }
 registerPopup('gig', (s, id) => { const g = GIGS_MOB.find(x => x.id === id); return g && { title: g.name, icon: g.icon, text: g.line, html: kvRow('It pays', `${fmtMoney(g.lo)} to ${fmtMoney(g.hi)}`) + kvRow('Your chances', jobWord(gigOdds(s, g))) + '<div style="height:10px"></div>', options: [{ label: 'I will do it', icon: g.icon, act: 'gig_go', args: [id], locked: mobGigBlock(s, g) }], close: 'Not this one' }; });
 registerAct('gig_go', (s, id) => { const g = GIGS_MOB.find(x => x.id === id); if (!g || mobGigBlock(s, g)) return null; markUsed(s, 'gig_' + id); s.used.mobGigs = (s.used.mobGigs || 0) + 1; return { popup: 'gig_scene', args: [id] }; });
-registerPopup('gig_scene', (s, id) => { const g = GIGS_MOB.find(x => x.id === id); return g && { title: g.name, icon: g.icon, text: g.scene[0], options: g.scene.slice(1).map((r, i) => ({ label: r[0], act: 'gig_reply', args: [id, i] })), close: null }; });
+registerPopup('gig_scene', (s, id) => { const g = GIGS_MOB.find(x => x.id === id); return g && { title: g.name, icon: g.icon, text: g.scene[0], options: g.scene.slice(1).map((r, i) => ({ label: r[0], icon: '', act: 'gig_reply', args: [id, i] })), close: null }; });
 registerAct('gig_reply', (s, id, i) => {
   const g = GIGS_MOB.find(x => x.id === id);
   const r = g && g.scene[i + 1];

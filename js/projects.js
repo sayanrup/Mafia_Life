@@ -152,15 +152,15 @@ registerPopup('hired_year', (s, id, jid) => {
   const h = hustleOf(s, id);
   const j = h && (h.jobs || []).find(x => x.id === jid);
   if (!j) return null;
-  const sc = JOB_SCENARIOS[JOB_FAMILY[id]][j.m % 4];
+  const sc = JOB_SCENARIOS[JOB_FAMILY[id]][j.m % JOB_SCENARIOS[JOB_FAMILY[id]].length];
   const used = j.done === s.person.age ? 'You have done your year.' : h.paused ? 'On hold.' : null;
-  return { title: `"${j.title}"`, icon: kindOf(h, j.kind)[1], text: cap(sc[0].replace(/"?\{t\}"?: /, '')), html: kvRow('How good it is', DIFF_WORD[j.diff] + ', ' + (j.q >= 75 ? 'and wonderful' : j.q >= 55 ? 'and good' : j.q >= 35 ? 'and all right' : 'and in trouble')) + kvRow('Still to go', `${j.left} year${j.left > 1 ? 's' : ''}`) + '<div style="height:8px"></div>', options: sc.slice(1).map((r, i) => ({ label: r[0], fx: r[1] ? [[needLabel(HUSTLES_BY_ID[id], r[1])]] : [], act: 'hired_do', args: [id, jid, i], locked: used })).concat([{ label: 'Walk out of it', icon: '🚪', desc: 'They will remember.', act: 'hired_quit', args: [id, jid] }]) };
+  return { title: `"${j.title}"`, icon: kindOf(h, j.kind)[1], text: cap(sc[0].replace(/"?\{t\}"?: /, '')), html: kvRow('How good it is', DIFF_WORD[j.diff] + ', ' + (j.q >= 75 ? 'and wonderful' : j.q >= 55 ? 'and good' : j.q >= 35 ? 'and all right' : 'and in trouble')) + kvRow('Still to go', `${j.left} year${j.left > 1 ? 's' : ''}`) + '<div style="height:8px"></div>', options: sc.slice(1).map((r, i) => ({ label: r[0], icon: '', fx: r[1] ? [[needLabel(HUSTLES_BY_ID[id], r[1])]] : [], act: 'hired_do', args: [id, jid, i], locked: used })).concat([{ label: 'Walk out of it', icon: '🚪', desc: 'They will remember.', act: 'hired_quit', args: [id, jid] }]) };
 });
 registerAct('hired_do', (s, id, jid, i) => {
   const h = hustleOf(s, id);
   const j = h && (h.jobs || []).find(x => x.id === jid);
   if (!j || h.paused || j.done === s.person.age) return null;
-  const r = JOB_SCENARIOS[JOB_FAMILY[id]][j.m % 4][i + 1];
+  const r = JOB_SCENARIOS[JOB_FAMILY[id]][j.m % JOB_SCENARIOS[JOB_FAMILY[id]].length][i + 1];
   if (!r) return null;
   j.done = s.person.age;
   const good = !r[1] || statCheck(s.person.stats[r[1]] * 0.6 + skillAvg(HUSTLES_BY_ID[id], h) * 0.4 + 6, 46, r[1]);

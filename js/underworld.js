@@ -65,7 +65,7 @@ registerPopup('job_scene', (s, id, how, order, step, edge, c) => {
   const q = JOB_SCENES[order[step]];
   if (!t || !q) return null;
   const f = x => x.replace(/\{c\}/g, esc(c || 'somebody'));
-  return { title: t[1], icon: t[2], text: f(q[0]), options: q.slice(1).filter(r => r[1] !== 'crew' || c).map(r => ({ label: f(r[0]), act: 'job_reply', args: [id, how, order, step, edge, c, q.indexOf(r)] })), close: null };
+  return { title: t[1], icon: t[2], text: f(q[0]), options: q.slice(1).filter(r => r[1] !== 'crew' || c).map(r => ({ label: f(r[0]), icon: '', act: 'job_reply', args: [id, how, order, step, edge, c, q.indexOf(r)] })), close: null };
 });
 registerAct('job_reply', (s, id, how, order, step, edge, c, i) => {
   const t = TARGETS.find(x => x[0] === id);

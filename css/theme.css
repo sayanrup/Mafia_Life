@@ -275,7 +275,7 @@ summary { cursor: pointer; padding: 12px 4px; font: 500 14.5px var(--font); colo
 
 
 /* Career: four tabs, all in view. */
-.career-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: var(--paper-2); margin-bottom: 12px; } .career-tabs .chip, .card .career-tabs .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 2px; min-height: 34px; border-radius: 10px; background: none; font-size: 12.5px; letter-spacing: -.02em; } .career-tabs .chip.on, .card .career-tabs .chip.on { background: var(--key); color: var(--ink); box-shadow: 0 1px 3px rgba(74,58,46,.12); } .career-tabs .px { display: none; } .in-pop { margin-bottom: 14px; }
+.career-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: var(--paper-2); margin-bottom: 12px; } .career-tabs .chip, .card .career-tabs .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 2px; min-height: 34px; border-radius: 10px; background: none; font-size: 12.5px; letter-spacing: -.02em; } .career-tabs .chip.on, .card .career-tabs .chip.on { background: var(--key); color: var(--ink); box-shadow: 0 1px 3px rgba(74,58,46,.12); } .career-tabs .px { display: none; } .in-pop { margin-bottom: 14px; } [data-theme="dark"] .career-tabs .chip.on, [data-theme="dark"] .card .career-tabs .chip.on { background: var(--sel-1); }
 
 .career-tabs .chip { position: relative; } .badge { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
 .card .career-tabs { margin: 10px 0 12px; } .amount { margin-bottom: 12px; }
