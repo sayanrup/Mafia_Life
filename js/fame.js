@@ -22,6 +22,8 @@ const PLATFORMS = {
 // How fast each one grows, against the others. Subscribers who pay are few.
 const PLATFORM_PACE = { fans: 0.05, twitch: 0.8 };
 const PLATFORM_AGE = { fans: 18 };
+// Where growth slows down. People who pay are far fewer than people who look.
+const crowdOf = id => (id === 'fans' ? 6000 : 1500000);
 const POST_STYLES = { funny: ['Funny', 1.1, 'happiness'], food: ['Food', 1, 'creative'], clothes: ['Clothes', 1.05, 'looks'], fit: ['Getting fit', 0.95, 'fitness'], learn: ['Explaining things', 0.9, 'smarts'], music: ['Music', 1, 'creative'], crime: ['Old crimes', 1.15, 'crime'], kind: ['Kindness', 0.85, 'karma'] };
 // One list for everything: [label, icon, line, which accounts it helps, how much, how tiring, from age]
 const SOCIAL_ACTS = {
@@ -58,7 +60,7 @@ function postQuality(s, id) {
   const x = PLATFORMS[id];
   const st = s.person.stats;
   const k = POST_STYLES[a.style];
-  return clamp((st[x[3]] * 0.45 + st[x[4]] * 0.2 + st[k[2]] * 0.35 - 30) / 3.4, 0, 20) * k[1];
+  return clamp(3.5 + (st[x[3]] * 0.45 + st[x[4]] * 0.2 + st[k[2]] * 0.35 - 30) / 4.2, 3, 20) * k[1];
 }
 const mineOf = (s, k) => { const h = SOCIAL_ACTS[k][3]; return Object.keys(s.person.social.accounts).filter(id => h === 'all' || h.includes(id)); };
 function socialBlock(s, k) {
@@ -72,8 +74,8 @@ function growAccount(s, id, power) {
   const q = postQuality(s, id) * (soc.blue > 70 ? 0.5 : 1);
   const pace = PLATFORM_PACE[id] || 1;
   // Quick while you are small. The bigger you are, the more of them already know you.
-  const room = 1 / (1 + Math.pow(a.followers / 1500000, 0.9));
-  const got = Math.round((45 * q * pace + a.followers * (0.04 + q * 0.018) * room * (id === 'fans' ? 0.75 : 1)) * power * (0.7 + Math.random() * 0.6));
+  const room = 1 / (1 + Math.pow(a.followers / crowdOf(id), id === 'fans' ? 1.3 : 0.9));
+  const got = Math.round((90 * q * pace + a.followers * (0.2 + q * 0.006) * room * (id === 'fans' ? 0.75 : 1)) * power * (0.7 + Math.random() * 0.6));
   a.followers += got; a.posts++; a.last = s.person.age;
   return got;
 }
@@ -136,6 +138,11 @@ registerAct('social_ad', s => {
   s.person.money += pay; socialOf(s).earned += pay; b[1].followers = Math.round(b[1].followers * 0.98); adjust(s, { karma: -2 });
   return { ok: true, title: 'A mattress', text: `You said that it had changed your life. It is a mattress. ${fmtMoney(pay)}.`, stay: true };
 });
+// Pay to be seen. Every follower costs more than the one before.
+const PUSHES = [['A small push', 200], ['A proper campaign', 2500], ['Everywhere, for a month', 30000], ['On the side of a building', 250000]];
+const pushGain = (v, now) => Math.round(v * 9 / (1 + Math.pow(v / 4000, 0.45)) / (1 + now / 4e6));
+registerPopup('push', s => { const b = biggest(s); return b ? { title: 'Pay to be seen', icon: '📣', text: `For ${x0(b[0])}, where you are largest.`, options: PUSHES.map(([l, v], i) => ({ label: l, icon: '📣', fx: [[fmtMoney(v), 'cost'], [`About +${count(pushGain(v, b[1].followers))}`]], act: 'push_go', args: [i], locked: usedThisYear(s, 'so_push') ? 'Once a year.' : s.person.money < v ? `Needs ${fmtMoney(v)}.` : null })) } : null; });
+registerAct('push_go', (s, i) => { const b = biggest(s); const x = PUSHES[i]; if (!b || !x || s.person.prison || usedThisYear(s, 'so_push') || s.person.money < x[1]) return null; markUsed(s, 'so_push'); s.person.money -= x[1]; const got = Math.round(pushGain(x[1], b[1].followers) * (0.8 + Math.random() * 0.4)); b[1].followers += got; b[1].last = s.person.age; return { ok: true, title: x[0], text: `${x0(b[0])} +${count(got)}. Most of them are real. One of them is a dentist.` }; });
 registerAct('social_rest', s => { if (usedThisYear(s, 'so_rest') || !Object.keys(socialOf(s).accounts).length) return null; markUsed(s, 'so_rest'); s.person.social.blue = clamp(s.person.social.blue - 35, 0, 100); adjust(s, { stress: -10, happiness: 3 }); for (const a of Object.values(socialOf(s).accounts)) a.followers = Math.round(a.followers * 0.98); return { ok: true, title: 'A month off', text: 'You read a whole book. You looked up at the end, and it was evening, and nobody knew.', stay: true }; });
 /* ---------------- Being paid for it ----------------
    Each account can earn in up to four ways, turned on one by one. */
@@ -180,8 +187,11 @@ registerSystem({
     let pay = 0;
     for (const [id, x] of Object.entries(a.accounts)) {
       if (x.last < p.age - 1) x.followers = Math.round(x.followers * 0.87);
+      // Somebody who keeps posting is passed on, even while asleep.
+      else if (x.posts > 0 && !p.prison) x.followers = Math.round(x.followers * (1 + 0.3 / (1 + x.followers / crowdOf(id))));
       if (!p.prison) pay += accountPay(s, id);
     }
+    pay += yearBrands(s);
     if (pay) { p.money += Math.round(pay * 0.8); a.earned += pay; }
     a.pay = pay;
     a.blue = clamp(a.blue - 14, 0, 100);
@@ -218,15 +228,4 @@ const FAME_EVENTS = [
 ];
 for (const e of FAME_EVENTS) { EVENTS.push(e); EVENTS_BY_ID[e.id] = e; }
 
-function renderFame() {
-  const a = G.person.social;
-  const f = fameNow(G);
-  const age = G.person.age;
-  const any = Object.keys(a.accounts).length;
-  return `<div class="card"><h2>Being known</h2><div class="person-top"><b>${fameWord(f)}</b><span>${f} / 100</span></div><span class="meter" style="display:block;margin:6px 0 10px"><i style="width:${f}%;--c:var(--gold)"></i></span><div class="trio"><div><small>Followers</small><b>${count(followersOf(G))}</b></div><div><small>Last year</small><b class="gain">${shortMoney(a.pay || 0)}</b></div><div><small>Tired of it</small><b class="${a.blue > 60 ? 'debt' : ''}">${Math.round(a.blue)}%</b></div></div></div>
-    <div class="card"><h2>Accounts</h2>${Object.entries(PLATFORMS).filter(([id]) => age >= (PLATFORM_AGE[id] || 13)).map(([id, x]) => { const c = a.accounts[id]; return `<button class="asset" ${c ? actAttr('popup_open', 'account', id) : actAttr('popup_open', 'account_new', id)}>${px(x[1], 'lg')}<span class="asset-name"><b>${x[0]}</b><small>${c ? `${POST_STYLES[c.style][0]}. ${c.posts} posts.` : x[2]}</small></span><span class="asset-price"><b>${c ? count(c.followers) : 'Join'}</b>${c ? `<small>${id === 'fans' ? 'subscribers' : 'followers'}</small>` : ''}</span></button>`; }).join('')}</div>
-    ${any ? `<div class="card"><h2>Being paid for it</h2>${kvRow('At the moment', `${fmtMoney(Object.keys(a.accounts).reduce((t, id) => t + accountPay(G, id), 0))} a year`)}<div class="opts" style="margin-top:10px">${Object.entries(a.accounts).map(([id, c]) => optionButton({ label: `Make money from ${PLATFORMS[id][0]}`, icon: PLATFORMS[id][1], desc: (c.earn || []).length ? (c.earn || []).map(k => EARN[k][0]).join(', ') + '.' : id === 'fans' ? 'Subscribers pay every month.' : `Nothing yet. Adverts from ${count(earnNeed(id, 'ads'))}.`, fx: [[`${fmtMoney(accountPay(G, id))} a year`]], act: 'popup_open', args: ['monetise', id] })).join('')}</div></div>` : ''}
-    <div class="card"><h2>This year, each once</h2><div class="opts">${Object.entries(SOCIAL_ACTS).filter(([, x]) => age >= (x[6] || 13)).map(([k, x]) => optionButton({ label: x[0], icon: x[1], desc: x[2], fx: mineOf(G, k).map(id => [PLATFORMS[id][0]]), act: 'social', args: [k], locked: socialBlock(G, k) })).join('')}
-      ${optionButton({ label: 'Make something with somebody', icon: '🤝', desc: 'Their people meet your people.', act: 'popup_open', args: ['collab'], locked: !any ? 'Join something first.' : usedThisYear(G, 'so_collab') ? 'Done this year.' : null })}${optionButton({ label: 'Say something nice about a mattress', icon: '💰', desc: 'It is a perfectly good mattress.', act: 'social_ad', locked: usedThisYear(G, 'so_ad') ? 'Done this year.' : !Object.entries(a.accounts).some(([id, x]) => id !== 'fans' && x.followers >= 5000) ? 'They would like 5,000 followers in one place.' : null })}${optionButton({ label: 'A month off', icon: '🌿', desc: 'They will wait. Probably.', act: 'social_rest', locked: !any ? 'Join something first.' : usedThisYear(G, 'so_rest') ? 'Done this year.' : null })}</div><p class="small muted" style="margin:8px 0 0">To send people from one account to another, open the account. Stop for a year, and people drift away.</p></div>`;
-}
 registerTab({ id: 'fame', label: 'Fame', order: 45, show: s => s.person.age >= 13, render: () => renderFame() });

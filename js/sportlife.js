@@ -154,11 +154,10 @@ const worksFull = s => !!(s.person.job && !s.person.job.partTime) || isPro(s);
 registerPopup('study_how', (s, act, args, id) => ({ title: 'You have a full-time job', icon: '🎒', text: isPro(s) && !s.person.job ? 'The club would like to know how you are going to do both.' : `${cap(s.person.job ? s.person.job.employer : 'They')} would like to know how you are going to do both. In the daytime, you cannot.`, options: [
   { label: 'Night classes', icon: '🌙', desc: 'Keep the job. It takes a year longer, and you will be tired.', fx: [['One year longer', 'down'], ['Stress', 'down']], act, args: args.concat('night') },
   { label: 'Online', icon: '💻', desc: 'Keep the job. In slippers. People take it a little less seriously.', fx: [['Marks a little lower', 'down']], act, args: args.concat('online'), locked: NO_ONLINE.includes(id) ? 'Nobody should learn that in slippers.' : null },
-  { label: isPro(s) && !s.person.job ? 'Give up the contract, and go in the daytime' : 'Resign, and go in the daytime', icon: '🚪', act, args: args.concat('quit') }], close: 'Not now' }));
+  { label: 'Day classes', icon: '☀️', act, args: args.concat('day'), locked: isPro(s) && !s.person.job ? 'You are under contract. Leave the club first.' : 'You work full time. Leave your job first (Work, Career).' }], close: 'Not now' }));
 function studyMode(s, mode) {
   const p = s.person;
   const e = p.education;
-  if (mode === 'quit') { if (p.job) endJob(s, 'went back to study'); if (isPro(s)) leaveSport(s, 'stop'); return; }
   if (mode !== 'night' && mode !== 'online') return;
   e.evening = true; e.mode = mode;
   if (mode === 'night') e.courseYears += 1; else e.grades = clamp(e.grades - 5, 20, 95);

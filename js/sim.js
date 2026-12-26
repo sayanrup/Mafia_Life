@@ -143,7 +143,7 @@ function yearBody(s) {
 
   // Aging
   if (age >= 40) adjust(s, { health: -rand(0, 2) });
-  if (age >= 60) adjust(s, { health: -rand(1, 3) });
+  if (age >= 60) adjust(s, { health: -rand(0, 3) });
   if (age >= 30) adjust(s, { fitness: -rand(0, 2) });
   if (age >= 35) adjust(s, { looks: -rand(0, 1) });
   if (age <= 18) adjust(s, { fitness: rand(0, 2) });
@@ -180,7 +180,7 @@ function yearBody(s) {
 function deathChance(age, health) {
   if (age < 16 && health >= 20) return 0; // a life should at least begin
   let p = 0.0004;
-  if (age >= 55) p += Math.pow(age - 55, 2) / 6000;
+  if (age >= 55) p += Math.pow(age - 55, 2) / 7500;
   if (health < 35) p += (35 - health) / 250;
   return clamp(p, 0, 0.9);
 }
@@ -216,7 +216,7 @@ function yearPeople(s) {
     adjustCloseness(n, drift);
 
     const npcHealth = ['child', 'grandchild', 'nibling'].includes(n.role) ? 90 : 70;
-    if (n.age > 30 && chance(deathChance(n.age, npcHealth))) {
+    if (n.age > 30 && chance(deathChance(n.age, npcHealth) * (hasDoctor(s) ? 0.65 : 1))) {
       n.alive = false;
       const label = roleLabel(n).toLowerCase();
       log(s, `Your ${label}, ${n.first}, passed away at ${n.age}.`, 'death');

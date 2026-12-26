@@ -218,11 +218,12 @@ registerPopup('pub_bid', (s, id) => {
     { label: 'Take the money', icon: '💰', fx: [[`${fmtMoney(v)} for your ${b.own}%`]], act: 'bid_do', args: [id, 'yes'] }, { label: 'Ask for more', icon: '☝️', desc: 'They may go up. They may go away.', act: 'bid_do', args: [id, 'more'], locked: d.asked ? 'You have asked.' : null }, { label: 'Say no', icon: '✋', desc: b.own > 50 ? 'Politely.' : 'And ask the others to say no as well.', act: 'bid_do', args: [id, 'no'] }] };
 });
 // Everything of yours in it, for cash.
-function cashOut(s, b, price, line) {
+function cashOut(s, b, price, line, how) {
   const got = Math.round(price * b.own / 100);
   const tax = Math.round(Math.max(0, got - b.invested) * 0.18);
   s.person.money += got - tax;
   s.person.biz = s.person.biz.filter(x => x !== b);
+  rememberBiz(s, b, how || 'bid', got - tax);
   log(s, `${line} Your ${b.own}% came to ${fmtMoney(got)}, less ${fmtMoney(tax)} in tax.`, 'milestone');
   return got - tax;
 }
@@ -248,7 +249,7 @@ function yearListed(s, b) {
   q.was = b.last.profit;
   q.hist.push(sharePrice(b)); if (q.hist.length > 16) q.hist.shift();
   log(s, `${b.name} ${beat ? 'did what you had promised' : 'did not do what you had promised'}. A share is ${shareText(b)}.`, 'money');
-  if (b.own < 50 && q.mood < 14 && chance(0.5)) { cashOut(s, b, bizCap(b), `The owners of ${b.name} voted you out.`); adjust(s, { happiness: -14, stress: 6 }); return; }
+  if (b.own < 50 && q.mood < 14 && chance(0.5)) { cashOut(s, b, bizCap(b), `The owners of ${b.name} voted you out.`, 'voted'); adjust(s, { happiness: -14, stress: 6 }); return; }
   if (q.bid) { q.bid = null; }
   else if (chance(0.13)) { const over = rand(12, 48); q.bid = { who: `${pick(CORP_A)} ${pick(['Capital', 'Partners', 'Holdings'])}`, over, price: Math.round(bizCap(b) * (1 + over / 100)) }; log(s, `${q.bid.who} have made a bid for ${b.name}.`, 'money'); }
 }

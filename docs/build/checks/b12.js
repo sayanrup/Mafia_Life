@@ -28,7 +28,7 @@ module.exports = async (page, fail) => {
     for (const q of ['will', 'will_split', 'will_homes', 'will_charity', 'will_guard', 'will_letter', 'trust']) seen(POPUPS[q](G));
     // Tax: a million is free, then 35%. An only child with little pays nothing.
     who(500000); add('child', 30); out.small = inheritance(G, G.people[0]).tax; who(3000000); const only = add('child', 30); out.big = inheritance(G, only).tax; let n = continueAsHeir(G, only.id); out.after = n.person.money; out.owes = n.person.debt;
-    // A trust is taxed at 15% going in, and opens by its rule.
+    // A trust is free of tax up to the allowance, and opens by its rule.
     who(1000000, 60); const kid = add('child', 15); ACTS.trust_put(G, 200000); out.once = ACTS.trust_put(G, 200000) === null; out.trust = G.person.trust.money; ACTS.trust_rule(G, 18); G = continueAsHeir(G, kid.id); const m0 = G.person.money; out.fund = G.person.trustFund.money; for (let i = 0; i < 4; i++) { G.person.age++; y('dynasty'); } out.opened = G.person.trustFund === null && G.person.money > m0 + 170000;
     // Every kind of heir works, plays on, and sees the family correctly.
     for (const role of ['child', 'grandchild', 'sibling', 'nibling']) {
@@ -52,7 +52,7 @@ module.exports = async (page, fail) => {
   if (r.count !== 100 || r.unique !== 100) fail(`milestones ${r.count}/${r.unique}`);
   if (r.sums.some(x => x !== 1)) fail('will shares ' + r.sums); if (r.charity !== 0.75) fail('charity ' + r.charity);
   if (r.small !== 0 || r.big !== 700000 || r.after < 2300000 || r.after > 2365000 || r.owes) fail(`tax ${r.small} ${r.big} ${r.after} ${r.owes}`);
-  if (r.trust !== 170000 || r.fund !== 170000 || !r.opened || !r.once) fail('trust');
+  if (r.trust !== 200000 || r.fund !== 200000 || !r.opened || !r.once) fail('trust');
   if (r.child[0] !== 100 || r.grandchild[0] !== 45 || r.sibling[0] !== 30 || r.nibling[0] !== 20) fail(`shares ${JSON.stringify([r.child, r.grandchild, r.sibling, r.nibling])}`);
   if (!/^child child (father|mother)$/.test(r.child[1])) fail('family of a child: ' + r.child[1]);
   if (!/father|mother/.test(r.grandchild[1]) || !/sibling/.test(r.grandchild[1])) fail('family of a grandchild: ' + r.grandchild[1]);

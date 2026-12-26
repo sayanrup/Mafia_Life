@@ -184,8 +184,8 @@ function renderThisYear() {
   const lover = partnerOf(G);
   if (lover && lover.closeness < 40) tips.push(`Things with ${esc(lover.first)} are rocky. Try a date or a talk.`);
   if (p.law && p.law.heat > 60) tips.push('Your heat is high. Lie low before the police come for you.');
-  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have a free hobby slot (Hobbies and health).');
-  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Hobbies and health).');
+  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have room for a hobby (Home, Hobbies).');
+  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Home, Lifestyle).');
   if (p.goal && !p.goal.done) tips.push(`Life goal: ${LIFE_GOALS_BY_ID[p.goal.id].desc}`);
   if (p.age >= 13 && p.education.enrolled === 'high' && p.education.grades < 45) tips.push('Your grades are low. School has ways to fix that.');
   if (p.job && !p.job.partTime && p.job.progress >= 70) tips.push('You could ask for a promotion.');
@@ -199,7 +199,7 @@ function renderThisYear() {
   if (p.estate) { if (p.estate.debt > 0) tips.push(`${esc(p.estate.name)} is ${fmtMoney(p.estate.debt)} behind on its bills.`); for (const d of p.estate.devs) if (!d.frozen && ((d.step === 'permission' && !d.mix) || d.step === 'money' || (d.step === 'build' && !d.builder) || (d.step === 'sell' && !d.plan))) tips.push(`${esc(d.name)} is waiting for you to decide something (Building, under Money).`); }
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
   for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
-  if (p.age >= 60 && !p.will && inheritorsOf(G).length > 1) tips.push('You have no will yet (Legacy).');
+  if (p.age >= 60 && !p.will && inheritorsOf(G).length > 1) tips.push('You have no will yet (Law, Will and trust).');
   if (p.age >= 50 && !p.trust && netWorth(G) > 2500000 && p.money > 400000) tips.push('A family trust would save your heirs a lot of tax (Legacy).');
   if (!tips.length) return '';
   return `<div class="card this-year"><h2>This year</h2>${tips.slice(0, 7).map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
@@ -221,7 +221,7 @@ function renderLegacyCard() {
       <div class="kv"><span class="muted">Dynasty total</span><span>${G.legacyTotal || 0}</span></div>
       ${goalHtml}
     </div>
-    ${p.age >= 18 ? `<div class="card"><h2>What you leave</h2><div class="opts">${optionButton({ label: 'Your will', icon: '📜', desc: inheritorsOf(G).length ? `${inheritorsOf(G).length} ${inheritorsOf(G).length > 1 ? 'people' : 'person'} in line.` : 'Nobody in line yet.', act: 'popup_open', args: ['will'] })}${optionButton({ label: 'Family trust', icon: '🏛️', desc: p.trust ? `${fmtMoney(p.trust.money)} inside.` : 'Taxed at 15% now, not 35% later.', act: 'popup_open', args: ['trust'] })}</div>${p.trustFund ? kvRow('Waiting for you', `${fmtMoney(p.trustFund.money)}. ${TRUST_RULES[p.trustFund.rule]}`) : ''}</div>` : ''}
+    ${p.age >= 18 ? `<div class="card"><h2>What you leave</h2><div class="opts">${optionButton({ label: 'Your will', icon: '📜', desc: inheritorsOf(G).length ? `${inheritorsOf(G).length} ${inheritorsOf(G).length > 1 ? 'people' : 'person'} in line.` : 'Nobody in line yet.', act: 'popup_open', args: ['will'] })}${optionButton({ label: 'Family trust', icon: '🏛️', desc: p.trust ? `${fmtMoney(p.trust.money)} inside.` : 'Free of inheritance tax.', act: 'popup_open', args: ['trust'] })}</div>${p.trustFund ? kvRow('Waiting for you', `${fmtMoney(p.trustFund.money)}. ${TRUST_RULES[p.trustFund.rule]}`) : ''}</div>` : ''}
     ${renderMilestones()}
     ${renderTimeline()}
   `;
