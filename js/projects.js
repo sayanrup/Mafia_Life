@@ -203,7 +203,7 @@ function settleJobs(s, h) {
   }
   refreshOpenings(s, h);
   h.yes = later;
-  if (later.length) log(s, `They want ${later.length > 1 ? 'more of all of it' : `another season of "${later[0].title}"`} (Career, Hustles).`, 'career');
+  if (later.length) log(s, `They want ${later.length > 1 ? 'more of all of it' : `another season of "${later[0].title}"`} (Work, Jobs and hustles).`, 'career');
   return income;
 }
 function renderHired(h) {

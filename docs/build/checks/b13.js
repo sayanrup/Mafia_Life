@@ -34,5 +34,5 @@ module.exports = async (page, fail) => {
   if (!(r.careful[0] > 2 && r.careful[0] < r.balanced[0] && r.balanced[0] < r.bold[0] && r.bold[0] < 11)) fail('office returns'); if (r.careful[1] < 0) fail('careful can lose');
   if (r.feared < 600) fail('feared ' + r.feared); if (r.perks !== 3) fail('perks ' + r.perks); if (r.tax) fail('office taxed ' + r.tax);
   await page.click('.opt:has-text("The season")'); await page.click('#popup-root .opt:has-text("The opera") >> nth=0'); await page.click('#popup-root .close'); await page.keyboard.press('Escape');
-  await page.click('.nav-btn:has-text("People")'); await page.click('.subtabs .chip:has-text("Family tree")'); await page.click('.kin:not([disabled]) >> nth=0'); if (!await page.$('#popup-root')) fail('tree opens people');
+  await page.click('.nav-btn:has-text("People")'); await page.click('.hub .opt:has-text("Family tree")'); await page.click('.kin:not([disabled]) >> nth=0'); if (!await page.$('#popup-root')) fail('tree opens people');
 };

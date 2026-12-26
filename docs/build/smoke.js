@@ -8,6 +8,7 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => { window.UNFOLD = true; }); // sections open, so tests can press what is inside
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
@@ -42,9 +43,12 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
   console.log('Tabs:', tabs.join(', '));
 
   // 3) Random lives
-  const stats = await page.evaluate(() => {
+  // In batches of four, so that the browser can clear old screens away between them.
+  const stats = { deaths: [], events: {}, jailed: 0, actions: 0, acts: 0 };
+  for (let batch = 0; batch < 10; batch++) {
+  const part = await page.evaluate(() => {
     const out = { deaths: [], events: {}, jailed: 0, actions: 0 };
-    for (let life = 0; life < 40; life++) {
+    for (let life = 0; life < 4; life++) {
       G = newLife({});
       let guard = 0;
       while (G.person.alive && guard++ < 400) {
@@ -144,9 +148,11 @@ const [base, fixturePath, extraPath] = process.argv.slice(2);
       const heirs = heirsOf(G);
       if (heirs.length) { G = continueAsHeir(G, heirs[0].id); for (let k = 0; k < 5 && G.person.alive; k++) { while (G.pendingEvent) resolvePendingEvent(G, G.pendingEvent.choices[0].idx); ageUp(G); } render(); }
     }
-    out.deaths.sort((a, b) => a - b);
     return out;
   });
+  stats.deaths.push(...part.deaths); Object.assign(stats.events, part.events); for (const k of ['jailed', 'actions', 'acts']) stats[k] += part[k] || 0;
+  }
+  stats.deaths.sort((a, b) => a - b);
   const d = stats.deaths;
   console.log(`Random lives: median death ${d[Math.floor(d.length / 2)]}, min ${d[0]}, max ${d[d.length - 1]}, events seen ${Object.keys(stats.events).length}, actions done ${stats.actions}, prison-years ${stats.jailed}, popup choices ${stats.acts || 0}`);
 

@@ -181,7 +181,7 @@ registerSystem({
     const j = p.job;
     if (j && j.shaky && !j.partTime) { if (chance(0.25)) { loseJob(s, `There is a bicycle shop where ${j.employer} used to be. Nobody rang you.`, 'the company closed'); return; } if (j.years >= 3) j.shaky = false; }
     // Good people are sometimes telephoned.
-    if (j && !j.partTime && !p.retired && !isPro(s) && !(p.education.enrolled && !p.education.evening) && j.years >= 2 && j.performance >= 60 && chance(0.14)) { const o = newOffer(s, pick(['same', 'up', 'up', 'field'])); if (o) { p.offers = [o]; log(s, `Somebody rang you at work, and asked if you were happy. ${cap(o.employer)} would like you as ${CAREERS_BY_ID[o.careerId].ladder[o.level].toLowerCase()} (Career, Full time).`, 'career'); } }
+    if (j && !j.partTime && !p.retired && !isPro(s) && !(p.education.enrolled && !p.education.evening) && j.years >= 2 && j.performance >= 60 && chance(0.14)) { const o = newOffer(s, pick(['same', 'up', 'up', 'field'])); if (o) { p.offers = [o]; log(s, `Somebody rang you at work, and asked if you were happy. ${cap(o.employer)} would like you as ${CAREERS_BY_ID[o.careerId].ladder[o.level].toLowerCase()} (Work, Jobs and hustles).`, 'career'); } }
   }
 });
 

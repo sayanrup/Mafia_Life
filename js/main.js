@@ -45,11 +45,6 @@ function uiStartCustom() {
   startLife(s);
 }
 
-// Bring the sheet into view on a phone, where it sits below Age Up.
-function showSheet() {
-  const sheet = document.querySelector('.sheet');
-  if (sheet && window.innerWidth < 1000) sheet.scrollIntoView({ block: 'end' });
-}
 let TAB_TRAIL = [];
 function uiTab(id) {
   if (id !== TAB) TAB_TRAIL = TAB_TRAIL.concat(TAB).slice(-12);
@@ -57,7 +52,6 @@ function uiTab(id) {
   POPUP = null;
   stopAuto();
   render();
-  showSheet();
 }
 function uiBack() {
   const open = navTabs().map(t => t.id);
@@ -65,24 +59,22 @@ function uiBack() {
   while (to && !open.includes(to)) to = TAB_TRAIL.pop();
   TAB = to || 'life';
   render();
-  showSheet();
 }
-function uiCloseSheet() {
-  if (SETTINGS.sheet) uiSetting('sheet', '');
-  TAB = 'life';
-  render();
-  window.scrollTo(0, 0);
-}
-function uiSheet(size) { uiSetting('sheet', SETTINGS.sheet === size ? '' : size); showSheet(); }
-function uiStatSize() { uiSetting('stats', { full: 'compact', compact: 'bars', bars: 'full' }[SETTINGS.stats || 'full']); }
-function uiTextSize(d) { const sizes = ['small', 'normal', 'large']; uiSetting('text', sizes[clamp(sizes.indexOf(SETTINGS.text) + d, 0, 2)]); }
+function uiCloseSheet() { TAB = 'life'; POPUP = null; render(); }
+// An umbrella opens its list, or its only screen.
 function uiHub(id) {
-  const hub = HUBS.find(h => h.id === id);
-  const open = navTabs().map(t => t.id);
-  const first = hub.tabs.find(t => open.includes(t));
-  if (id === 'work' && !hub.tabs.includes(TAB)) uiTab(G.person.age < 18 && open.includes('school') ? 'school' : 'career');
-  else if (id === 'more') uiTab('more');
-  else uiTab(hub.tabs.includes(TAB) && TAB !== 'crime' ? TAB : first);
+  if (id === 'life') { uiCloseSheet(); return; }
+  if (id === 'more') { uiTab('more'); return; }
+  const list = under(HUBS.find(h => h.id === id)).flatMap(g => g[1]);
+  if (list.length === 1 && !list[0].locked) uiTab(list[0].id);
+  else { TAB = `hub_${id}`; POPUP = null; stopAuto(); render(); }
+}
+// Up: from a screen to its umbrella, from there home.
+function uiUp() {
+  const hub = currentHub();
+  if (TAB === 'settings') uiTab('more');
+  else if (TAB.startsWith('hub_') || hub.id === 'life' || hub.id === 'more' || under(hub).flatMap(g => g[1]).length < 2) uiCloseSheet();
+  else uiHub(hub.id);
 }
 function uiLogFilter(id) { LOG_FILTER = id; LOG_EXPANDED = false; render(); }
 function uiDismissBanner() { G.banner = null; render(); }
@@ -92,6 +84,7 @@ function uiAgeUp() {
   if (!G || !G.person.alive || G.pendingEvent) return;
   LAST_STATS = Object.assign({}, G.person.stats);
   POPUP = null;
+  if (TAB !== 'crime') TAB = 'life'; // the year is told at home
   ageUp(G);
   sound(G.person.alive ? 'age' : 'end');
   LOG_EXPANDED = false;

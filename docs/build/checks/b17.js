@@ -30,6 +30,6 @@ module.exports = async (page, fail) => {
   for (const k of ['five', 'first', 'effect', 'early', 'noRace', 'worth', 'classics', 'land', 'heir', 'old']) if (!r[k]) fail(k);
   if (r.count.join() !== '30,20,8') fail('counts ' + r.count);
   if (r.steal[0] < 50 || r.steal[1] < 40) fail('stealing ' + r.steal); if (r.pass < 100 || r.pass > 185) fail('driving test ' + r.pass); if (r.yes < 60 || r.yes > 195) fail('asking for a dog ' + r.yes); if (r.crashes < 8 || r.crashes > 90) fail('accidents in 4,000 years ' + r.crashes);
-  await page.click('.nav-btn:has-text("Shop")'); await page.click('.tile:has-text("Zara")'); await page.click('#popup-root .opt:not(:disabled) >> nth=0'); await page.click('#popup-root .close'); await page.keyboard.press('Escape'); if (!(await page.textContent('.content')).includes('Your style')) fail('shop through clicks');
-  await page.click('.nav-btn:has-text("People")'); await page.click('.subtabs .chip:has-text("Pets")'); await page.click('.asset:has-text("Kevin")'); await page.click('#popup-root .opt:has-text("Walk until it rains")');
+  await page.click('.nav-btn:has-text("Money")'); await page.click('.hub .opt:has-text("Shops")'); await page.click('.tile:has-text("Zara")'); await page.click('#popup-root .opt:not(:disabled) >> nth=0'); await page.click('#popup-root .close'); await page.keyboard.press('Escape'); if (!(await page.textContent('.content')).includes('Your style')) fail('shop through clicks');
+  await page.click('.nav-btn:has-text("People")'); await page.click('.hub .opt:has-text("Animals")'); await page.click('.asset:has-text("Kevin")'); await page.click('#popup-root .opt:has-text("Walk until it rains")');
 };

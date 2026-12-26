@@ -114,7 +114,7 @@ const BOSS_LEFT = {
   id: 'boss_left', milestone: true, minAge: 18, maxAge: 120,
   setup: s => { const b = s.person.biz.find(q => q.bossLeft); const c = b ? { id: b.id, name: b.name, who: b.bossLeft } : { id: null, name: 'The business', who: 'The manager' }; if (b) b.bossLeft = null; return c; },
   title: (s, c) => `${c.who} has gone`, text: (s, c) => `${c.who} ran ${c.name} for you. Nobody does now. The decisions and the shelves are yours again, until you find somebody.`,
-  choices: [{ label: 'Find somebody', effect: (s, c) => { const b = c.id && bizById(s, c.id); if (!b) return 'There is nothing left to run.'; if (b.cands.some(w => w.role === 'manager') && b.team.length < teamMax(b)) { s.nextPopup = { id: 'team_hire', args: [b.id] }; return 'Several people have already written.'; } return 'Look under Work, Business, People.'; } }, { label: 'Run it yourself', effect: () => 'You found the apron. It still fits, nearly.' }]
+  choices: [{ label: 'Find somebody', effect: (s, c) => { const b = c.id && bizById(s, c.id); if (!b) return 'There is nothing left to run.'; if (b.cands.some(w => w.role === 'manager') && b.team.length < teamMax(b)) { s.nextPopup = { id: 'team_hire', args: [b.id] }; return 'Several people have already written.'; } return 'Look under Work, Businesses, People.'; } }, { label: 'Run it yourself', effect: () => 'You found the apron. It still fits, nearly.' }]
 };
 EVENTS.push(BOSS_LEFT); EVENTS_BY_ID.boss_left = BOSS_LEFT;
 // After the books are done: is anything ready to list? Asked every third year.

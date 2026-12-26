@@ -1,47 +1,35 @@
 /* ============================================================
    SECOND CHANCE - shell helpers
-   Pixel icons, pinned screens, autoplay, toasts, celebrations,
+   Icons, autoplay, toasts, celebrations,
    save slots and the journal. Loaded before ui.js.
    ============================================================ */
 
-/* ---------------- Pixel icons ----------------
-   Every icon is the device's own emoji, drawn tiny and shown large,
-   so nothing has to be downloaded. Each picture becomes one style rule
-   that every copy shares, which keeps redraws light. */
+/* ---------------- Icons ----------------
+   Line drawings with a soft tint, from js/icons.js. The game's data names
+   them by emoji; the emoji itself is never shown. Each is a mask in one
+   shared style sheet: thousands of <svg><use> copies filled the memory. */
 
-// (pictureClass is in avatar.js, which loads first.)
-
-const PX_CACHE = {};
-const PX_GRID = 18;
-function pxData(ch) {
-  if (PX_CACHE[ch] !== undefined) return PX_CACHE[ch];
-  let out = '';
-  try {
-    const c = document.createElement('canvas');
-    c.width = c.height = PX_GRID;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.font = '14px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(ch, PX_GRID / 2, PX_GRID / 2 + 1);
-    const d = x.getImageData(0, 0, PX_GRID, PX_GRID);
-    let any = false;
-    for (let i = 0; i < d.data.length; i += 4) {
-      const solid = d.data[i + 3] > 105;
-      any = any || solid;
-      for (let k = 0; k < 3; k++) d.data[i + k] = Math.min(255, Math.round(d.data[i + k] / 28) * 28);
-      d.data[i + 3] = solid ? 255 : 0;
-    }
-    x.putImageData(d, 0, 0);
-    if (any) out = pictureClass(c.toDataURL());
-  } catch (e) { /* no canvas: the plain emoji is used */ }
-  PX_CACHE[ch] = out;
-  return out;
+const plainMark = ch => String(ch).replace(/\uFE0F/g, '');
+// What a drawing is about gives it its colour.
+const ICON_TONES = [
+  ['green', /banknote|coins|trending-up|piggy|receipt|credit|leaf|sprout|tree|clover|salad|circle-check|chart|tractor|wheat|trees/], ['rose', /^heart|gem|church|flower|milk|baby|cake|party|cookie/], ['blue', /book|graduation|library|school|laptop|brain|pencil|pen|notebook|microscope|flask|telescope|waves|ship|sail|plane|fish|cloud|globe|snow|smartphone|message|mail/],
+  ['amber', /star|crown|trophy|medal|award|sun|sparkle|zap|house|key|lightbulb|bell|beer|lamp|citrus|croissant|coffee|utensils|soup|cooking|pizza|sandwich|egg|carrot/], ['violet', /palette|music|mic|guitar|drama|clapper|film|gamepad|joystick|moon|disc|image|camera|venetian|wand|piano|drum|video|tv/], ['red', /flame|siren|swords|heart-crack|trending-down|thermometer|lock|link-2|cross|stethoscope|pill|hospital|bandage|circle-alert|mail-warning|badge/]
+];
+const TONE_CACHE = {};
+function iconTone(name) { if (TONE_CACHE[name] === undefined) { const t = ICON_TONES.find(x => x[1].test(name)); TONE_CACHE[name] = /heart-crack|heart-pulse/.test(name) ? 'red' : t ? t[0] : 'plain'; } return TONE_CACHE[name]; }
+function iconSheet() {
+  if (document.getElementById('icon-sheet')) return;
+  const el = document.createElement('style');
+  el.id = 'icon-sheet';
+  el.textContent = Object.entries(ICON_ART).map(([n, art]) => `.i-${n}{--i:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" fill-opacity=".16" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`)}")}`).join('\n');
+  document.head.appendChild(el);
 }
+// By drawing name, in the colour of the text around it.
+const glyph = (name, cls) => `<i class="px i-${name} ${cls || ''}" aria-hidden="true"></i>`;
 function px(ch, cls) {
   if (!ch) return '';
-  const pic = pxData(ch);
-  return pic ? `<i class="px ${pic} ${cls || ''}" aria-hidden="true"></i>` : `<span class="px-text ${cls || ''}" aria-hidden="true">${ch}</span>`;
+  const name = ICON_NAME[plainMark(ch)] || (ICON_ART[ch] ? ch : 'sparkles');
+  return `<i class="px i-${name} t-${iconTone(name)} ${cls || ''}" aria-hidden="true"></i>`;
 }
 
 // First match wins. Used for options, story lines and popup titles.
@@ -105,41 +93,6 @@ function uiAutoplay() {
   }, 1100);
   render();
 }
-
-/* ---------------- Pinned screens in the bottom bar ----------------
-   SETTINGS.pins is a list of screen ids. Hold a tile under More for a
-   second, or tap an empty slot. Hold a pinned slot to take it off. */
-
-const BAR_SLOTS = 12;
-function pinnedTabs() {
-  const open = navTabs();
-  return (SETTINGS.pins || []).map(id => open.find(t => t.id === id)).filter(Boolean);
-}
-function togglePin(id) {
-  const pins = (SETTINGS.pins || []).slice();
-  const at = pins.indexOf(id);
-  if (at >= 0) pins.splice(at, 1);
-  else if (pins.length < BAR_SLOTS - visibleHubs().length + 1) pins.push(id);
-  else { toast('Your bar is full'); return; }
-  uiSetting('pins', pins);
-  toast(at >= 0 ? 'Taken off your bar' : 'Pinned to your bar');
-}
-registerPopup('pin_pick', () => ({
-  title: 'Pin a screen', text: 'It stays in your bar. Hold it there for a second to take it off.',
-  options: navTabs().filter(t => t.id !== 'more' && !(SETTINGS.pins || []).includes(t.id)).map(t => ({ label: t.label, icon: TAB_ICONS[t.id], act: 'pin_add', args: [t.id] }))
-}));
-registerAct('pin_add', (s, id) => { togglePin(id); return null; });
-
-let HOLD = null;
-let HELD = false;
-document.addEventListener('pointerdown', e => {
-  HELD = false;
-  clearTimeout(HOLD);
-  const el = e.target.closest && e.target.closest('[data-pin]');
-  if (el) HOLD = setTimeout(() => { HELD = true; togglePin(el.getAttribute('data-pin')); }, 800);
-});
-for (const ev of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(ev, () => clearTimeout(HOLD), true);
-document.addEventListener('click', e => { if (HELD) { HELD = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------------- Save slots and the journal ---------------- */
 

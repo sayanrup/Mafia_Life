@@ -1,9 +1,9 @@
 /* ============================================================
-   SECOND CHANCE - pixel portraits
+   SECOND CHANCE - portraits
    look = { skin: 0-5, hair: 0-7, style: 0-5 }. The player's look is
    saved. Family share the player's skin tone; everyone else gets a
    steady look from their id, so nothing extra is saved.
-   A portrait is a 24 x 24 grid of our own, drawn as SVG squares.
+   A portrait is a small drawing of our own: soft shapes, no outlines.
    ============================================================ */
 
 const SKIN_TONES = ['#f6d7bd', '#eec09a', '#dba274', '#c98d64', '#9c6644', '#6f4630'];
@@ -49,56 +49,51 @@ function renderAvatar(look, age, seed) {
   const key = [look.skin, look.hair, look.style, band, seed || 0].join();
   if (FACE_CACHE[key]) return FACE_CACHE[key];
   const skin = SKIN_TONES[look.skin] || SKIN_TONES[2];
-  const hair = band === 4 ? '#dcd9d4' : band === 3 ? '#9b948f' : HAIR_COLORS[look.hair] || HAIR_COLORS[1];
+  const hair = band === 4 ? '#f4f1ec' : band === 3 ? '#9a928b' : HAIR_COLORS[look.hair] || HAIR_COLORS[1];
+  const dark = shade(hair, 0.8);
   const shirt = SHIRTS[(seed || look.style) % SHIRTS.length];
-  const N = 24;
-  const g = Array.from({ length: N }, () => Array(N).fill(null));
-  const fill = (test, color) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (test(x, y)) g[y][x] = typeof color === 'function' ? color(x, y) : color; };
-  const oval = (cx, cy, rx, ry) => (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
-  const cy = band === 0 ? 13 : 12;
-  const [rx, ry] = band === 0 ? [7, 6.6] : band === 1 ? [6.4, 6.8] : [6, 7.2];
-  const face = oval(12, cy, rx, ry);
-  const top = cy - ry;
   const style = band === 0 ? -1 : look.style;
-  const hairInk = (x, y) => (x + y) % 5 === 0 ? shade(hair, 1.22) : hair;
+  const cy = band === 0 ? 33 : band === 1 ? 31 : 29.5; // children sit lower and rounder
+  const rx = band === 0 ? 14 : band === 1 ? 13 : 12.2;
+  const ry = band === 0 ? 13 : band === 1 ? 13.4 : 14.6;
+  const top = cy - ry;
+  const L = 32 - rx; const R = 32 + rx;
+  const p = (d, fill, more) => `<path d="${d}" fill="${fill}"${more || ''}/>`;
+  const e = (x, y, a, b, fill, more) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill}"${more || ''}/>`;
+  const line = (d, color, w) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let o = '';
   // Behind the head
-  if (style === 1) fill((x, y) => oval(12, 12, 8.4, 9)(x, y) || (y >= 12 && y <= 20 && x >= 4 && x <= 19), hairInk);
-  if (style === 5) fill((x, y) => oval(12, 11, 8.2, 8.4)(x, y) && y <= 16, hairInk);
-  if (style === 3) fill(oval(12, 9, 8.8, 7.6), hairInk);
+  if (style === 1) o += p(`M${L - 4} ${cy}C${L - 5} ${top - 8} ${R + 5} ${top - 8} ${R + 4} ${cy}L${R + 5} 53Q32 58 ${L - 5} 53Z`, dark);
+  if (style === 5) o += p(`M${L - 4} ${cy}C${L - 5} ${top - 8} ${R + 5} ${top - 8} ${R + 4} ${cy}L${R + 3} ${cy + 11}Q32 ${cy + 15} ${L - 3} ${cy + 11}Z`, dark);
+  if (style === 3) for (const [x, y, r] of [[L - 1, cy - 4, 6], [R + 1, cy - 4, 6], [L + 1, top + 3, 7], [R - 1, top + 3, 7], [27, top - 1, 7], [37, top - 1, 7], [L - 1, cy + 3, 5], [R + 1, cy + 3, 5]]) o += e(x, y, r, r, dark);
   // Shoulders, neck, ears, face
-  fill((x, y) => y >= 20 && Math.abs(x + 0.5 - 12) <= 5 + (y - 19) * 1.4, shirt);
-  fill((x, y) => y >= 17 && y <= 20 && x >= 10 && x <= 13, shade(skin, 0.86));
-  fill((x, y) => (x === Math.round(12 - rx) - 1 || x === Math.round(12 + rx)) && y >= cy && y <= cy + 2, shade(skin, 0.9));
-  fill(face, (x, y) => x > 12 + rx * 0.62 || y > cy + ry * 0.72 ? shade(skin, 0.91) : skin);
+  const w = band === 0 ? 14 : band === 1 ? 17 : 22;
+  o += p(`M${32 - w} 66C${32 - w} 53 ${32 - w * 0.5} 50 32 50S${32 + w} 53 ${32 + w} 66Z`, shirt) + p(`M26.5 ${cy + ry - 5}h11V51Q32 55.5 26.5 51Z`, shade(skin, 0.86));
+  o += e(L, cy + 1.5, 2.6, 3.6, shade(skin, 0.92)) + e(R, cy + 1.5, 2.6, 3.6, shade(skin, 0.92)) + e(32, cy, rx, ry, skin);
   // Hair on top
-  if (style === -1) fill((x, y) => (y === 6 && x >= 11 && x <= 13) || (y === 5 && x === 12), hair);
-  if (style === 0) fill((x, y) => oval(12, cy, rx + 0.6, ry + 0.8)(x, y) && y < top + 4.4 - (x % 3 === 0 ? 1 : 0), hairInk);
-  if (style === 1) fill((x, y) => face(x, y) && y < top + 3 + Math.abs(x + 0.5 - 12) * 0.6, hairInk);
-  if (style === 2) fill((x, y) => oval(12, cy - 1, rx + 1, ry + 0.6)(x, y) && y < top + 5 - (x - 6) * 0.3, hairInk);
-  if (style === 3) fill((x, y) => face(x, y) && y < top + 3.4 + ((x * 7) % 3) * 0.5, hairInk);
-  if (style === 4) fill((x, y) => x >= 6 && x <= 17 && y >= 2 && y < top + 3, hairInk);
-  if (style === 5) fill((x, y) => face(x, y) && y < top + 4.2, hairInk);
-  // Eyes, brows, nose, mouth
-  const ey = cy + 1;
-  for (const x of [9, 14]) { g[ey][x] = '#241c1a'; g[ey + 1][x] = '#241c1a'; if (band > 0) g[ey - 2][x] = shade(hair, 0.8); }
-  g[ey][x0(9)] = '#ffffff'; g[ey][x0(14)] = '#ffffff';
-  function x0(x) { return x === 9 ? 10 : 13; }
-  for (const x of [11, 12]) { g[ey + 2][x] = shade(skin, 0.8); g[ey + 4 < 18 ? ey + 4 : 17][x] = '#a3483f'; }
-  if (band === 0 || band === 1) { g[ey + 3][8] = g[ey + 3][15] = '#ec9c93'; }
-  if (band === 4) for (const [x, y] of [[8, ey + 3], [15, ey + 3], [10, cy - 3], [13, cy - 3]]) if (g[y][x]) g[y][x] = shade(skin, 0.78);
-  // A dark line around the whole figure
-  const line = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => g[y + b] && g[y + b][x + a])) line.push([x, y]);
-  for (const [x, y] of line) g[y][x] = '#2c2320';
-  let out = '';
-  for (let y = 0; y < N; y++) for (let x = 0; x < N;) {
-    const c = g[y][x];
-    let w = 1;
-    while (x + w < N && g[y][x + w] === c) w++;
-    if (c) out += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;
-    x += w;
+  const f = (a, b) => p(`M${L - 0.8} ${cy - 1}C${L - 1.6} ${top - 6} ${R + 1.6} ${top - 6} ${R + 0.8} ${cy - 1}C${R - 0.5} ${top + a} ${32 + rx * 0.45} ${top + b} 32 ${top + b}S${L + 0.5} ${top + a} ${L - 0.8} ${cy - 1}Z`, hair);
+  if (style === -1) o += p(`M29.5 ${top + 2.2}q2.5-5 5.4-1.2q-2-.4-2.6 1.6z`, hair);
+  if (style === 0) o += f(7, 4.6);
+  if (style === 1) o += p(`M${L - 1} ${cy + 4}C${L - 3} ${top - 6} ${R + 3} ${top - 6} ${R + 1} ${cy + 4}C${R} ${top + 7} 36 ${top + 5} 32 ${top + 2.4}C28 ${top + 5} ${L} ${top + 7} ${L - 1} ${cy + 4}Z`, hair);
+  if (style === 2) o += p(`M${L - 1} ${cy - 1}C${L - 3} ${top - 8} ${R + 3} ${top - 7} ${R + 1} ${cy - 2}C${R - 1} ${top + 6} ${R - 5} ${top + 4.5} ${R - 7} ${top + 3}C30 ${top + 9} ${L + 3} ${top + 6} ${L - 1} ${cy - 1}Z`, hair);
+  if (style === 3) { for (const [x, y, r] of [[L + 3, top + 4, 4.4], [28, top + 2.2, 4.8], [36, top + 2.2, 4.8], [R - 3, top + 4, 4.4], [32, top + 1, 4.6]]) o += e(x, y, r, r, hair); }
+  if (style === 4) o += p(`M${L - 0.6} ${cy - 2}L${L} ${top - 1.5}Q${L + 0.5} ${top - 4} ${L + 4} ${top - 4}H${R - 4}Q${R - 0.5} ${top - 4} ${R} ${top - 1.5}L${R + 0.6} ${cy - 2}Q${R - 1} ${top + 5} ${R - 4} ${top + 4.4}H${L + 4}Q${L + 1} ${top + 5} ${L - 0.6} ${cy - 2}Z`, hair);
+  if (style === 5) o += p(`M${L - 1} ${cy + 6}C${L - 3} ${top - 6} ${R + 3} ${top - 6} ${R + 1} ${cy + 6}Q${R + 0.5} ${top + 8} ${R - 2} ${top + 7}H${L + 2}Q${L - 0.5} ${top + 8} ${L - 1} ${cy + 6}Z`, hair);
+  // Brows, eyes, nose, cheeks, mouth
+  const ey = cy + (band < 2 ? 2.4 : 1.2);
+  const gap = band === 0 ? 5.6 : 5;
+  const ink = '#2e2622';
+  for (const s of [-1, 1]) {
+    const x = 32 + s * gap;
+    o += e(x, ey, band < 2 ? 1.7 : 1.45, band < 2 ? 2 : 1.75, ink) + e(x + 0.5, ey - 0.6, 0.5, 0.5, '#fff');
+    if (band > 0) o += line(`M${x - 2.3} ${ey - 4.3}q2.3-1.4 4.6 0`, band > 2 ? shade(hair, 0.82) : dark, 1.15);
+    if (band < 2) o += e(x + s * 2.4, ey + 4, 2.1, 1.4, '#e58f80', ' opacity=".45"');
+    if (band > 2) o += line(`M${x + s * 3.1} ${ey + 1.8}l${s * 1.7} .9`, shade(skin, 0.76), 0.8);
+    if (band === 4) o += line(`M${x - 1.8} ${ey + 3.4}q1.8 1 3.6 0`, shade(skin, 0.78), 0.8);
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" shape-rendering="crispEdges"><rect width="24" height="24" fill="#dbd1c7"/>${out}</svg>`;
+  o += line(`M31.2 ${ey + 3.6}q.9 .8 1.8 0`, shade(skin, 0.74), 1.1) + line(`M${band === 0 ? 30 : 28.6} ${ey + 7}q${band === 0 ? '2 1.8 4 0' : '3.4 2.6 6.8 0'}`, shade(skin, 0.5), 1.3);
+  if (band === 4) o += line(`M27.6 ${top + 7.4}h8.8`, shade(skin, 0.84), 0.8);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><rect width="64" height="64" fill="#dbd1c7"/>${o}</svg>`;
   return (FACE_CACHE[key] = `<i class="face ${pictureClass(`data:image/svg+xml,${encodeURIComponent(svg)}`)}" aria-hidden="true"></i>`);
 }
 

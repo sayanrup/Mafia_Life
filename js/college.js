@@ -177,7 +177,7 @@ function jobsFor(majorId) {
 const studyWish = s => (worksFull(s) ? s.person.education.wish || null : null);
 const wishWord = s => ({ night: 'Night classes: one year longer, and you keep your job. ', online: 'Online: marks a little lower, and you keep your job. ' }[studyWish(s)] || '');
 registerPopup('study_when', s => ({ title: 'You work full time', icon: '🎒', text: 'So it is nights, or online. Day classes are only for people without a full-time job.', options: [
-  { label: 'Night school', icon: '🌙', desc: 'Keep your job. After work, four evenings a week.', fx: [['One year longer', 'down'], ['Stress', 'down']], act: 'study_wish', args: ['night'] }, { label: 'Online', icon: '💻', desc: 'Keep your job. In slippers.', fx: [['Marks a little lower', 'down']], act: 'study_wish', args: ['online'] }, { label: 'Day classes', icon: '☀️', act: 'study_wish', args: ['day'], locked: 'You work full time. Leave your job first (Work, Career).' }], close: 'Not now' }));
+  { label: 'Night school', icon: '🌙', desc: 'Keep your job. After work, four evenings a week.', fx: [['One year longer', 'down'], ['Stress', 'down']], act: 'study_wish', args: ['night'] }, { label: 'Online', icon: '💻', desc: 'Keep your job. In slippers.', fx: [['Marks a little lower', 'down']], act: 'study_wish', args: ['online'] }, { label: 'Day classes', icon: '☀️', act: 'study_wish', args: ['day'], locked: 'You work full time. Leave your job first (Work, Jobs and hustles).' }], close: 'Not now' }));
 registerAct('study_wish', (s, m) => { if (!['night', 'online'].includes(m)) return null; s.person.education.wish = m; return { popup: 'college_place', args: [true] }; });
 registerPopup('college_place', (s, chosen) => (worksFull(s) && !chosen ? POPUPS.study_when(s) : {
   title: 'Choose a place',

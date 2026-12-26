@@ -254,7 +254,7 @@ registerAct('biz_wash', (s, id, share) => {
 registerPopup('biz_new', (s, type) => {
   const t = BIZ_BY_ID[type];
   if (!t) return null;
-  return { title: `${t.icon} ${t.name}`, text: t.desc, html: kvRow('To open', fmtMoney(t.price)) + kvRow('Costs', `${fmtMoney(t.costs)} a year`) + kvRow('Your standing', standing(s)), options: [{ label: 'Choose a name', act: 'biz_names', args: [type], locked: bizBlocker(s, t) }] };
+  return { title: t.name, icon: t.icon, text: t.desc, html: kvRow('To open', fmtMoney(t.price)) + kvRow('Costs', `${fmtMoney(t.costs)} a year`) + kvRow('Your standing', standing(s)), options: [{ label: 'Choose a name', act: 'biz_names', args: [type], locked: bizBlocker(s, t) }] };
 });
 registerAct('biz_names', (s, type) => ({ popup: 'biz_name', args: [type, bizNames()] }));
 registerPopup('biz_name', (s, type, names) => ({ title: 'What is it called?', options: names.map(n => ({ label: n, act: 'biz_found', args: [type, n] })).concat([{ label: 'More ideas', act: 'biz_names', args: [type] }]) }));
@@ -356,7 +356,7 @@ function renderBizCard(b) {
   const t = BIZ_BY_ID[b.type];
   const left = bizMoves(G, b);
   const value = Math.round(bizCap(b) * b.own / 100);
-  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${boardRuns(b) ? ', run by the board' : b.manager && managerOf(b) ? `, run by ${esc(managerOf(b).first)}` : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
+  const head = `<div class="card"><h2>${px(t.icon)} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${boardRuns(b) ? ', run by the board' : b.manager && managerOf(b) ? `, run by ${esc(managerOf(b).first)}` : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
     ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}${sizeLike(bizValue(b)) ? kvRow('About as big as', sizeLike(bizValue(b))) : ''}`;
   if (BIZ_OPEN !== b.id && G.person.biz.length > 1) return `${head}<div class="row"><button onclick="uiBiz('${b.id}')">Open</button></div></div>`;
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));

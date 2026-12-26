@@ -167,25 +167,21 @@ registerSystem({
 
 /* ---------------- UI pieces (called from ui.js) ---------------- */
 
-// Life tab: what you could still do this year.
-function renderThisYear() {
+// What is waiting for you this year. Shown on Home, one at a time.
+function yearTips() {
   const p = G.person;
-  if (!p.alive || p.age < 5) return '';
+  if (!p.alive || p.age < 5) return [];
   const tips = [];
   const s2 = p.age >= 18 ? G.house : null;
-  const groups = {};
-  for (const a of availableActivities(G)) groups[a.group] = true;
-  const open = Object.keys(groups).filter(g => groupCap(g) > 0 && !groupFull(G, g));
-  if (open.length) tips.push(`Still open: ${open.slice(0, 4).join(', ')}${open.length > 4 ? '...' : ''}`);
   if (p.age >= 18 && !p.job && !isPro(G) && !isRoyal(G) && !p.retired && !p.prison && !p.education.enrolled) tips.push('You have no job. Look under Work.');
-  if (p.age >= 18 && p.books && p.books.accountant === 'none' && !usedThisYear(G, 'tax_file') && !p.prison && taxPaid(G) > 2000) tips.push('Your tax return is not done (Law).');
-  for (const b of p.biz || []) if (b.ask && !runsItself(b)) tips.push(`${esc(b.name)} needs a decision (Work, Business).`);
+  if (p.age >= 18 && p.books && p.books.accountant === 'none' && !usedThisYear(G, 'tax_file') && !p.prison && taxPaid(G) > 2000) tips.push('Your tax return is not done (Legacy, Tax and record).');
+  for (const b of p.biz || []) if (b.ask && !runsItself(b)) tips.push(`${esc(b.name)} needs a decision (Work, Businesses).`);
   if (p.debt > 20000) tips.push(`Your debt is ${fmtMoney(p.debt)}. Paying it down saves interest.`);
   const lover = partnerOf(G);
   if (lover && lover.closeness < 40) tips.push(`Things with ${esc(lover.first)} are rocky. Try a date or a talk.`);
   if (p.law && p.law.heat > 60) tips.push('Your heat is high. Lie low before the police come for you.');
-  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have room for a hobby (Home, Hobbies).');
-  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Home, Lifestyle).');
+  if (p.hobbies && p.age >= 8 && p.hobbies.active.length < hobbySlots(G) && !p.prison) tips.push('You have room for a hobby (Life, Grow).');
+  if (p.medical && p.medical.conditions.some(c => c.known && !c.treated)) tips.push('You have an untreated health condition (Life, Recharge).');
   if (p.goal && !p.goal.done) tips.push(`Life goal: ${LIFE_GOALS_BY_ID[p.goal.id].desc}`);
   if (p.age >= 13 && p.education.enrolled === 'high' && p.education.grades < 45) tips.push('Your grades are low. School has ways to fix that.');
   if (p.job && !p.job.partTime && p.job.progress >= 70) tips.push('You could ask for a promotion.');
@@ -193,16 +189,15 @@ function renderThisYear() {
   if (p.job && typeof specOf === 'function' && specOf(p.job) && !p.job.partTime && specMovesLeft(G) === SPEC_MOVES) tips.push('You have three moves to make in your career.');
   for (const h of p.hustles.list) if (!h.paused && h.work && h.work.progress >= 100) tips.push(`"${esc(h.work.name)}" is ready. Polish it, or let it go.`);
   for (const b of p.biz) if (b.cash < bizCosts(b) * 0.05) tips.push(`The till at ${esc(b.name)} is nearly empty.`);
-  if (s2 && s2.boards.some(b => !usedThisYear(G, 'house_vote_' + b.id))) tips.push('A board is waiting for your vote (Giving, under Fortune).');
-  if (s2 && !s2.feud && houseTier(G) >= 1 && SEASON.every(e => !usedThisYear(G, 'house_season_' + e[0]))) tips.push('The season has started without you (The House).');
+  if (s2 && s2.boards.some(b => !usedThisYear(G, 'house_vote_' + b.id))) tips.push('A board is waiting for your vote (Legacy, Good works).');
+  if (s2 && !s2.feud && houseTier(G) >= 1 && SEASON.every(e => !usedThisYear(G, 'house_season_' + e[0]))) tips.push('The season has started without you (Legacy, The House).');
   for (const h of p.homes) if (h.applicants && h.applicants.length && !h.tenant) tips.push(`Three people want to rent your ${h.name.toLowerCase()}. Choose one.`);
   if (p.estate) { if (p.estate.debt > 0) tips.push(`${esc(p.estate.name)} is ${fmtMoney(p.estate.debt)} behind on its bills.`); for (const d of p.estate.devs) if (!d.frozen && ((d.step === 'permission' && !d.mix) || d.step === 'money' || (d.step === 'build' && !d.builder) || (d.step === 'sell' && !d.plan))) tips.push(`${esc(d.name)} is waiting for you to decide something (Building, under Money).`); }
   for (const h of p.homes) if (h.cond < 40 && h.kind !== 'land') tips.push(`Your ${h.name.toLowerCase()} is falling apart.`);
   for (const c of controlled(G)) if (c.question !== null && c.question !== undefined) tips.push(`The board of ${esc(c.name)} is waiting for you.`);
-  if (p.age >= 60 && !p.will && inheritorsOf(G).length > 1) tips.push('You have no will yet (Law, Will and trust).');
-  if (p.age >= 50 && !p.trust && netWorth(G) > 2500000 && p.money > 400000) tips.push('A family trust would save your heirs a lot of tax (Legacy).');
-  if (!tips.length) return '';
-  return `<div class="card this-year"><h2>This year</h2>${tips.slice(0, 7).map(t => `<div class="tip">${t}</div>`).join('')}</div>`;
+  if (p.age >= 60 && !p.will && inheritorsOf(G).length > 1) tips.push('You have no will yet (Legacy, Will and trust).');
+  if (p.age >= 50 && !p.trust && netWorth(G) > 2500000 && p.money > 400000) tips.push('A family trust would save your heirs a lot of tax (Legacy, Will and trust).');
+  return tips.slice(0, 8);
 }
 
 // More tab: goal, will, dynasty.

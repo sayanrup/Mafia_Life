@@ -10,9 +10,10 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 
 ## How it plays
 
-- **Home screen**: your portrait, stats, life story and the Age Up button stay on screen. The bottom bar (icons and labels) opens Life, People, Work, Money and More below it, and every choice opens in a popup that shows its cost, effects and why it is locked. Light and dark themes, larger text, and a three-column desktop layout. Space or Enter ages you up.
+- **Home** is one screen that never scrolls: who you are, how you are, what is waiting for you, four things to do (Grow, Recharge, Go out, Risk it) and your story.
+- **Umbrellas**: Life, People, Education, Work, Money and Legacy sit in the bar beside the year; Crime and Royal join when they are part of your life. Each opens a short list in small groups, each group a screen, and the sections of a screen fold. The menu (top right) finds any screen by name.
 - **Age Up**: each press is one year. Bills, tax, living costs, health, school, work and relationships update, then life may throw you a situation with 2–4 choices, including 31 childhood and teen events.
-- **Actions**: category tiles (Study, Exercise, Mind & Wellbeing, Socialise, Self-Care, Chores, Volunteer, Leisure, Mischief, Crime and more), each with a yearly limit. IQ sets how fast you learn. Every action shows what it changed.
+- **Actions**: four groups on Home, each opening its kinds as tabs (Learn, Move, Unwind, Self-care, See people, Give back, Trouble and more), with a yearly limit and most options once a year.
 - **People**: parents, siblings, friends, partners, spouses, children and exes. Conversations depend on their mood and nature. You can also spend time, give gifts, argue, propose, try for a baby or divorce.
 - **School and college**: choose schools, clubs and a focus subject; pick finals subjects at 14 and sit finals. College is a choice of place, funding, field and degree (6 places, 28 degrees, scholarships), with law and medical school, doctorates and certificates later.
 - **Careers**: 81 careers in 16 fields with six levels each, an economy that turns, interviews, internships, promotions, colleagues, pensions and layoffs. Every career has its own moves and pace, 71 links show where a job can lead, and the top job has to be earned. Online college, master's degrees and MBAs can be done alongside work.
@@ -49,7 +50,7 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **School clubs** with things to do every year, from volcanoes to auditions for the school play, that give a head start later. Free hobbies and free exercise from early childhood.
 - **Fifty big events** that do not end the same year: parents who part, a friend who needs money, a fire, a crash, an illness, an affair, a relative with a folder and an offer of ten per cent. What you choose comes back years later. Stakes in people's businesses are part of your investments.
 - **How you live**: six ways, from one pan to a real swan, that set your living costs and your mood. Vehicles on credit over five years.
-- **Look:** a taupe colour scheme (light and dark), Inter as the only typeface, and flat, soft buttons with an arrow on every option.
+- **Look:** a taupe colour scheme (light and dark), Inter as the only typeface, drawn line icons (Lucide, ISC licence) and soft portraits, and lists instead of stacks of buttons.
 - **The Boardroom** (Work): when a business goes public you choose how much to keep. 49% or more is four of the seven seats, so you set the direction (growth, stable or dividend heavy) and take the yearly decision. With less you only vote, against directors who want different things, while the board's chief executive runs it. Buy shares there, up to 49%.
 - **A manager runs the business**: give the vision (growth, steady, ready for an IPO, or you decide), and they take the decisions, make the moves, stock up and train, as well as their skill allows. Each year you see what they did.
 - **Businesses never just vanish**: one that cannot pay its bills asks you what to do, for three years, and every one you have had is listed with how it ended.
@@ -111,9 +112,9 @@ Adding a life event means adding one object to `EVENTS` in `js/events.js`.
 
 ## The interface
 
-- **Home** stays on screen: portrait, stats (three sizes, can be pinned to the top), your story from oldest to newest, and Age Up.
-- **The sheet** under it shows one screen at a time, with full screen, size, Back and Close.
-- **The bar** has fixed keys and free slots. Tap an empty slot, or hold a tile under More, to pin a screen.
+- **Home** fits the screen: portrait, stats, what needs you, four groups of things to do, and your story from oldest to newest.
+- **Pages** open over Home, with one way back, up a level at a time. Long pages fold into sections.
+- **The bar** slides sideways when Crime or Royal join it. A red dot means something is waiting there.
 - **Also:** autoplay until something happens, three save slots, a journal, text size, light and dark.
 - Icons are drawn from the device's own emoji and portraits are generated, so there is no artwork to download. Fonts in `fonts/` are under the SIL Open Font License.
 
