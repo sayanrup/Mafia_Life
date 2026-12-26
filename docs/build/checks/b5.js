@@ -32,7 +32,7 @@ module.exports = async (page, fail) => {
     out.worth = netWorth(G) > G.person.money;
     // Heirs take it over.
     const kid = addPerson(G, 'child', { age: 22, last: G.person.last }); G.person.alive = false; G.person.cause = 'x'; const ns = continueAsHeir(G, kid.id); out.heir = ns.person.biz.length === 1;
-    G = newLife({}); G.person.age = 30; G.person.money = 200000; G.pendingEvent = null; TAB = 'business'; BIZ_FILTER = 'open'; render(); return out;
+    G = newLife({}); G.person.age = 30; G.person.money = 200000; G.pendingEvent = null; G.person.sales = []; TAB = 'business'; BIZ_FILTER = 'open'; render(); return out;
   });
   console.log('B5:', JSON.stringify(r));
   if (r.bad.length) fail(r.bad.slice(0, 8).join(', '));

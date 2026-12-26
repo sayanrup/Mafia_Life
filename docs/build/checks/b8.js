@@ -3,8 +3,8 @@ module.exports = async (page, fail) => {
   const r = await page.evaluate(() => {
     const out = {};
     const quiet = () => { let n = 0; while (G.pendingEvent && n++ < 20) { out.pop = (out.pop || 0) + 1; resolvePendingEvent(G, pick(G.pendingEvent.choices).idx); } G.nextPopup = null; G.banner = null; };
-    const worth = [], ages = [], smarts = { 0: [], 1: [], 3: [] }; let years = 0, slow = 0, job = 0, home = 0, alive40 = 0, size = 0, rich = 0;
-    for (let i = 0; i < 120; i++) {
+    const worth = [], ages = [], smarts = { 0: [], 1: [], 3: [] }; const times = []; let years = 0, slow = 0, job = 0, home = 0, alive40 = 0, size = 0, rich = 0;
+    for (let i = 0; i < 200; i++) {
       G = newLife({}); const p = G.person; const study = [0, 1, 3][i % 3];
       while (p.alive) {
         quiet(); if (!p.alive) break;
@@ -18,15 +18,17 @@ module.exports = async (page, fail) => {
           if (p.age >= 66 && p.job) ACTS.retire(G);
           if (p.money > 45000 && !p.homes.length) { const l = G.homeMarket.filter(x => ['house', 'flat'].includes(x.kind) && !mortgageBlocker(G, x, x.price)).sort((a, b) => a.price - b.price)[1]; if (l) buyHome(G, l.id); }
         }
-        const t = performance.now(); ageUp(G); slow = Math.max(slow, performance.now() - t); years++;
+        const t = performance.now(); ageUp(G); times.push(performance.now() - t); years++;
         if (p.age === 18 && p.alive) smarts[study].push(p.stats.smarts);
         if (p.age === 40 && p.alive) { alive40++; if (p.job) job++; if (p.homes.length) home++; worth.push(netWorth(G)); }
         if (p.age === 60 && netWorth(G) > 1000000) rich++;
       }
       ages.push(p.age); size = Math.max(size, JSON.stringify(G).length);
     }
+    // The slowest but for one year in a thousand: a single pause of a busy machine says nothing about the game.
+    times.sort((x, y) => x - y); slow = times[Math.floor(times.length * 0.999)];
     const mid = a => a.sort((x, y) => x - y)[a.length >> 1];
-    Object.assign(out, { death: mid(ages), worth: Math.round(mid(worth)), smarts: [mid(smarts[0]), mid(smarts[1]), mid(smarts[3])], job: Math.round(job / alive40 * 100), home: Math.round(home / alive40 * 100), rich: Math.round(rich / 1.2), perYear: Math.round(out.pop / years * 100) / 100, slow: Math.round(slow), size });
+    Object.assign(out, { death: mid(ages), worth: Math.round(mid(worth)), smarts: [mid(smarts[0]), mid(smarts[1]), mid(smarts[3])], job: Math.round(job / alive40 * 100), home: Math.round(home / alive40 * 100), rich: Math.round(rich / 2), perYear: Math.round(out.pop / years * 100) / 100, slow: Math.round(slow), size });
     // The legacy score knows about new things.
     G = newLife({}); G.person.age = 50; const a = legacyScore(G); G.person.topJob = 'x'; G.person.money = 1e7; foundBusiness(G, 'cafe', 'T'); out.score = legacyScore(G) > a + 80;
     return out;

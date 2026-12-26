@@ -49,6 +49,12 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **School clubs** with things to do every year, from volcanoes to auditions for the school play, that give a head start later. Free hobbies and free exercise from early childhood.
 - **Fifty big events** that do not end the same year: parents who part, a friend who needs money, a fire, a crash, an illness, an affair, a relative with a folder and an offer of ten per cent. What you choose comes back years later. Stakes in people's businesses are part of your investments.
 - **How you live**: six ways, from one pan to a real swan, that set your living costs and your mood. Vehicles on credit over five years.
+- **Businesses never just vanish**: one that cannot pay its bills asks you what to do, for three years, and every one you have had is listed with how it ended.
+- **Hobbies and lifestyle**: two hobbies out of 33 that work by themselves every year; how you spend, what you eat, how you exercise and how you sleep.
+- **Will and trust** (Law): choose any relative as your heir and how much they get, a family trust free of tax up to $5 million that also holds homes and businesses, gifts, and life insurance.
+- **Brand deals and cross-promotion** (Fame): brands write to you each year; sign, haggle or refuse, three at most. Send the people of one account to all of the others, or link them so that some come across by themselves.
+- **The family office has staff**: a chief executive who takes your business decisions, or runs everything, for the businesses you hand over; an accountant who does your tax; a doctor for the whole family.
+- **Study with a job**: at night or online. The job is never taken away.
 - **Real names**: cities, universities, employers, brands, awards, clubs and world events. The people are invented, and thefts and scandals only ever happen to invented companies.
 - **Beginnings**: a birth story, parents who are devoted or busy or far away, two traits you are born with and three you earn, and a gentle, normal or hard life. Hints for a first life, and small sounds if you want them.
 - **Love**: meet people through friends, work, hobbies, bars or an app, go on eight kinds of date with little scenes to get right or wrong, choose a ring, a moment and a wedding, sign a paper or do not, live together through ten kinds of trouble, and leave in one of three ways. Who you fall for is private and yours. Adults only meet adults; teenagers only date somebody their own age.

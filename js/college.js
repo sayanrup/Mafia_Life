@@ -173,12 +173,18 @@ function jobsFor(majorId) {
   return CAREERS.filter(c => (c.majors || c.course || []).includes(majorId)).slice(0, 4);
 }
 
-registerPopup('college_place', s => ({
+// People with a full-time job choose nights or online first; day classes are not on offer.
+const studyWish = s => (worksFull(s) ? s.person.education.wish || null : null);
+const wishWord = s => ({ night: 'Night classes: one year longer, and you keep your job. ', online: 'Online: marks a little lower, and you keep your job. ' }[studyWish(s)] || '');
+registerPopup('study_when', s => ({ title: 'You work full time', icon: '🎒', text: 'So it is nights, or online. Day classes are only for people without a full-time job.', options: [
+  { label: 'Night school', icon: '🌙', desc: 'Keep your job. After work, four evenings a week.', fx: [['One year longer', 'down'], ['Stress', 'down']], act: 'study_wish', args: ['night'] }, { label: 'Online', icon: '💻', desc: 'Keep your job. In slippers.', fx: [['Marks a little lower', 'down']], act: 'study_wish', args: ['online'] }, { label: 'Day classes', icon: '☀️', act: 'study_wish', args: ['day'], locked: 'You work full time. Leave your job first (Work, Career).' }], close: 'Not now' }));
+registerAct('study_wish', (s, m) => { if (!['night', 'online'].includes(m)) return null; s.person.education.wish = m; return { popup: 'college_place', args: [true] }; });
+registerPopup('college_place', (s, chosen) => (worksFull(s) && !chosen ? POPUPS.study_when(s) : {
   title: 'Choose a place',
-  text: `Your average is ${Math.round(s.person.education.grades)} (${gradeLetter(s.person.education.grades)}). You can work part-time while you study.`,
+  text: `${wishWord(s)}Your average is ${Math.round(s.person.education.grades)} (${gradeLetter(s.person.education.grades)}). ${worksFull(s) ? '' : 'You can work part-time while you study.'}`,
   options: COLLEGE_PLACES.map(pl => ({
     label: pl.label, desc: pl.desc, locked: placeBlocker(s, pl),
-    fx: [[`${pl.years} years`], [`${fmtMoney(pl.cost)} a year`, 'cost'], ...(pl.bonus > 0 ? [[`Hiring +${pl.bonus}`]] : [])],
+    fx: [[`${pl.years + (studyWish(s) === 'night' && !pl.evening ? 1 : 0)} years`], [`${fmtMoney(pl.cost)} a year`, 'cost'], ...(pl.bonus > 0 ? [[`Hiring +${pl.bonus}`]] : [])],
     act: 'popup_open', args: ['college_funding', pl.id]
   })),
   close: 'Not now'
@@ -194,7 +200,7 @@ registerPopup('college_funding', (s, place) => {
         label: `Apply: ${a.label}`, desc: `Covers ${a.pct}%. About a 60% chance. ${line(id)}`,
         locked: !a.ok(s) ? `Needs ${a.need}.` : tried ? 'One application a year.' : null, act: 'college_aid', args: [place, id]
       })))
-      .concat([{ label: 'Choose a different place', act: 'popup_open', args: ['college_place'] }]),
+      .concat([{ label: 'Choose a different place', act: 'popup_open', args: ['college_place', true] }]),
     close: 'Not now'
   };
 });
@@ -235,11 +241,11 @@ registerPopup('college_confirm', (s, place, aid, major) => {
   const f = fundingFor(s, pl.cost, aid);
   return {
     title: 'Ready to enrol?',
-    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${s.person.job && !s.person.job.partTime && !pl.evening ? ' You have a full-time job, so you will have to choose: nights, online, or resign.' : ''}`,
+    text: `${MAJORS.find(m => m.id === major).label} at ${pl.label}, ${pl.years} years. You will borrow about ${fmtMoney(f.loan * pl.years)} in all.${worksFull(s) && !pl.evening ? ` ${wishWord(s)}` : ''}`,
     options: [{ label: 'Enrol', act: 'college_enrol', args: [place, aid, major] }, { label: 'Go back', act: 'popup_open', args: ['college_field', place, aid] }], close: 'Not now'
   };
 });
-registerAct('college_enrol', (s, place, aid, major, mode) => (worksFull(s) && !PLACES_BY_ID[place].evening && !mode ? { popup: 'study_how', args: ['college_enrol', [place, aid, major], null] } : Object.assign({ title: 'Freshers week' }, confirmCourse(s, place, aid, major, mode))));
+registerAct('college_enrol', (s, place, aid, major, mode) => ((mode = mode || studyWish(s)), worksFull(s) && !PLACES_BY_ID[place].evening && !mode ? { popup: 'study_how', args: ['college_enrol', [place, aid, major], null] } : Object.assign({ title: 'Freshers week' }, confirmCourse(s, place, aid, major, mode))));
 
 function confirmCourse(s, place, aid, major, mode) {
   const p = s.person;
@@ -249,11 +255,11 @@ function confirmCourse(s, place, aid, major, mode) {
   if (e.level === 'none') return { ok: false, text: 'You need a high school diploma or GED first.' };
   if (e.enrolled) return { ok: false, text: "You're already enrolled." };
   if (!pl || !m || placeBlocker(s, pl) || majorBlocker(s, m)) return { ok: false, text: 'They turned you down.' };
-  if (worksFull(s) && !pl.evening && !mode) mode = 'quit';
-  if (mode === 'quit') studyMode(s, 'quit');
+  if (worksFull(s) && !pl.evening && !['night', 'online'].includes(mode)) mode = 'night';
   const f = fundingFor(s, pl.cost, aid);
   Object.assign(e, { enrolled: 'college', evening: !!pl.evening, program: null, place, major, collegeYears: 0, courseYears: pl.years, yearCost: f.loan, grades: clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95) });
-  if (mode && mode !== 'quit') studyMode(s, mode);
+  if (mode && !pl.evening) studyMode(s, mode);
+  e.wish = null;
   adjust(s, { happiness: 6 });
   const text = `You enrolled at ${pl.label} to study ${m.label}.`;
   log(s, text, 'milestone');
@@ -283,9 +289,8 @@ registerAct('postgrad_enrol', (s, id, mode) => {
   const g = POSTGRAD_BY_ID[id];
   if (!g || e.enrolled || postgradBlocker(s, g)) return { ok: false, text: 'Not open to you right now.' };
   if (worksFull(s) && !g.evening && !mode) return { popup: 'study_how', args: ['postgrad_enrol', [id], id] };
-  if (mode === 'quit') studyMode(s, 'quit');
   Object.assign(e, { enrolled: 'college', evening: !!g.evening, program: id, collegeYears: 0, courseYears: g.years, yearCost: g.cost, grades: clamp(e.degreeGrade, 40, 95) });
-  if (mode && mode !== 'quit') studyMode(s, mode);
+  if (mode) studyMode(s, mode);
   const text = `You started your ${g.label.toLowerCase()}.`;
   log(s, text, 'milestone');
   return { ok: true, text };

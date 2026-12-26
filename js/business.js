@@ -36,7 +36,7 @@ function bizSales(s, b, luck) {
   const t = BIZ_BY_ID[b.type];
   const pr = PRICE_LEVELS[b.price];
   const fit = b.price === 'premium' ? 0.86 + b.quality / 350 : b.price === 'cheap' ? 1.02 - b.quality / 900 : 1;
-  return Math.round(t.costs * Math.pow(1.35, b.level - 1) * 1.04 * (0.78 + b.quality * 0.0038) * (0.88 + b.fame * 0.002) * (0.92 + b.morale / 625) * teamLift(b) * pr.sales * pr.margin * fit
+  return Math.round(t.costs * Math.pow(1.35, b.level - 1) * 1.075 * (0.78 + b.quality * 0.0038) * (0.88 + b.fame * 0.002) * (0.92 + b.morale / 625) * teamLift(b) * pr.sales * pr.margin * fit
     * (1 + flatten(b.boost, 20) / 100) * (1 + flatten(b.now, 14) / 100) * economyFactor(s) * (luck || 1));
 }
 function bizValue(b) {
@@ -113,6 +113,7 @@ registerAct('biz_do', (s, id, aid) => {
   if (b.cash < cost) return { ok: false, text: `The till holds ${fmtMoney(b.cash)}. That costs ${fmtMoney(cost)}. Put money in first.` };
   markUsed(s, key);
   s.groupUsed['biz_' + id] = ((s.groupUsed && s.groupUsed['biz_' + id]) || 0) + 1;
+  b.moves = (b.moves || []).concat(aid);
   b.cash -= cost;
   const ok = chance(clamp(a[4] + (s.person.stats.smarts - 50) / 400 + (b.morale - 50) / 500, 0.1, 0.98));
   let fx = [];
@@ -208,6 +209,7 @@ function sellBusiness(s, id, pct) {
   const tax = Math.round(Math.max(0, got - b.invested) * 0.18);
   s.person.money += got - tax;
   s.person.biz = s.person.biz.filter(x => x.id !== id);
+  rememberBiz(s, b, 'sold', got);
   log(s, `You sold ${b.name} for ${fmtMoney(got)}.`, 'milestone');
   return { ok: true, title: 'Sold', text: `${fmtMoney(got)}, less ${fmtMoney(tax)} in tax. You gave them the keys, and told them about the back door.` };
 }
@@ -220,6 +222,7 @@ registerAct('biz_close', (s, id) => {
   const got = Math.round(BIZ_BY_ID[b.type].price * 0.25 + Math.max(0, b.cash));
   s.person.money += got;
   s.person.biz = s.person.biz.filter(x => x.id !== id);
+  rememberBiz(s, b, 'closed', got);
   adjust(s, { happiness: -6 });
   log(s, `You closed ${b.name}.`, 'career');
   return { ok: true, title: 'Closed', text: `You sold the shelves and turned the sign around. ${fmtMoney(got)}.` };
@@ -317,18 +320,7 @@ function yearBusiness(s, b) {
   b.now = 0;
   adjust(s, { stress: b.manager ? 1 : 3 });
   log(s, `${b.name} ${profit >= 0 ? 'made' : 'lost'} ${fmtMoney(Math.abs(profit))}. ${b.last.why}`, 'money');
-  if (b.cash < 0) {
-    // You cover it if you can.
-    const need = -b.cash;
-    if (p.money >= need) { p.money -= need; b.cash = 0; b.invested += need; log(s, `You covered ${fmtMoney(need)} for ${b.name} out of your own pocket.`, 'money'); b.red++; }
-    else b.red += 2;
-    if (b.red >= 4 || p.money < need && b.cash < -bizCosts(b) * 0.3) {
-      p.biz = p.biz.filter(x => x !== b);
-      p.debt += Math.round(Math.max(0, -b.cash) * 0.4);
-      adjust(s, { happiness: -15, stress: 10 });
-      log(s, `${b.name} went under. The chairs were sold in lots of ten.`, 'milestone');
-    }
-  } else b.red = Math.max(0, b.red - 1);
+  if (billsDue(s, b)) return;
   afterBiz(s, b);
 }
 
@@ -339,7 +331,12 @@ registerSystem({
   heir(oldS, ns) {
     ensureBiz(ns);
     const share = heirEvery(oldS);
-    ns.person.biz = (oldS.person.biz || []).filter((_, i) => i % share === 0).map(b => Object.assign({}, b));
+    // What is in the trust goes to the person it is for, whole; the rest is shared out.
+    const t = oldS.person.trust; const f = trustFor(oldS);
+    const mineNow = (b, i) => (f && t && (t.biz || []).includes(b.id) ? f.id === oldS.inherit.id : i % share === 0);
+    const all = oldS.person.biz || [];
+    ns.person.biz = all.filter(mineNow).map(b => Object.assign({}, b));
+    all.filter((b, i) => !mineNow(b, i)).forEach(b => { rememberBiz(ns, b, 'family', 0); log(ns, `${b.name} went to somebody else in the family.`, 'money'); });
     ns.person.biz.forEach(b => log(ns, `${b.name} is yours now. The staff are watching you.`, 'money'));
   },
   year(s) { for (const b of s.person.biz.slice()) yearBusiness(s, b); }
@@ -356,7 +353,7 @@ function renderBizCard(b) {
   const t = BIZ_BY_ID[b.type];
   const left = bizMoves(G, b);
   const value = Math.round(bizCap(b) * b.own / 100);
-  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2><div class="muted">${t.name}, level ${b.level}${b.manager ? ', run by a manager' : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
+  const head = `<div class="card"><h2>${t.icon} ${esc(b.name)}</h2>${renderTrouble(b)}<div class="muted">${t.name}, level ${b.level}${b.manager ? ', run by a manager' : ''}${b.own < 100 ? `, you own ${b.own}%` : ''}</div>
     ${kvRow('Till', fmtMoney(b.cash))}${b.last ? kvRow('Last year', `<span class="${b.last.profit < 0 ? 'debt' : 'gain'}">${b.last.profit < 0 ? '-' : '+'}${fmtMoney(Math.abs(b.last.profit))}</span>`) : ''}${kvRow('Worth', fmtMoney(value))}${sizeLike(bizValue(b)) ? kvRow('About as big as', sizeLike(bizValue(b))) : ''}`;
   if (BIZ_OPEN !== b.id && G.person.biz.length > 1) return `${head}<div class="row"><button onclick="uiBiz('${b.id}')">Open</button></div></div>`;
   const cost = x => Math.round(t.price * x / 100 * Math.pow(1.25, b.level - 1));
@@ -376,7 +373,7 @@ function renderBusiness() {
   const rows = BIZ_TYPES.map(t => ({ t, b: bizBlocker(G, t) }));
   const kinds = [...new Set(BIZ_TYPES.map(t => t.industry))];
   const list = rows.filter(r => BIZ_FILTER === 'all' || (BIZ_FILTER === 'open' ? !r.b || p.money >= r.t.price * 0.25 : r.t.industry === BIZ_FILTER));
-  return `${renderProd()}${p.biz.map(renderBizCard).join('')}
+  return `${renderProd()}${p.biz.map(renderBizCard).join('')}${renderBizPast(G)}
     ${renderSales(G)}<div class="card"><h2>Start a business</h2>${kvRow('Your standing', `${standing(G)} of 100`)}${kvRow('Running', `${p.biz.length} of ${bizSlots(G)}`)}
       <div class="small muted">Standing comes from karma, wealth, your job and a clean record.</div>
       <div class="chips" style="margin:8px 0"><button class="chip ${BIZ_FILTER === 'open' ? 'on' : ''}" onclick="uiBizFilter('open')">Within reach</button><button class="chip ${BIZ_FILTER === 'all' ? 'on' : ''}" onclick="uiBizFilter('all')">All ${BIZ_TYPES.length}</button>${kinds.map(k => `<button class="chip ${BIZ_FILTER === k ? 'on' : ''}" onclick="uiBizFilter('${k}')">${k}</button>`).join('')}</div>

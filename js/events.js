@@ -514,10 +514,8 @@ function enrollCollege(s, majorId) {
   if (major.minSmarts && p.stats.smarts < major.minSmarts) {
     return `${major.label} programs turned you down. You need more Smarts (${major.minSmarts}+). You can apply again from the School tab.`;
   }
-  if (p.job && !p.job.partTime) {
-    p.job = null;
-  }
   p.education.enrolled = 'college';
+  p.education.evening = worksFull(s); // nobody loses a job by enrolling
   p.education.major = majorId;
   p.education.collegeYears = 0;
   p.education.grades = clamp(Math.round(p.stats.smarts * 0.8 + 10), 20, 95);

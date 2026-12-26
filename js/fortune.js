@@ -348,7 +348,7 @@ function renderGiving() {
 }
 function renderOffice() {
   const o = G.house.office;
-  return `<div class="card"><h2>Family office</h2>${o ? `<div class="networth">${fmtMoney(o.money)}</div>${kvRow('Last year', `<span class="${o.last < 0 ? 'debt' : 'gain'}">${o.last < 0 ? '-' : '+'}${fmtMoney(Math.abs(o.last))}</span>`)}${kvRow('Style', OFFICE_STYLES[o.style][0])}${kvRow('Adviser', ADVISERS[o.adviser][0])}${kvRow('Paid to the family', `${Math.round(o.allowance * 100)}% a year`)}` : '<p class="small muted" style="margin:0">Money that works without you. It belongs to the family, and passes on untaxed.</p>'}<div class="opts" style="margin-top:10px">${optionButton({ label: o ? 'Give instructions' : 'Open a family office', icon: '🏛️', act: 'popup_open', args: ['house_office'], locked: !o && houseTier(G) < 2 ? 'Needs standing of 350.' : null })}</div></div>`;
+  return `<div class="card"><h2>Family office</h2>${o ? `<div class="networth">${fmtMoney(o.money)}</div>${kvRow('Last year', `<span class="${o.last < 0 ? 'debt' : 'gain'}">${o.last < 0 ? '-' : '+'}${fmtMoney(Math.abs(o.last))}</span>`)}${kvRow('Style', OFFICE_STYLES[o.style][0])}${kvRow('Adviser', ADVISERS[o.adviser][0])}${kvRow('Paid to the family', `${Math.round(o.allowance * 100)}% a year`)}` : '<p class="small muted" style="margin:0">Money that works without you. It belongs to the family, and passes on untaxed.</p>'}<div class="opts" style="margin-top:10px">${optionButton({ label: o ? 'Give instructions' : 'Open a family office', icon: '🏛️', act: 'popup_open', args: ['house_office'], locked: !o && houseTier(G) < 2 ? 'Needs standing of 350.' : null })}</div></div>${renderStaff()}`;
 }
 // Ancestors above, you in the middle, the rest of the family around you.
 function renderTree() {

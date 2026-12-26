@@ -134,8 +134,6 @@ function uiSchool(id) { commit(doSchoolAction(G, id)); }
 function uiClub(id) { commit(toggleClub(G, id)); }
 function uiFocus(id) { commit(setFocus(G, id)); }
 function uiLawLieLow() { commit(lieLow(G)); }
-function uiStartHobby(id) { commit(startHobby(G, id)); }
-function uiDropHobby(id) { commit(dropHobby(G, id)); }
 function uiCheckup() { commit(fullCheckup(G)); }
 function uiTreat(id) { commit(treatCondition(G, id)); }
 function uiInsurance(tier) { commit(setInsurance(G, tier)); }

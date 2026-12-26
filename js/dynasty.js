@@ -28,30 +28,44 @@ function inheritorsOf(s) {
 function willOf(s) { return Object.assign({ mode: s.person.will && s.person.will.heirId ? 'most' : 'equal', heirId: null, charity: 0, guardianId: null, letter: null, homes: {} }, s.person.will || {}); }
 
 // What one person gets: { cut, tax, contested }. `cut` is a share of everything.
+// Everybody the will speaks about: the closest kind, and whoever you have named.
+function willLine(s) {
+  const l = inheritorsOf(s);
+  const w = willOf(s);
+  const n = w.mode !== 'equal' && w.heirId ? s.people.find(x => x.id === w.heirId && x.alive && HEIR_KINDS[x.role]) : null;
+  return n && !l.includes(n) ? [n].concat(l) : l;
+}
 function inheritance(s, n) {
   const w = willOf(s);
-  const list = inheritorsOf(s);
+  const list = willLine(s);
   const inLine = list.some(x => x.id === n.id);
   const count = list.length + (inLine ? 0 : 1);
   const named = w.heirId && list.some(x => x.id === w.heirId);
   let cut = 1 / count;
   let contested = false;
   if (named && inLine && list.length > 1) {
-    if (w.mode === 'most') cut = n.id === w.heirId ? 0.6 : 0.4 / (list.length - 1);
+    const most = w.share && w.share < 1 ? w.share : 0.6;
+    if (w.mode === 'most') cut = n.id === w.heirId ? most : (1 - most) / (list.length - 1);
     if (w.mode === 'all') {
       // Somebody close who was left with nothing goes to a lawyer.
       contested = list.some(x => x.id !== w.heirId && x.closeness >= 25);
       cut = n.id === w.heirId ? (contested ? 0.85 : 1) : (contested ? 0.15 / (list.length - 1) : 0);
     }
   }
-  cut *= (1 - w.charity) * (HEIR_KINDS[n.role] || ['', 1])[1];
-  const value = Math.max(0, netWorth(s) - officeWorth(s)) * cut;
-  return { cut, value, tax: Math.round(Math.max(0, value - DEATH_FREE) * DEATH_TAX), contested };
+  // Somebody you named is not a distant relative any more.
+  cut *= (1 - w.charity) * (named && w.mode !== 'equal' && n.id === w.heirId ? 1 : (HEIR_KINDS[n.role] || ['', 1])[1]);
+  // What is in the trust is not taxed.
+  const things = trustThings(s);
+  const value = Math.max(0, netWorth(s) - officeWorth(s) - things) * cut;
+  const share = trustShare(s, n, cut);
+  return { cut, value, tax: Math.round(Math.max(0, value - DEATH_FREE) * DEATH_TAX), contested, trust: Math.round((things + (s.person.trust ? s.person.trust.money : 0)) * share) };
 }
 // Used by the other systems while an heir takes over (set in continueAsHeir).
 function heirCut(oldS) { return oldS.inherit ? oldS.inherit.cut : 1; }
 function heirEvery(oldS) { return Math.max(1, Math.min(9, Math.round(1 / Math.max(0.1, heirCut(oldS))))); }
 function heirGetsHome(oldS, h, i) {
+  const f = trustFor(oldS);
+  if (f && (oldS.person.trust.homes || []).includes(h.id)) return f.id === oldS.inherit.id;
   const to = willOf(oldS).homes[h.id];
   if (to && oldS.people.some(n => n.id === to && n.alive)) return to === oldS.inherit.id;
   return i % heirEvery(oldS) === 0;
@@ -131,7 +145,8 @@ function continueAsHeir(s, id) {
     log(ns, `Inheritance tax: ${fmtMoney(plan.tax)}.${due > 0 ? ` You still owe ${fmtMoney(due)} of it.` : ''}`, 'money');
   }
   const t = old.trust;
-  if (t && t.money > 0) { p.trustFund = { money: Math.round(t.money * plan.cut), rule: t.rule, from: old.first }; log(ns, `${old.first} left you ${fmtMoney(p.trustFund.money)} in a trust. ${TRUST_RULES[t.rule]}`, 'money'); }
+  const part = t ? trustShare(s, heir, plan.cut) : 0;
+  if (t && t.money * part >= 1) { p.trustFund = { money: Math.round(t.money * part), rule: t.rule, from: old.first }; log(ns, `${old.first} left you ${fmtMoney(p.trustFund.money)} in a trust. ${TRUST_RULES[t.rule]}`, 'money'); }
   const w = willOf(s);
   if (w.letter !== null && LETTERS[w.letter]) { log(ns, `There was a letter. ${LETTERS[w.letter][1]}`, 'family'); adjust(ns, LETTERS[w.letter][2]); }
   if (p.age < 18) {
@@ -181,15 +196,16 @@ const LETTERS = [
 function saveWill(s, x) { s.person.will = Object.assign(willOf(s), x); }
 registerPopup('will', s => {
   const w = willOf(s);
-  const list = inheritorsOf(s);
+  const list = willLine(s);
   if (s.person.age < 18) return { title: 'Your will', icon: '📜', text: 'You own a bicycle and some opinions. Come back at 18.' };
   if (!list.length) return { title: 'Your will', icon: '📜', text: 'There is nobody to leave it to yet.' };
   const main = list.find(n => n.id === w.heirId);
   const guard = s.people.find(n => n.id === w.guardianId && n.alive);
-  const split = !main || w.mode === 'equal' ? 'Equal shares' : w.mode === 'most' ? `Most to ${esc(main.first)}` : `Everything to ${esc(main.first)}`;
+  const split = !main || w.mode === 'equal' ? 'Equal shares' : w.mode === 'most' ? `${Math.round((w.share && w.share < 1 ? w.share : 0.6) * 100)}% to ${esc(main.first)}` : `Everything to ${esc(main.first)}`;
   const rows = list.map(n => { const x = inheritance(s, n); return kvRow(`${esc(n.first)}, ${roleLabel(n).toLowerCase()}`, `${Math.round(x.cut * 100)}%, ${shortMoney(x.value - x.tax)}`); }).join('');
   const go = (label, icon, desc, id, locked) => ({ label, icon, desc, act: 'popup_open', args: [id], locked });
   return { title: 'Your will', icon: '📜', text: `The first ${fmtMoney(DEATH_FREE)} each person gets is free of tax. After that the state takes 35%.`, html: rows + '<div style="height:10px"></div>', options: [
+    go('Choose your heir', '👑', heirOf(s) ? esc(fullName(heirOf(s))) : 'Nobody chosen.', 'heir_pick'),
     go('Who gets what', '👪', split, 'will_split', list.length < 2 ? `It all goes to ${esc(list[0].first)}.` : null),
     go('Homes', '🏠', `${Object.keys(w.homes).length} promised to somebody.`, 'will_homes', s.person.homes.length ? null : 'You own none.'),
     go('A charity', '🕊️', w.charity ? `${Math.round(w.charity * 100)}% goes to charity.` : 'Nothing yet.', 'will_charity'),
@@ -197,13 +213,13 @@ registerPopup('will', s => {
     go('A letter', '✉️', w.letter === null ? 'Not written.' : LETTERS[w.letter][0], 'will_letter')] };
 });
 registerPopup('will_split', s => {
-  const list = inheritorsOf(s);
+  const list = willLine(s);
   const w = willOf(s);
   return { title: 'Who gets what', icon: '👪', text: 'Anybody close to you who gets nothing may go to court.', options: [{ label: 'Equal shares', icon: '⚖️', act: 'will_set', args: ['equal', null], locked: w.mode === 'equal' ? 'Your will says this.' : null }].concat(...list.map(n => [
     { label: `Most to ${esc(n.first)}`, icon: '⭐', desc: '60%. The others share the rest.', act: 'will_set', args: ['most', n.id], locked: w.mode === 'most' && w.heirId === n.id ? 'Your will says this.' : null },
     { label: `Everything to ${esc(n.first)}`, icon: '👑', act: 'will_set', args: ['all', n.id], locked: w.mode === 'all' && w.heirId === n.id ? 'Your will says this.' : null }])), close: 'Back' };
 });
-registerAct('will_set', (s, mode, id) => { saveWill(s, { mode, heirId: id }); return { popup: 'will' }; });
+registerAct('will_set', (s, mode, id) => { saveWill(s, { mode, heirId: id, share: mode === 'most' ? 0.6 : 1 }); return { popup: 'will' }; });
 registerPopup('will_homes', s => ({ title: 'Homes', icon: '🏠', text: 'Homes nobody is promised are shared out.', options: s.person.homes.filter(h => !h.co).map(h => { const n = s.people.find(x => x.id === willOf(s).homes[h.id]); return { label: esc(h.name), icon: '🏠', desc: n ? `Goes to ${esc(n.first)}.` : 'Promised to nobody.', act: 'popup_open', args: ['will_home', h.id] }; }), close: 'Back' }));
 registerPopup('will_home', (s, id) => { const h = homeById(s, id); return h && { title: esc(h.name), icon: '🏠', options: inheritorsOf(s).map(n => ({ label: esc(fullName(n)), icon: '🔑', act: 'will_home_set', args: [id, n.id] })).concat([{ label: 'Nobody in particular', icon: '⚖️', act: 'will_home_set', args: [id, null] }]) }; });
 registerAct('will_home_set', (s, id, to) => { const homes = Object.assign({}, willOf(s).homes); if (to) homes[id] = to; else delete homes[id]; saveWill(s, { homes }); return { popup: 'will_homes' }; });
@@ -217,21 +233,6 @@ registerAct('will_letter_set', (s, i) => { saveWill(s, { letter: i }); return { 
 /* ---------------- The family trust ---------------- */
 
 const TRUST_RULES = { 18: 'It opens when you are 18.', 25: 'It opens when you are 25.', degree: 'It opens when you finish college.' };
-registerPopup('trust', s => {
-  const p = s.person;
-  const t = p.trust;
-  const o = [0.1, 0.25, 0.5].map(f => { const v = Math.floor(p.money * f / 1000) * 1000; return { label: `Put in ${fmtMoney(v)}`, icon: '📥', desc: `${fmtMoney(v * (1 - TRUST_TAX))} reaches the trust after 15% tax.`, act: 'trust_put', args: [v], locked: p.age < 21 ? 'Needs age 21.' : usedThisYear(s, 'trust') ? 'Once a year.' : !t && v < 100000 ? 'The first payment must be $100,000 or more.' : v < 1000 ? 'You have nothing to put in.' : null }; });
-  return { title: 'Family trust', icon: '🏛️', text: `Money for whoever comes next. It grows by 4% a year, and is taxed now at 15%, not later at 35%.${t ? '' : ' You cannot take it back.'}`, html: t ? kvRow('In the trust', fmtMoney(t.money)) + kvRow('Rule', TRUST_RULES[t.rule].replace('you are', 'they are').replace('you finish', 'they finish')) + '<div style="height:10px"></div>' : '', options: o.concat(t ? [[18, 'Open it at 18'], [25, 'Open it at 25'], ['degree', 'Open it after college']].map(([r, l]) => ({ label: l, icon: '🗝️', act: 'trust_rule', args: [r], locked: t.rule === r ? 'The rule now.' : null })) : []) };
-});
-registerAct('trust_put', (s, v) => {
-  const p = s.person;
-  if (!(v >= 1000) || p.money < v || p.age < 21 || usedThisYear(s, 'trust') || (!p.trust && v < 100000)) return null;
-  markUsed(s, 'trust');
-  p.money -= v;
-  if (!p.trust) { p.trust = { money: 0, rule: 25 }; log(s, 'You set up a family trust.', 'milestone'); }
-  p.trust.money += Math.round(v * (1 - TRUST_TAX));
-  return { popup: 'trust' };
-});
 registerAct('trust_rule', (s, r) => { if (!s.person.trust || !TRUST_RULES[r]) return null; s.person.trust.rule = r; return { popup: 'trust' }; });
 
 /* ---------------- Every year ---------------- */

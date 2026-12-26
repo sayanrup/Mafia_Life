@@ -2,7 +2,7 @@
    SECOND CHANCE - lifestyle: hobbies, health conditions and
    health insurance. Adds the Lifestyle tab.
 
-   Hobbies: 2 active slots (3 from age 40). Each active hobby gives
+   Hobbies: 2 active slots (screen: js/daily.js). Each active hobby gives
    yearly stat effects that grow with its level, and costs money
    every year. Some careers need a hobby to be active (data.js).
    Conditions: some are rolled at birth, others can start later.
@@ -74,7 +74,7 @@ function freshMedical(rollBirth) {
 }
 
 function hobbySlots(s) {
-  return s.person.age >= 40 ? 3 : 2;
+  return 2;
 }
 
 function hobbyMult(level) {
@@ -82,6 +82,7 @@ function hobbyMult(level) {
 }
 
 function treatmentCost(s, cond) {
+  if (hasDoctor(s)) return 0; // the family doctor (js/officestaff.js)
   const ins = INSURANCE[s.person.medical.insurance] || INSURANCE.none;
   return Math.round(cond.cost * (1 - ins.cover));
 }
@@ -256,21 +257,6 @@ registerSystem({
 
 function renderLifestyleTab() {
   const p = G.person;
-  const slots = hobbySlots(G);
-  const active = p.hobbies.active.map(id => {
-    const h = HOBBIES_BY_ID[id];
-    const lvl = p.hobbies.levels[id] || 1;
-    const fx = Object.entries(h.effects).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${Math.round(v * hobbyMult(lvl))}`).join(', ');
-    return `<div class="item"><div class="item-info"><div class="item-title">${h.label} <span class="muted small">level ${lvl}</span></div>
-      <div class="muted small">${fx} a year &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}${h.helps ? ` &middot; a head start as ${h.helps}` : ''}</div></div>
-      <button onclick="uiDropHobby('${id}')">Drop</button></div>`;
-  }).join('') || '<div class="muted">No hobbies yet.</div>';
-  const open = p.hobbies.active.length < slots && !p.prison;
-  const choices = HOBBIES.filter(h => !p.hobbies.active.includes(h.id) && p.age >= h.minAge).map(h =>
-    `<div class="item"><div class="item-info"><div class="item-title">${h.label}${p.hobbies.levels[h.id] ? ` <span class="muted small">level ${p.hobbies.levels[h.id]}</span>` : ''}</div>
-      <div class="muted small">${Object.entries(h.effects).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(', ')} &middot; ${h.cost ? fmtMoney(h.cost) + '/yr' : 'free'}${h.unlocks ? ` &middot; opens ${h.unlocks} jobs` : ''}${h.helps ? ` &middot; a head start as ${h.helps}` : ''}</div></div>
-      ${open ? `<button onclick="uiStartHobby('${h.id}')">Start</button>` : ''}</div>`).join('');
-
   const known = p.medical.conditions.filter(c => c.known);
   const hidden = p.medical.conditions.length - known.length;
   const conds = known.map(entry => {
@@ -291,12 +277,7 @@ function renderLifestyleTab() {
   }).join('');
 
   return `
-    <div class="card">
-      <h2>Hobbies (${p.hobbies.active.length}/${slots})</h2>
-      ${active}
-      <div class="muted small">Hobbies level up every year you keep them, and their effects grow. You get a third slot at 40.</div>
-    </div>
-    <div class="card"><h2>Take up a hobby</h2>${open ? '' : '<div class="muted small">Your hobby slots are full.</div>'}${choices}</div>
+    ${renderRoutine()}
     <div class="card">
       <h2>Health</h2>
       ${conds}
@@ -311,7 +292,7 @@ function renderLifestyleTab() {
   `;
 }
 
-registerTab({ id: 'lifestyle', label: 'Hobbies and health', order: 55, show: s => s.person.age >= 6, render: () => renderLifestyleTab() });
+registerTab({ id: 'lifestyle', label: 'Lifestyle', order: 55, show: s => s.person.age >= 6, render: () => renderLifestyleTab() });
 
 registerStatus(s => {
   const p = s.person;
