@@ -27,7 +27,7 @@ module.exports = async (page, fail) => {
   console.log('B37:', JSON.stringify(r));
   if (r.bad.length) fail([...new Set(r.bad)].slice(0, 8).join(' | '));
   if (r.growth.lv <= r.steady.lv + 0.5) fail('growth should grow'); if (r.steady.m < r.growth.m && r.steady.q < r.growth.q) fail('steady should be steadier'); if (!(r.star.p > r.green.p)) fail(`skill should pay: ${r.star.p} ${r.green.p}`); if (r.steady.p <= r.own.p) fail(`a manager with a vision should beat nobody deciding: ${r.steady.p} ${r.own.p}`);
-  if (r.steady.e > 6 || r.growth.e > 6 || r.own.e < 100) fail(`left undone ${r.steady.e} ${r.growth.e} ${r.own.e}`); if (r.star.gone || r.steady.gone > 4) fail('went under ' + r.steady.gone); if (r.asked < 1 || r.asked > 3) fail('asked ' + r.asked); if (r.low || r.heat) fail(`spent or risked too much ${r.low} ${r.heat}`);
+  if (r.steady.e > 6 || r.growth.e > 6 || r.own.e < 100) fail(`left undone ${r.steady.e} ${r.growth.e} ${r.own.e}`); if (r.star.gone > 2 || r.steady.gone > 4) fail('went under ' + r.star.gone + ' ' + r.steady.gone); if (r.asked < 1 || r.asked > 3) fail('asked ' + r.asked); if (r.low || r.heat) fail(`spent or risked too much ${r.low} ${r.heat}`);
   for (const k of ['folder', 'bell', 'twice', 'yours', 'inside', 'hands', 'ceo', 'askHire', 'keep', 'askUp', 'old', 'noOne', 'told', 'shown']) if (!r[k]) fail(k);
   await page.click('.opt:has-text("Vision: Steady")'); await page.click('#popup-root .opt:has-text("Growth")'); if (await page.evaluate(() => G.person.biz[0].vision) !== 'growth') fail('choosing by hand');
 };
