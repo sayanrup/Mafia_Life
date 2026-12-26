@@ -310,19 +310,19 @@ function lifePicture(s) {
   const c = document.createElement('canvas');
   c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
-  x.fillStyle = '#efebe4'; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#f9f7f2'; x.fillRect(50, 50, 980, 1250);
-  x.strokeStyle = '#8fae9a'; x.lineWidth = 4; x.strokeRect(50, 50, 980, 1250);
-  x.textAlign = 'center'; x.fillStyle = '#1d4a36'; x.font = 'italic 600 72px "Playfair Display", Georgia, serif';
+  x.fillStyle = '#e2dcd6'; x.fillRect(0, 0, 1080, 1350);
+  x.fillStyle = '#fcfaf7'; x.fillRect(50, 50, 980, 1250);
+  x.strokeStyle = '#a99b8e'; x.lineWidth = 4; x.strokeRect(50, 50, 980, 1250);
+  x.textAlign = 'center'; x.fillStyle = '#2a2623'; x.font = '700 68px Inter, sans-serif';
   x.fillText(fullName(p), 540, 190, 900);
-  x.fillStyle = '#5e6262'; x.font = '34px Lora, Georgia, serif';
+  x.fillStyle = '#5f564e'; x.font = '34px Inter, sans-serif';
   x.fillText(`${p.birthYear} to ${p.alive ? 'now' : s.year}, ${p.city}`, 540, 250);
-  x.font = 'italic 34px "Playfair Display", Georgia, serif'; x.fillText(epitaph(p), 540, 310, 900);
+  x.font = '500 32px Inter, sans-serif'; x.fillText(epitaph(p), 540, 310, 900);
   x.textAlign = 'left';
   const rows = timelineRows(s).slice(-11);
-  rows.forEach((e, i) => { const y = 410 + i * 70; x.fillStyle = '#85560f'; x.font = '600 32px Lora, Georgia, serif'; x.fillText(String(e.age), 110, y); x.fillStyle = '#26282a'; x.font = '30px Lora, Georgia, serif'; let t = e.text; while (t.length > 8 && x.measureText(t).width > 780) t = t.slice(0, -5).trimEnd() + '...'; x.fillText(t, 190, y); });
-  x.textAlign = 'center'; x.fillStyle = '#2f6b4f'; x.font = '600 38px Lora, Georgia, serif';
-  x.fillText(`Legacy score ${legacyScore(s)}`, 540, 1220); x.font = '26px Lora, Georgia, serif'; x.fillText(GAME_TITLE, 540, 1265);
+  rows.forEach((e, i) => { const y = 410 + i * 70; x.fillStyle = '#83540f'; x.font = '600 32px Inter, sans-serif'; x.fillText(String(e.age), 110, y); x.fillStyle = '#2a2623'; x.font = '30px Inter, sans-serif'; let t = e.text; while (t.length > 8 && x.measureText(t).width > 780) t = t.slice(0, -5).trimEnd() + '...'; x.fillText(t, 190, y); });
+  x.textAlign = 'center'; x.fillStyle = '#695c51'; x.font = '600 38px Inter, sans-serif';
+  x.fillText(`Legacy score ${legacyScore(s)}`, 540, 1220); x.font = '26px Inter, sans-serif'; x.fillText(GAME_TITLE, 540, 1265);
   return c.toDataURL('image/png');
 }
 function uiShareLife() {

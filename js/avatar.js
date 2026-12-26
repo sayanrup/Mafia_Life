@@ -98,7 +98,7 @@ function renderAvatar(look, age, seed) {
     if (c) out += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;
     x += w;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" shape-rendering="crispEdges"><rect width="24" height="24" fill="#d5e8dc"/>${out}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" shape-rendering="crispEdges"><rect width="24" height="24" fill="#dbd1c7"/>${out}</svg>`;
   return (FACE_CACHE[key] = `<i class="face ${pictureClass(`data:image/svg+xml,${encodeURIComponent(svg)}`)}" aria-hidden="true"></i>`);
 }
 

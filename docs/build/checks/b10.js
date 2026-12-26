@@ -40,6 +40,6 @@ module.exports = async (page, fail) => {
   await page.click('text=Create a new life'); await page.fill('#cl-first', 'Bo'); await page.click('.seg:has-text("Female")'); await page.click('.seg:has-text("Curly")'); await page.click('.seg:text-is("Blonde")'); await page.click('text=Be born');
   const p = await page.evaluate(() => [G.person.first, G.person.gender, G.person.look.style, G.person.look.hair]); if (p.join() !== 'Bo,female,3,4') fail('creation ' + p);
   // Light unless asked otherwise, own fonts, big enough keys.
-  const look = await page.evaluate(async () => { localStorage.removeItem('secondchance_settings'); await document.fonts.ready; return [loadSettings().theme, document.fonts.check('16px Lora'), Math.min(...[...document.querySelectorAll('.nav-btn')].map(b => b.getBoundingClientRect().height))]; });
+  const look = await page.evaluate(async () => { localStorage.removeItem('secondchance_settings'); await document.fonts.ready; return [loadSettings().theme, [...document.fonts].some(f => f.family.includes('Inter') && f.status === 'loaded'), Math.min(...[...document.querySelectorAll('.nav-btn')].map(b => b.getBoundingClientRect().height))]; });
   if (look[0] !== 'light' || !look[1] || look[2] < 44) fail('look ' + look);
 };
