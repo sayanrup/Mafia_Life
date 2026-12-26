@@ -19,7 +19,7 @@ module.exports = async (page, fail) => {
       for (const x of ['flop', 'fine', 'hit', 'smash']) if (!d.results[x].includes('{n}') && d.id !== 'politics') out.bad.push(`${d.id} result ${x}`);
       for (let i = 0; i < d.setup.length + 1; i++) if (!POPUPS.hustle_new(G, d.id, i, picks)) out.bad.push('setup');
       // Ten years, many lives.
-      const N = 90; const earned = []; let tier2 = 0, top = 0;
+      const N = 160; const earned = []; let tier2 = 0, top = 0;
       for (let i = 0; i < N; i++) { able(); startHustle(G, d.id, picks); let e = 0; for (let y = 0; y < 10; y++) year(d.id, i % 2); const h = hustleOf(G, d.id); e = h.earned; if (h.office >= 1 || hustleTier(d, h) >= 2) tier2++; if (h.office >= 4 || hustleTier(d, h) >= 4) top++; earned.push(e / 10); if (!isFinite(e) || !isFinite(G.person.money)) out.bad.push('numbers ' + d.id); }
       earned.sort((a, b) => a - b); out.rate[d.id] = [Math.round(tier2 / N * 100), Math.round(top / N * 100), Math.round(earned[N >> 1] / 1000), Math.round(earned[Math.floor(N * 0.95)] / 1000)];
     }
@@ -40,6 +40,6 @@ module.exports = async (page, fail) => {
   await page.click('#popup-root .opt:has-text("Crime")');
   await page.click('#popup-root .opt:has-text("Begin")');
   await page.click('#popup-root .close');
-  await page.click('.opt:has-text("Start a new book")');
+  await page.click('.career-tabs .chip:has-text("Your own")'); await page.click('.opt:has-text("Start a new book")');
   if (!(await page.evaluate(() => hustleOf(G, 'author').work))) fail('starting a book through clicks');
 };

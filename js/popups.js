@@ -91,7 +91,7 @@ function fxTags(fx) {
 function optionButton(o) {
   const locked = !!o.locked;
   return `<button class="opt" ${locked ? 'disabled' : ''} ${actAttr(o.act, ...(o.args || []))}>
-    <span class="oi">${px(o.icon || iconFor(`${o.label} ${o.desc || ''}`))}</span><span class="ob"><b>${o.label}</b>
+    ${o.icon === '' ? '' : `<span class="oi">${px(o.icon || iconFor(`${o.label} ${o.desc || ''}`))}</span>`}<span class="ob"><b>${o.label}</b>
     ${locked ? `<small class="lock">${o.locked}</small>` : o.desc ? `<small>${o.desc}</small>` : ''}${fxTags(o.fx)}</span></button>`;
 }
 

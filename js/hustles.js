@@ -288,13 +288,21 @@ FLOW_HOOKS.push(s => s.person.hustles.list.filter(h => h.last).map(h => [HUSTLES
 let HUSTLE_OPEN = null;
 function uiHustle(id) { HUSTLE_OPEN = HUSTLE_OPEN === id ? null : id; render(); }
 
+let HUSTLE_TAB = 'projects';
+function uiHustleTab(t) { HUSTLE_TAB = t; render(); }
+// What others ask of you, a page of its own for some, what you do yourself, and how good you are.
+function hustleTabs(h) {
+  const l = [['projects', 'Projects']].concat(HUSTLE_PAGES[h.id] ? [['page', HUSTLE_PAGES[h.id][0]]] : []).concat([['own', 'Your own'], ['you', 'Your skill']]);
+  if (!l.some(x => x[0] === HUSTLE_TAB)) HUSTLE_TAB = 'projects';
+  return `<div class="career-tabs">${l.map(([k, n]) => `<button class="chip ${HUSTLE_TAB === k ? 'on' : ''}" onclick="uiHustleTab('${k}')">${n}</button>`).join('')}</div>`;
+}
 function renderHustleCard(h) {
   const d = HUSTLES_BY_ID[h.id];
   const t = hustleTier(d, h);
   const next = d.tiers[t + 1];
   const office = h.office >= 0 ? d.ladder[h.office][0] : null;
   const chosen = d.setup.map(([k, , o]) => (o.find(x => x[0] === h.choices[k]) || o[0])[1]).join(', ');
-  const head = `<div class="card"><h2>${d.icon} ${d.name}</h2><div class="muted">${office || d.tiers[t][1]}. ${chosen}.${h.paused ? ' On hold.' : ''}</div>
+  const head = `<div class="card"><h2>${px(d.icon)} ${d.name}</h2><div class="muted">${office || d.tiers[t][1]}. ${chosen}.${h.paused ? ' On hold.' : ''}</div>
     ${kvRow(cap(d.crowd), h.crowd.toLocaleString('en-US'))}${kvRow('Earned so far', fmtMoney(h.earned))}`;
   if (HUSTLE_OPEN !== h.id && G.person.hustles.list.length > 1) return `${head}<div class="row"><button onclick="uiHustle('${h.id}')">Open</button></div></div>`;
   if (h.paused) return `${head}<div class="row wrap">${actBtn('Go back to it', 'hustle_pause', [h.id])}${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
@@ -315,11 +323,11 @@ function renderHustleCard(h) {
   o.push(optionButton({ label: 'Rest', desc: 'Burnout -35.', act: 'hustle_work', args: [h.id, 'rest'], locked: did('rest') || (h.burnout < 5 ? 'You are fresh.' : null) }));
   return `${head}${kvRow('Next', next ? `${next[1]} at ${next[0].toLocaleString('en-US')} ${d.crowd}` : goal ? `${goal[0]}, ${fmtMoney(goal[1])} a year` : 'Nothing above this')}
     ${h.id === 'startup' ? kvRow('Company value', `${fmtMoney(startupValue(h))}, you own ${h.stake}%`) : ''}
-    ${renderHired(h)}<p class="eyebrow" style="margin-top:14px">How good you are</p>
+    ${hustleTabs(h)}${HUSTLE_TAB === 'projects' ? `${renderHired(h)}${momentButton(h) ? `<div class="opts">${momentButton(h)}</div>` : ''}` : ''}${HUSTLE_TAB === 'page' && HUSTLE_PAGES[h.id] ? HUSTLE_PAGES[h.id][1](h) : ''}${HUSTLE_TAB !== 'you' ? '' : `
     ${d.skills.map(k => statBar(k[1], h.skills[k[0]])).join('')}${statBar('Reputation', h.rep)}${h.id === 'politics' ? statBar('Support', h.support) : ''}${statBar('Burnout', h.burnout, true)}
+    ${h.works.length ? `<p class="eyebrow" style="margin-top:14px">So far</p>${h.works.slice(-6).reverse().map(x => kvRow(esc(x.name), `${{ flop: 'Flop', fine: 'Fine', hit: 'Hit', smash: 'Sensation' }[x.result]}, age ${x.age}`)).join('')}` : ''}`}${HUSTLE_TAB !== 'own' ? '' : `
     ${w ? `<p class="eyebrow" style="margin-top:12px">${cap(d.work.noun)}: ${esc(w.name)}</p>${statBar('Progress', w.progress)}${statBar('Quality', w.quality)}` : ''}
-    <p class="eyebrow" style="margin-top:14px">Your own ${d.work.noun}, and everything else</p><div class="opts">${o.join('')}</div>
-    ${h.works.length ? `<p class="eyebrow" style="margin-top:14px">So far</p>${h.works.slice(-6).reverse().map(x => kvRow(esc(x.name), `${{ flop: 'Flop', fine: 'Fine', hit: 'Hit', smash: 'Sensation' }[x.result]}, age ${x.age}`)).join('')}` : ''}
+    <div class="opts" style="margin-top:12px">${o.join('')}</div>`}
     <div class="row wrap">${actBtn('Leave', 'popup_open', ['hustle_leave', h.id])}</div></div>`;
 }
 function renderHustles() {

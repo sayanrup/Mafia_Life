@@ -46,6 +46,8 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 - **Hustles in depth**: every year five or six auditions, pitches or bids, each looking for something different. Go for three, choose between the ones that say yes, and keep up to three projects going at once. Series run for years and can come back. Prizes, and a house of your own (a production house, label, press, studio, network or restaurant group) that lives under Business.
 - **One of each at a time**: a full-time job or a sports contract, one part-time job, and one hustle, with as many more on hold as you like. Studying with a full-time job means nights, online, or resigning.
 - **One Career screen** with four tabs: your work, full time, part time and hustles. Openings match your level and your skills, so a senior engineer is offered senior posts in related fields. Look for something better for about 20% more pay and 20 more stress, take a step up, or show an offer to your boss. Twelve kinds of evening work, and gaming as a career.
+- **Music in depth**: singles, EPs and albums that chart from quiet to diamond, guests, videos, a sound that everybody wants this year, six sizes of room from a living room to a stadium, and three labels a year that would like you, or your own way.
+- **Acting in depth**: four casting boards (films, series, stage and voice, small parts), background, guest, supporting and lead parts, six kinds of story to become known for, pay by the episode, credits with how many saw it, and a moment on the set every year.
 - **School clubs** with things to do every year, from volcanoes to auditions for the school play, that give a head start later. Free hobbies and free exercise from early childhood.
 - **Fifty big events** that do not end the same year: parents who part, a friend who needs money, a fire, a crash, an illness, an affair, a relative with a folder and an offer of ten per cent. What you choose comes back years later. Stakes in people's businesses are part of your investments.
 - **How you live**: six ways, from one pan to a real swan, that set your living costs and your mood. Vehicles on credit over five years.
@@ -102,6 +104,7 @@ Or you can choose crime. Get into mischief as a kid, build up Street Smarts, and
 | `js/dynasty.js`, `js/milestones.js` | Will, tax, trust, heirs, funeral, timeline; the 100 milestones |
 | `js/legacy.js` | Life goals, legacy score, legacy actions and the This Year panel |
 | `js/crime.js` | Mischief, criminal record, prison, crime events, and the way in and out of the life |
+| `js/stardom.js` | Records, labels, rooms, casting boards, kinds of story, credits, yearly moments |
 | `js/mob.js`, `js/mob_data.js` | Organised crime: outfits, people, rackets, streets, clean money; its words and numbers |
 | `legacy/` | The original Underworld mafia game, playable on its own at `legacy/index.html`. The life no longer uses it |
 | `js/popups.js`, `js/avatar.js`, `js/ui.js` | The popup engine, portraits, and rendering. Theme in `css/theme.css` |

@@ -7,7 +7,7 @@ module.exports = async (page, fail) => {
     for (const d of HUSTLES) {
       const x = HIRED[d.id]; if (!x || x.kinds.length < 6 || !PRIZES[d.id] || !JOB_FAMILY[d.id]) out.bad.push('missing ' + d.id);
       for (const k of x.kinds) for (const q of k[7]) if (!d.skills.some(z => z[0] === q) && !STAT_IDS.includes(q)) out.bad.push(`${d.id}/${k[0]} wants ${q}`);
-      const h = who(d.id); if (h.open.length < 5 || h.open.length > 6) out.bad.push('how many ' + h.open.length); if (new Set(h.open.map(o => o.title)).size < h.open.length) out.bad.push('same titles'); if (new Set(h.open.map(o => JSON.stringify(o.need))).size < h.open.length) out.bad.push('same wishes'); seen(POPUPS.openings(G, d.id));
+      const h = who(d.id); if (h.open.length < 5 || h.open.length > (d.id === 'actor' ? 8 : 6)) out.bad.push('how many ' + h.open.length); if (new Set(h.open.map(o => o.title)).size < h.open.length) out.bad.push('same titles'); if (new Set(h.open.map(o => JSON.stringify(o.need))).size < h.open.length) out.bad.push('same wishes'); seen(POPUPS.openings(G, d.id));
       let t = 0; for (const o of h.open.slice()) { const y = seen(ACTS.open_try(G, d.id, o.id)); if (y) t++; if (ACTS.open_try(G, d.id, o.id)) out.bad.push('tried twice'); } if (t !== 3) out.bad.push('tries ' + t);
       // Every situation and answer.
       for (let m = 0; m < 4; m++) for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) { const n = who(d.id); n.jobs = [{ id: 'j', kind: x.kinds[m][0], title: 'The Salt House', diff: 1, years: 2, left: 2, pay: 9000, q: 50, season: 1, done: null, m }]; seen(POPUPS.hired_year(G, d.id, 'j')); const y = ACTS.hired_do(G, d.id, 'j', i); if (y) { seen(y); if (ACTS.hired_do(G, d.id, 'j', i)) out.bad.push('one a year'); } }
