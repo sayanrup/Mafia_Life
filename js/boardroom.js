@@ -43,7 +43,7 @@ function saleBlock(s, x, fold) {
   if (p.age < t.needs.age) return `Needs age ${t.needs.age}.`;
   if (t.needs.clean && p.crime.record > 0) return 'Needs a clean record.';
   if (standing(s) < t.needs.standing) return `Needs a standing of ${t.needs.standing}. Yours is ${standing(s)}.`;
-  if (!fold && p.biz.length >= bizSlots(s)) return `You can run ${bizSlots(s)} at a time.`;
+  if (!fold && bizBusy(s) >= bizSlots(s)) return `You can run ${bizSlots(s)} at a time.`;
   return null;
 }
 const foldInto = (s, x) => s.person.biz.find(b => b.type === x.biz.type);
@@ -158,10 +158,10 @@ const IPO_PRICE = { low: ['Low', 0.86, 'It will jump on the first day, and they 
 const ipoMult = b => 1.05 + readiness(b) * 0.006;
 const ipoOdds = (b, pr) => (pr === 'low' ? 0.97 : pr === 'fair' ? 0.72 + readiness(b) / 400 : 0.2 + readiness(b) / 165);
 const ipoCash = (s, b, v, pr) => Math.round(priced(b, ipoMult(b) * IPO_PRICE[pr][1] * economyFactor(s)) * b.own / 100 * v / 100 * (1 - (b.prep && b.prep.bank ? LEAD_BANKS[b.prep.bank][1] : 6) / 100));
-registerPopup('ipo_size', (s, id) => { const b = bizById(s, id); return b && { title: `How much of ${b.name}?`, icon: '🔔', text: `You own ${b.own}%. You are ${readiness(b)}% ready.`, options: [10, 20, 40].map(v => ({ label: `Sell ${v}% of what you own`, desc: `You would keep ${own1(b.own * (100 - v) / 100)}%.`, fx: [[`About ${fmtMoney(ipoCash(s, b, v, 'fair'))}`]], act: 'popup_open', args: ['ipo_price', id, v], locked: floatBlocker(b) })) }; });
 registerPopup('ipo_price', (s, id, v) => { const b = bizById(s, id); return b && { title: 'At what price?', icon: '🔔', options: Object.entries(IPO_PRICE).flatMap(([k, x]) => ['me', 'till'].map(to => ({ label: `${x[0]}, ${to === 'me' ? 'money to you' : 'money to the business'}`, desc: `${x[2]} ${oddsWord(ipoOdds(b, k))}.`, fx: [[fmtMoney(ipoCash(s, b, v, k))]], act: 'corp_ipo', args: [id, v, k, to] }))) }; });
 registerAct('corp_ipo', (s, id, v, pr, to) => {
-  v = [10, 20, 40].includes(v) ? v : 40; pr = IPO_PRICE[pr] ? pr : 'fair';
+  // v: percent of what you own that is sold. js/board.js asks how much you keep.
+  v = v > 0 && v < 100 ? v : 40; pr = IPO_PRICE[pr] ? pr : 'fair';
   const b = bizById(s, id);
   if (!b || floatBlocker(b)) return null;
   const well = chance(ipoOdds(b, pr));
@@ -172,7 +172,9 @@ registerAct('corp_ipo', (s, id, v, pr, to) => {
   if (to === 'till') b.cash += got; else s.person.money += got;
   b.pub.hist = [sharePrice(b)];
   adjust(s, { happiness: well ? 12 : 3, stress: 6 });
-  log(s, `${b.name} went public. ${v}% of your share sold for ${fmtMoney(got)}.`, 'milestone');
+  if (managerOf(b) && b.vision === 'ipo') b.vision = 'steady';
+  b.dir = 'stable'; b.board = null; boardOf(b); newMotion(b);
+  log(s, `${b.name} went public for ${fmtMoney(got)}. You kept ${b.own}%, and ${seatWords(b)}.`, 'milestone');
   return { ok: true, title: 'You rang the bell', text: well ? `It was heavier than it looked. ${fmtMoney(got)}, and four thousand new people who want to know how you are.` : `It was heavier than it looked. The price fell before the sound had stopped. ${fmtMoney(got)}, and a very quiet lunch.` };
 });
 
@@ -187,6 +189,7 @@ const PROMISES = { low: ['Promise little', 0, 7, -5, 'About the same as last yea
 const PUB_ACTS = { buyback: ['Buy back shares', '🧲', 'The till buys 5% of the company, and tears it up. You own more of what is left.'], issue: ['Sell new shares', '🖨️', 'One new share for every ten. The till fills, and everybody owns a little less.'], special: ['Pay a special dividend', '🎁', 'A quarter of the till, to everybody who owns a piece.'], sell: ['Sell some of your own', '💼', 'A tenth of what you own. They will notice.'], agm: ['Hold the yearly meeting', '🍪', 'Four hundred people. They come for the biscuits, and one of them has a question.'], analyst: ['Have lunch with the analysts', '🥗', 'They eat very little, and write down everything.'] };
 function pubBlock(s, b, k) {
   if (s.person.prison) return 'Not from prison.';
+  if (k !== 'sell' && !controls(b)) return `The board decides that. You have ${seatWords(b)}.`;
   if (usedThisYear(s, `pub_${b.id}_${k}`)) return 'Done this year.';
   if (k === 'buyback') return b.own >= 100 ? 'It is all yours.' : b.cash < bizCap(b) * 0.05 ? `Needs ${fmtMoney(bizCap(b) * 0.05)} in the till.` : null;
   if (k === 'special') return b.cash < 4000 ? 'The till is empty.' : null;
@@ -214,8 +217,8 @@ registerPopup('pub_bid', (s, id) => {
   const d = b && b.pub && b.pub.bid;
   if (!d) return null;
   const v = Math.round(d.price * b.own / 100);
-  return { title: `A bid for ${b.name}`, icon: '🦈', text: `${d.who} would like to buy all of it, for ${fmtMoney(d.price)}. That is ${d.over}% more than the market says. ${b.own > 50 ? 'You own more than half. It is up to you.' : 'You do not own half of it. The others may say yes without you.'}`, options: [
-    { label: 'Take the money', icon: '💰', fx: [[`${fmtMoney(v)} for your ${b.own}%`]], act: 'bid_do', args: [id, 'yes'] }, { label: 'Ask for more', icon: '☝️', desc: 'They may go up. They may go away.', act: 'bid_do', args: [id, 'more'], locked: d.asked ? 'You have asked.' : null }, { label: 'Say no', icon: '✋', desc: b.own > 50 ? 'Politely.' : 'And ask the others to say no as well.', act: 'bid_do', args: [id, 'no'] }] };
+  return { title: `A bid for ${b.name}`, icon: '🦈', text: `${d.who} would like to buy all of it, for ${fmtMoney(d.price)}. That is ${d.over}% more than the market says. ${controls(b) ? 'You have four of the seven seats. It is up to you.' : 'You do not control it. The others may say yes without you.'}`, options: [
+    { label: 'Take the money', icon: '💰', fx: [[`${fmtMoney(v)} for your ${b.own}%`]], act: 'bid_do', args: [id, 'yes'] }, { label: 'Ask for more', icon: '☝️', desc: 'They may go up. They may go away.', act: 'bid_do', args: [id, 'more'], locked: d.asked ? 'You have asked.' : null }, { label: 'Say no', icon: '✋', desc: controls(b) ? 'Politely.' : 'And ask the others to say no as well.', act: 'bid_do', args: [id, 'no'] }] };
 });
 // Everything of yours in it, for cash.
 function cashOut(s, b, price, line, how) {
@@ -234,7 +237,7 @@ registerAct('bid_do', (s, id, k) => {
   if (k === 'yes') { const v = cashOut(s, b, d.price, `${d.who} bought ${b.name}.`); adjust(s, { happiness: 10, stress: -10 }); return { ok: true, title: 'Sold', text: `${fmtMoney(v)}, after tax. They have changed the font.` }; }
   if (k === 'more') { if (d.asked) return null; d.asked = true; if (chance(0.5)) { d.over += 12; d.price = Math.round(d.price * 1.1); return { ok: true, title: 'They went up', text: `${fmtMoney(d.price)}. He said it without breathing.`, stay: true }; } b.pub.bid = null; return { ok: true, title: 'They have gone', text: 'They have bought somebody else. You saw it on the news, in the bath.' }; }
   b.pub.bid = null;
-  if (b.own <= 50 && !chance(0.25 + b.pub.mood / 140 + b.own / 200)) { const v = cashOut(s, b, d.price, `The other owners of ${b.name} sold it to ${d.who}.`); adjust(s, { happiness: -8 }); return { ok: true, title: 'They said yes without you', text: `You stood up and spoke for nine minutes. They clapped, and then they voted. ${fmtMoney(v)}, after tax.` }; }
+  if (!controls(b) && !chance(0.25 + b.pub.mood / 140 + b.own / 200)) { const v = cashOut(s, b, d.price, `The other owners of ${b.name} sold it to ${d.who}.`); adjust(s, { happiness: -8 }); return { ok: true, title: 'They said yes without you', text: `You stood up and spoke for nine minutes. They clapped, and then they voted. ${fmtMoney(v)}, after tax.` }; }
   b.pub.mood = clamp(b.pub.mood + 4, 0, 100);
   return { ok: true, title: 'No', text: 'You wrote "no, thank you", and underlined the "thank you".' };
 });
@@ -249,7 +252,6 @@ function yearListed(s, b) {
   q.was = b.last.profit;
   q.hist.push(sharePrice(b)); if (q.hist.length > 16) q.hist.shift();
   log(s, `${b.name} ${beat ? 'did what you had promised' : 'did not do what you had promised'}. A share is ${shareText(b)}.`, 'money');
-  if (b.own < 50 && q.mood < 14 && chance(0.5)) { cashOut(s, b, bizCap(b), `The owners of ${b.name} voted you out.`, 'voted'); adjust(s, { happiness: -14, stress: 6 }); return; }
   if (q.bid) { q.bid = null; }
   else if (chance(0.13)) { const over = rand(12, 48); q.bid = { who: `${pick(CORP_A)} ${pick(['Capital', 'Partners', 'Holdings'])}`, over, price: Math.round(bizCap(b) * (1 + over / 100)) }; log(s, `${q.bid.who} have made a bid for ${b.name}.`, 'money'); }
 }
@@ -257,20 +259,13 @@ function renderBizOwners(b) {
   const s = G;
   const bar = [['You', b.own], ...(b.listed ? [] : (b.rounds || []).map(r => [r.who, null])), ...(b.own < 100 ? [[b.listed ? 'Everybody else' : 'Others', own1(100 - b.own)]] : [])];
   const who = bar.filter(x => x[1] !== null).map(x => kvRow(x[0], `${x[1]}%`)).join('') + ((b.rounds || []).length ? kvRow('Who came in', b.rounds.map(r => r.who).join(', ')) : '');
-  if (b.listed) {
-    if (!b.pub) b.pub = { mood: 50, promise: 'fair', was: b.last ? b.last.profit : 0, hist: [sharePrice(b)], bid: null };
-    const q = b.pub;
-    return `${q.bid ? `<div class="opts">${optionButton({ label: `${q.bid.who} have made a bid`, icon: '🦈', desc: `${fmtMoney(q.bid.price)}. It waits until the end of the year.`, act: 'popup_open', args: ['pub_bid', b.id] })}</div>` : ''}
-      ${kvRow('A share', shareText(b))}${kvRow('All of it', fmtMoney(bizCap(b)))}${who}${statBar('How the market feels', q.mood)}
-      <p class="eyebrow" style="margin-top:12px">What you tell them about this year</p><div class="chip-row">${Object.entries(PROMISES).map(([k, x]) => `<button class="chip ${q.promise === k ? 'on' : ''}" ${actAttr('pub_promise', b.id, k)}>${x[0]}</button>`).join('')}</div><p class="small muted">Beat it and the price goes up. Miss it and it does not. ${b.own < 50 ? 'You own less than half. If they are unhappy enough, they can vote you out.' : ''}</p>
-      <div class="opts">${Object.entries(PUB_ACTS).map(([k, x]) => optionButton({ label: x[0], icon: x[1], desc: x[2], act: 'pub_do', args: [b.id, k], locked: pubBlock(s, b, k) })).join('')}${optionButton({ label: 'Take it off the exchange', icon: '🚪', desc: 'Buy all of the others out, at almost a third over the price.', fx: [[fmtMoney(outCost(b)), 'cost']], act: 'round_out', args: [b.id], locked: s.person.money < outCost(b) ? `Needs ${fmtMoney(outCost(b))}.` : null })}</div>`;
-  }
+  if (b.listed) return `${kvRow('A share', shareText(b))}${kvRow('All of it', fmtMoney(bizCap(b)))}${who}${renderBoardNote(b)}`;
   const q = b.prep || {};
   const wait = floatBlocker(b);
   return `${who}<div class="opts" style="margin-top:10px">${optionButton({ label: 'Find an investor', icon: '💸', desc: 'Friends, an angel, venture capital, private equity.', act: 'popup_open', args: ['rounds', b.id] })}${b.own < 100 ? optionButton({ label: 'Buy the others out', icon: '🤝', fx: [[fmtMoney(outCost(b)), 'cost']], act: 'round_out', args: [b.id], locked: s.person.money < outCost(b) ? `Needs ${fmtMoney(outCost(b))}.` : null }) : ''}</div>
     <p class="eyebrow" style="margin-top:14px">Going public</p>${statBar('Ready', readiness(b))}<p class="small muted">${wait ? wait : 'You can list now. The readier you are, the more they pay.'}</p>
     <div class="opts">${Object.entries(PREP).map(([k, x]) => optionButton({ label: x[0], icon: x[1], desc: x[2], fx: [[fmtMoney(prepCost(b, k)), 'cost'], [`Readiness +${x[4]}`]], act: 'ipo_prep', args: [b.id, k], locked: q[k] ? 'Done.' : k === 'tour' && !q.bank ? 'Choose a bank first.' : b.cash < prepCost(b, k) ? `Needs ${fmtMoney(prepCost(b, k))} in the till.` : null })).join('')}
-      ${optionButton({ label: q.bank ? `Your bank: ${LEAD_BANKS[q.bank][0]}` : 'Choose a bank', icon: '🏦', desc: 'They sell it for you, and keep a piece.', act: 'popup_open', args: ['ipo_bank', b.id] })}${optionButton({ label: 'Ring the bell', icon: '🔔', desc: 'Choose how much to sell, at what price, and where the money goes.', act: 'popup_open', args: ['ipo_size', b.id], locked: wait })}</div>`;
+      ${optionButton({ label: q.bank ? `Your bank: ${LEAD_BANKS[q.bank][0]}` : 'Choose a bank', icon: '🏦', desc: 'They sell it for you, and keep a piece.', act: 'popup_open', args: ['ipo_bank', b.id] })}${optionButton({ label: 'Ring the bell', icon: '🔔', desc: 'Choose how much you keep, at what price, and where the money goes.', act: 'popup_open', args: ['ipo_size', b.id], locked: wait })}</div>`;
 }
 
 /* ---------------- Other people's companies ---------------- */

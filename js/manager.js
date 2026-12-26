@@ -17,7 +17,9 @@ const VISIONS = {
   own: { label: 'I decide everything', icon: '✋', keep: null, desc: 'They open the door, and close it. The rest is for you.' }
 };
 const visionOf = b => (b && managerOf(b) ? (VISIONS[b.vision] ? b.vision : 'steady') : null);
-const runsItself = b => { const v = visionOf(b); return !!v && v !== 'own'; };
+const runsItself = b => { if (boardRuns(b)) return true; const v = visionOf(b); return !!v && v !== 'own'; };
+// Whoever runs it from day to day: the board's person, or your own manager.
+const headOf = b => (boardRuns(b) ? boardOf(b).chief : managerOf(b));
 const skillWord = v => (v >= 80 ? 'superb' : v >= 62 ? 'good' : v >= 45 ? 'fair' : 'still learning');
 const movesBy = w => clamp(2 + Math.round(w.skill / 25), 2, BIZ_MOVES);
 registerPopup('vision', (s, id) => {
@@ -41,8 +43,8 @@ const worthTo = (fx, w) => Object.entries(fx || {}).reduce((t, [k, x]) => t + (w
 // Somebody who is still learning does not always see which is best.
 const eye = w => (Math.random() - 0.5) * (100 - w.skill) / 4;
 function managerYear(s, b) {
-  const w = managerOf(b);
-  const v = visionOf(b);
+  const w = headOf(b);
+  const v = boardRuns(b) ? DIRECTIONS[dirOf(b)].vision : visionOf(b);
   if (!w || !runsItself(b)) return;
   const x = VISIONS[v];
   const t = BIZ_BY_ID[b.type];
@@ -51,7 +53,7 @@ function managerYear(s, b) {
   const kept = s.log.slice();
   const smarts = s.person.stats.smarts;
   s.person.stats.smarts = w.skill;
-  freshHands(s, () => {
+  freshHands(s, () => withHands(() => {
     if (b.ask && DECISION_BY_ID[b.ask.id]) {
       const d = DECISION_BY_ID[b.ask.id]; const title = askText(d[1], b.ask);
       const l = d.slice(4).map((r, i) => [i, worthTo(r[2], x.w) * Math.min(1, r[1]) + worthTo(r[3], x.w) * (1 - Math.min(1, r[1])) + eye(w), r[0]]).sort((p, q) => q[1] - p[1]);
@@ -81,8 +83,8 @@ function managerYear(s, b) {
     const small = !b.last || b.last.sales < 900000;
     if ((v === 'growth' || (v === 'ipo' && small)) && spare() > bizLevelCost(b) && b.quality >= 40 && ACTS.biz_level(s, b.id)) did.push(`Grew to level ${b.level}`);
     if (v === 'ipo' && !b.listed) prepare(s, b, w, did, spare);
-    if (b.pub) for (const k of ['agm', 'analyst']) if (!pubBlock(s, b, k)) ACTS.pub_do(s, b.id, k);
-  });
+    if (b.pub && controls(b)) for (const k of ['agm', 'analyst']) if (!pubBlock(s, b, k)) ACTS.pub_do(s, b.id, k);
+  }));
   s.person.stats.smarts = smarts;
   s.log = kept;
   b.report = { age: s.person.age, did };
@@ -119,14 +121,14 @@ EVENTS.push(BOSS_LEFT); EVENTS_BY_ID.boss_left = BOSS_LEFT;
 registerSystem({
   id: 'managerafter', order: 52.6, init() {}, heir() {},
   year(s) {
-    for (const q of s.person.biz) { const w = managerOf(q); if (!w && q.bossWas) { q.bossLeft = q.bossWas; if (!s.eventQueue.includes('boss_left')) s.eventQueue.push('boss_left'); } q.bossWas = w ? w.first : null; }
+    for (const q of s.person.biz) { if (boardRuns(q)) { q.bossWas = null; continue; } const w = managerOf(q); if (!w && q.bossWas) { q.bossLeft = q.bossWas; if (!s.eventQueue.includes('boss_left')) s.eventQueue.push('boss_left'); } q.bossWas = w ? w.first : null; }
     const b = s.person.biz.find(q => canList(q) && (q.told === undefined || s.person.age - q.told >= 3)); if (b && !s.person.prison && !s.eventQueue.includes('ipo_ready')) { b.told = s.person.age; s.eventQueue.push('ipo_ready'); }
   }
 });
 
 function renderVision(b) {
   const w = managerOf(b);
-  if (!w) return '';
+  if (!w || boardRuns(b)) return '';
   const v = visionOf(b);
   const r = b.report;
   return `<p class="eyebrow" style="margin-top:14px">${esc(w.first)} runs it</p><div class="opts">${optionButton({ label: `Vision: ${VISIONS[v].label}`, icon: VISIONS[v].icon, desc: v === 'own' ? 'You take the decisions. Tap to hand them over.' : `${w.first} takes the decisions, makes the moves and stocks up. Tap to change the direction.`, fx: [[`Skill ${Math.round(w.skill)}, ${skillWord(w.skill)}`]], act: 'popup_open', args: ['vision', b.id] })}</div>

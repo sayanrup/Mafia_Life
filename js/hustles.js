@@ -17,7 +17,7 @@ function weekHours(s) {
   if (p.job) t += p.job.partTime ? 15 : p.job.hours === 'four' ? 32 : 40;
   for (const h of p.hustles.list) if (!h.paused) t += HUSTLES_BY_ID[h.id].hours + (h.jobs || []).length * 5;
   for (const g of p.gigs || []) t += GIGS[g.id][5];
-  for (const b of p.biz || []) t += b.manager ? 3 : 18;
+  for (const b of p.biz || []) t += boardRuns(b) ? 1 : b.manager ? 3 : 18;
   return t;
 }
 // Fame across everything you do, 0-100.

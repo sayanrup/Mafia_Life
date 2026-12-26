@@ -25,17 +25,17 @@ const TABS = [
 const HUBS = [
   { id: 'life', label: 'Home', icon: '⚡', tabs: ['life', 'hobbies', 'lifestyle', 'legacy'] },
   { id: 'people', label: 'People', icon: '👪', tabs: ['people', 'love', 'tree', 'pets'] },
-  { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'corporate', 'sport', 'fame', 'school'] },
+  { id: 'work', label: 'Work', icon: '💼', tabs: ['career', 'hustles', 'business', 'boardroom', 'corporate', 'sport', 'fame', 'school'] },
   { id: 'money', label: 'Money', icon: '💰', tabs: ['money', 'bank', 'invest', 'property', 'estate'] },
   { id: 'shop', label: 'Shop', icon: '🛒', tabs: ['mall', 'garage', 'travel'] },
   { id: 'fortune', label: 'Fortune', icon: '👑', tabs: ['crown', 'house', 'giving', 'office'] },
   { id: 'law', label: 'Law', icon: '⚖️', tabs: ['inside', 'law', 'heirs', 'streets', 'crime'] },
   { id: 'more', label: 'More', icon: '☰', tabs: ['more', 'settings'] }
 ];
-const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
+const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', boardroom: '🪑', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
 const EVERYTHING_GROUPS = [
   ['Life and legacy', '#d9a93f', ['life', 'legacy', 'people', 'love', 'tree', 'pets', 'hobbies', 'lifestyle']],
-  ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'corporate', 'sport', 'fame', 'school']],
+  ['Work and school', '#5f93cc', ['career', 'hustles', 'business', 'boardroom', 'corporate', 'sport', 'fame', 'school']],
   ['Money and assets', '#4fa67f', ['money', 'bank', 'invest', 'property', 'estate']],
   ['Things', '#c97bb0', ['mall', 'garage', 'travel']],
   ['Fortune', '#d17c93', ['crown', 'house', 'giving', 'office']],

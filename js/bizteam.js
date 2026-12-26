@@ -241,7 +241,7 @@ function renderBizTeam(b) {
 }
 function renderBizAsk(b) {
   const d = b.ask && DECISION_BY_ID[b.ask.id];
-  return `<div class="opts">${optionButton({ label: d ? esc(askText(d[1], b.ask)) : 'Nothing on the desk', icon: d ? '🤔' : '🍃', desc: d ? (runsItself(b) ? `${managerOf(b).first} will decide, unless you do.` : ceoFor(G, b) ? `${ceoFor(G, b).name} will decide, unless you do.` : 'It needs you, before the end of the year.') : 'You have answered this year\'s.', act: 'popup_open', args: ['biz_ask', b.id], locked: d ? null : 'One a year. They are enough.' })}</div>${b.later.length ? `<p class="small muted" style="margin-top:10px">Something that you decided has not finished happening yet.</p>` : ''}`;
+  return `<div class="opts">${optionButton({ label: d ? esc(askText(d[1], b.ask)) : 'Nothing on the desk', icon: d ? '🤔' : '🍃', desc: d ? (runsItself(b) ? `${headOf(b).first} will decide, unless you do.` : ceoFor(G, b) ? `${ceoFor(G, b).name} will decide, unless you do.` : 'It needs you, before the end of the year.') : 'You have answered this year\'s.', act: 'popup_open', args: ['biz_ask', b.id], locked: d ? null : 'One a year. They are enough.' })}</div>${b.later.length ? `<p class="small muted" style="margin-top:10px">Something that you decided has not finished happening yet.</p>` : ''}`;
 }
 function renderBizMoney(b) {
   return `${kvRow('Till', fmtMoney(b.cash))}${kvRow('You have put in', fmtMoney(b.invested))}${kvRow('You own', `${b.own}%`)}${b.paid ? kvRow('Paid to you last year', fmtMoney(b.paid)) : ''}
