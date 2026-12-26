@@ -306,7 +306,7 @@ function checkPropertyMarks(s) {
 
 /* ---------------- Popups: buying ---------------- */
 
-const kvRow = (k, v) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`;
+const kvRow = (k, v) => `<div class="kv"><span class="muted">${k}${termDot(k)}</span><span>${v}</span></div>`;
 
 registerPopup('listing', (s, id) => {
   const l = s.homeMarket.find(x => x.id === id);

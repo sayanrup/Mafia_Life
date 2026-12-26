@@ -88,7 +88,7 @@ registerPopup('traits', s => ({ title: 'What you are like', icon: '🪞', text: 
 
 const GUIDE = [
   ['age', s => s.person.age === 0, 'The round button in the middle is a year. Press it, and see who you become.'], ['life', s => s.person.age === 5, 'You are old enough to choose things now. Each of the four says how much is left this year.'], ['people', s => s.person.age === 9, 'Tap somebody under People. They remember more than you think.'],
-  ['work', s => s.person.age === 16, 'Jobs, hustles and companies live under Work. You can start before you are ready. Everybody does.'], ['pin', s => s.person.age === 20, 'There is much more in the menu, top right. You can search it.']
+  ['work', s => s.person.age === 16, 'Jobs, hustles and companies live under Work. You can start before you are ready. Everybody does.'], ['pin', s => s.person.age === 20, 'There is much more in the menu, top right. How to play is there too, and every ? explains the screen it is on.']
 ];
 function guideHint(s) { if (SETTINGS.guide === 'off' || s.generation > 1) return null; const done = SETTINGS.hints || []; const g = GUIDE.find(x => !done.includes(x[0]) && x[1](s)); return g ? { id: g[0], text: g[2] } : null; }
 function uiHint(id) { uiSetting('hints', (SETTINGS.hints || []).concat(id)); }

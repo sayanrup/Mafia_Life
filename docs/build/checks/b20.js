@@ -29,5 +29,5 @@ module.exports = async (page, fail) => {
   for (const k of ['two', 'court', 'child', 'alone', 'new', 'kids', 'dead', 'in', 'soon', 'tell', 'gate', 'old']) if (!r[k]) fail(k);
   for (const [k, [w, c]] of Object.entries(r.rate)) if (w < 25 || w > 85 || c < 3 || c > 55) fail(`${k}: wins ${w}%, court ${c}%`);
   if (r.yes < 30 || r.yes > 80) fail('friends who agree ' + r.yes); if (r.parole < 25 || r.parole > 75) fail('parole ' + r.parole); if (r.escape < 12 || r.escape > 60) fail('escape ' + r.escape); if (r.clean !== 30) fail('clean lives ' + r.clean);
-  await page.click('.opt:has-text("Plan a job")'); await page.click('#popup-root .opt:has-text("The bicycle shed")'); await page.click('#popup-root .opt:has-text("Quietly")'); await page.click('#popup-root .opt >> nth=0'); if (!await page.$('#popup-root, #modal-root')) fail('job through clicks');
+  await page.click('.opt:has-text("Plan a robbery")'); await page.click('#popup-root .opt:has-text("The bicycle shed")'); await page.click('#popup-root .opt:has-text("Quietly")'); await page.click('#popup-root .opt >> nth=0'); if (!await page.$('#popup-root, #modal-root')) fail('job through clicks');
 };

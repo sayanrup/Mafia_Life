@@ -31,22 +31,22 @@ const HUBS = [
   { id: 'work', label: 'Work', icon: 'briefcase', groups: [['Earn', ['career', 'hustles']], ['Own', ['business', 'boardroom', 'corporate']], ['Be known', ['sport', 'fame']]] },
   { id: 'money', label: 'Money', icon: 'wallet', groups: [['Cash', ['money', 'bank']], ['Investments', ['invest', 'property', 'estate']], ['Things', ['garage', 'mall']]] },
   { id: 'legacy', label: 'Legacy', icon: 'landmark', groups: [['Law', ['heirs', 'law']], ['Fortune', ['house', 'giving', 'office']], ['Remembered', ['legacy']]] },
-  { id: 'crime', label: 'Crime', icon: 'venetian-mask', extra: true, groups: [['Inside', ['inside']], ['The street', ['streets', 'gigs']], ['The organisation', ['outfit', 'turf']], ['Money', ['rackets', 'wash']]] },
+  { id: 'crime', label: 'Crime', icon: 'venetian-mask', extra: true, groups: [['Prison', ['inside']], ['On the street', ['streets', 'gigs']], ['Gang', ['outfit', 'turf']], ['Money', ['rackets', 'wash']]] },
   { id: 'royal', label: 'Royal', icon: 'crown', extra: true, groups: [['', ['crown']]] },
-  { id: 'more', label: 'Menu', icon: 'menu', groups: [['', ['more', 'settings']]] }
+  { id: 'more', label: 'Menu', icon: 'menu', groups: [['', ['more', 'settings', 'wiki']]] }
 ];
 for (const h of HUBS) h.tabs = h.groups.flatMap(g => g[1]);
 // What the player reads. The ids in the code keep their old names.
 const TAB_NAMES = { life: 'Life', people: 'Family and friends', career: 'Jobs and hustles', hobbies: 'Pastimes', lifestyle: 'Habits', love: 'Romance', tree: 'Family tree', pets: 'Animals', hustles: 'Side projects', business: 'Businesses', corporate: 'Takeovers', fame: 'Fame', school: 'Education', money: 'Overview', invest: 'Markets', property: 'Property', estate: 'Development', garage: 'Vehicles', travel: 'Journeys', giving: 'Good works', office: 'Family office', law: 'Tax and record', legacy: 'Milestones' };
 const nameTab = t => (TAB_NAMES[t.id] ? Object.assign({}, t, { label: TAB_NAMES[t.id] }) : t);
-const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', boardroom: '🪑', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', settings: '⚙️', more: '🧰', gigs: '📋', outfit: '🎩', turf: '🗺️', rackets: '🗝️', wash: '🧺' };
+const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', boardroom: '🪑', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', settings: '⚙️', more: '🧰', gigs: '📋', outfit: '🎩', turf: '🗺️', rackets: '🗝️', wash: '🧺', wiki: '📖' };
 // One line under a name in an umbrella's list: how it stands today.
 const SUMMARY = {
   people: s => `${s.people.filter(n => n.alive).length} people`, love: s => { const n = partnerOf(s); return n ? `${n.first}, ${Math.round(n.closeness)}% close` : 'Nobody at the moment'; }, pets: s => (s.person.pets.length ? s.person.pets.map(x => x.name).join(', ') : 'None yet'), tree: s => `Generation ${s.generation || 1}`,
   career: s => { const p = s.person; const h = (p.hustles.list || []).filter(x => !x.paused).map(x => HUSTLES_BY_ID[x.id].name); return [p.job ? jobTitle(p.job) : p.retired ? 'Retired' : p.age < 15 ? 'Not yet' : 'No job'].concat(h).join(', '); }, business: s => (s.person.biz.length ? `${s.person.biz.length} running` : 'None yet'), boardroom: s => { const l = listedOf(s); return l.length ? `${l.length} public compan${l.length > 1 ? 'ies' : 'y'}` : 'Opens when you go public'; }, corporate: s => (holdings(s).length ? `${holdings(s).length} held, ${shortMoney(corpWorth(s))}` : 'Buy other companies'),
   sport: s => sportTitle(s) || 'Six sports', fame: s => { const n = followersOf(s); return n ? `${count(n)} followers` : 'No accounts yet'; }, money: s => `Net worth ${shortMoney(netWorth(s))}`, bank: s => `${shortMoney(bankHeld(s.person.bank))} saved, credit ${Math.round(s.person.bank.credit)}`, invest: s => (portWorth(s) ? shortMoney(portWorth(s)) : 'Shares, funds, metals, coins'), property: s => (s.person.homes.length ? `${s.person.homes.length} owned` : 'None owned'), estate: s => (s.person.estate ? s.person.estate.name : 'Buy land, and build'),
   garage: s => (s.person.garage.length ? s.person.garage.map(g => CARS[g.id].name).join(', ') : 'Cars, boats, planes'), mall: s => `${s.person.bag.length} thing${s.person.bag.length === 1 ? '' : 's'} owned`, heirs: s => { const h = heirOf(s); return h ? `${h.first} comes next` : 'No heir chosen'; }, law: s => (s.person.law.case ? 'A case is open' : s.person.law.offenses.length ? `${s.person.law.offenses.length} on your record` : 'Clean record'), house: s => (s.house ? s.house.name : 'Found your House'), giving: s => (s.house && s.house.boards.length ? `${s.house.boards.length} board${s.house.boards.length > 1 ? 's' : ''}` : 'Hospitals, schools, art'), office: s => (s.house && s.house.office ? shortMoney(s.house.office.money) : 'Not open yet'), legacy: s => `Score ${legacyScore(s)}`,
-  streets: s => `${RUNGS[rungOf(s)][2]}, Street Smarts ${Math.round(s.person.stats.crime)}`, gigs: s => `${Math.max(0, GIGS_A_YEAR - (s.used.mobGigs || 0))} left this year`, outfit: s => (s.person.mob.out ? `${MOB_RANKS[s.person.mob.out.rank][0]}, ${s.person.mob.out.name}` : 'Nobody has let you in yet'), turf: s => `${turfMine(s).length} of 8 streets`, rackets: s => (s.person.mob.rackets.length ? `${s.person.mob.rackets.length} running, ${shortMoney(s.person.mob.rackets.reduce((t, r) => t + racketTake(s, r), 0))} a year` : 'Nothing yet'), wash: s => `${shortMoney(dirtyCash(s))} not clean`, inside: s => `${s.person.prison ? s.person.prison.yearsLeft : 0} years left`
+  streets: s => `${RUNGS[rungOf(s)][2]}, Street Smarts ${Math.round(s.person.stats.crime)}`, gigs: s => `${Math.max(0, GIGS_A_YEAR - (s.used.mobGigs || 0))} left this year`, outfit: s => (s.person.mob.out ? `${MOB_RANKS[s.person.mob.out.rank][0]}, ${s.person.mob.out.name}` : 'You are not in a gang'), turf: s => `${turfMine(s).length} of 8 areas`, rackets: s => (s.person.mob.rackets.length ? `${s.person.mob.rackets.length} running, ${shortMoney(s.person.mob.rackets.reduce((t, r) => t + racketTake(s, r), 0))} a year` : 'Nothing yet'), wash: s => `${shortMoney(dirtyCash(s))} of dirty money`, inside: s => `${s.person.prison ? s.person.prison.yearsLeft : 0} years left`
 };
 // A dot beside a name: something there is waiting for you.
 const WAITING = { turf: s => mobRank(s) >= 3 && (s.person.mob.gangs || []).some(g => g.war && !usedThisYear(s, `gang_${g.id}_war`)), wash: s => s.person.mob.probe >= 70, business: s => s.person.biz.some(b => (b.ask && !runsItself(b)) || b.cash < 0), boardroom: s => listedOf(s).some(b => b.board && b.board.ask && mySeats(b)), corporate: s => controlled(s).some(c => c.question !== null && c.question !== undefined), property: s => s.person.homes.some(h => h.applicants && h.applicants.length && !h.tenant), law: s => !!s.person.law.case || (s.person.age >= 18 && s.person.books && s.person.books.accountant === 'none' && !usedThisYear(s, 'tax_file') && !s.person.prison && taxPaid(s) > 2000), heirs: s => s.person.age >= 60 && !s.person.will && inheritorsOf(s).length > 1 };
@@ -83,7 +83,7 @@ function render() {
   app.innerHTML = `<div class="app ${TAB === 'life' ? 'at-home' : 'at-page'}">
     ${renderNav()}
     <main class="col-main">${renderTopBar()}<div class="${TAB === 'life' ? 'content ' : ''}doing">${renderLife()}</div>${renderStory()}${renderGuide()}</main>
-    ${TAB === 'life' ? `<section class="sheet beside" aria-label="Menu">${window.innerWidth >= 1000 ? `<div class="sheet-scroll">${renderEverything()}</div>` : ''}</section>` : `<section class="sheet" aria-label="${sheetTitle()}"><div class="sheet-head"><button class="round" onclick="uiUp()" aria-label="Back">${glyph('arrow-left')}</button><h2>${sheetTitle()}</h2>${TAB === 'more' ? '' : menuButton()}</div>
+    ${TAB === 'life' ? `<section class="sheet beside" aria-label="Menu">${window.innerWidth >= 1000 ? `<div class="sheet-scroll">${renderEverything()}</div>` : ''}</section>` : `<section class="sheet" aria-label="${sheetTitle()}"><div class="sheet-head"><button class="round" onclick="uiUp()" aria-label="Back">${glyph('arrow-left')}</button><h2>${sheetTitle()}</h2>${helpArticle() && TAB !== 'more' && TAB !== 'wiki' ? '<button class="help-btn" onclick="uiHelp()" aria-label="What is this screen?">?</button>' : ''}${TAB === 'more' ? '' : menuButton()}</div>
       <div class="sheet-scroll" data-tab="${TAB}"><div class="content">${body}</div></div></section>`}
   </div>`;
   const story = document.querySelector('.story');
@@ -100,6 +100,7 @@ function render() {
     if (G.nextPopup && !POPUP) { POPUP = G.nextPopup; G.nextPopup = null; }
     if (POPUP) document.body.insertAdjacentHTML('beforeend', renderPopup());
   }
+  placeHelp();
   managePopupFocus(wasOpen);
 }
 
@@ -111,7 +112,7 @@ const menuButton = () => `<button class="round menu-btn" onclick="uiHub('more')"
 
 let STRIP_X = 0;
 const FOLDS = {};
-const ALWAYS_OPEN = ['people']; // screens whose sections start open: you come here to see everybody
+const ALWAYS_OPEN = ['people', 'wiki']; // screens whose sections start open: you come here to see everybody
 function foldCards() {
   if (window.UNFOLD) return; // the play tests press what is inside
   const page = document.querySelector('.sheet-scroll[data-tab]');
@@ -223,7 +224,7 @@ const STAT_META = {
 function statBar(label, value, inverse) {
   const v = Math.round(value);
   const cls = inverse ? (v >= 70 ? 'bad' : v >= 40 ? 'mid' : 'good') : (v >= 60 ? 'good' : v >= 30 ? 'mid' : 'bad');
-  return `<div class="statline"><div class="statline-label"><span>${label}</span><span>${v}</span></div>
+  return `<div class="statline"><div class="statline-label"><span>${label}${termDot(label)}</span><span>${v}</span></div>
     <span class="meter fill-${cls}" style="display:block"><i style="width:${clamp(v, 0, 100)}%"></i></span></div>`;
 }
 
@@ -252,8 +253,8 @@ function alerts() {
   const p = G.person;
   const l = [];
   if (p.prison) l.push(`You are in prison, with ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left.`);
-  if (p.mob && p.mob.probe >= 70 && !p.prison) l.push(`${probeWord(p.mob.probe)} (Crime, Clean money).`);
-  if (p.mob && mobRank(G) >= 3 && !p.prison) for (const g of p.mob.gangs || []) if (g.war && !usedThisYear(G, `gang_${g.id}_war`)) l.push(`There is a war with ${esc(g.name)} (Crime, Turf).`);
+  if (p.mob && p.mob.probe >= 70 && !p.prison) l.push(`${probeWord(p.mob.probe)} (Crime, Launder money).`);
+  if (p.mob && mobRank(G) >= 3 && !p.prison) for (const g of p.mob.gangs || []) if (g.war && !usedThisYear(G, `gang_${g.id}_war`)) l.push(`There is a war with ${esc(g.name)} (Crime, Territory).`);
   return l;
 }
 function doingNow() {
@@ -373,7 +374,7 @@ function renderEverything() {
   const all = HUBS.filter(h => h.id !== 'more').flatMap(h => under(h).flatMap(([title, list]) => list.map(t => [h, title, t])));
   return `<label class="find">${glyph('search')}<input id="menu-find" type="search" placeholder="Find a screen" autocomplete="off" oninput="uiFind(this.value)" aria-label="Find a screen"></label>
     <div class="opts hub found" hidden>${all.map(([h, title, t]) => `<button class="opt" data-find="${`${t.label} ${h.label} ${title}`.toLowerCase()}" ${t.locked ? actAttr('popup_open', 'tab_locked', t.id) : `onclick="uiTab('${t.id}')"`}><span class="oi">${px(TAB_ICONS[t.id])}</span><span class="ob ${t.locked ? 'dim' : ''}"><b>${t.label}</b><small>${h.label}${title ? `, ${title.toLowerCase()}` : ''}</small></span></button>`).join('')}</div>
-    <div class="opts hub always">${optionButton({ label: 'Save and load', icon: '💾', desc: 'Three slots.', act: 'popup_open', args: ['saves'] })}${G.person.age >= 5 ? optionButton({ label: 'Journal', icon: '📖', desc: 'Write anything.', act: 'popup_open', args: ['journal'] }) : ''}${optionButton({ label: 'Settings', icon: '⚙️', desc: 'Look, text size, sound, a new life.', act: 'goto', args: ['settings'] })}</div>`;
+    <div class="opts hub always">${optionButton({ label: 'Save and load', icon: '💾', desc: 'Three slots.', act: 'popup_open', args: ['saves'] })}${G.person.age >= 5 ? optionButton({ label: 'Journal', icon: '📖', desc: 'Write anything.', act: 'popup_open', args: ['journal'] }) : ''}${optionButton({ label: 'Settings', icon: '⚙️', desc: 'Look, text size, sound, a new life.', act: 'goto', args: ['settings'] })}${optionButton({ label: 'How to play', icon: '📖', desc: 'Every screen and word, explained.', act: 'wiki_open', args: [] })}</div>`;
 }
 function uiFind(v) {
   const q = v.trim().toLowerCase();

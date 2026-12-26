@@ -158,8 +158,8 @@ const CRIME_EVENTS = [
     setup: s => { ensureTown(s); return { g: s.person.mob.gangs.map(g => [g.id, g.name, g.nature]) }; },
     title: 'Getting into the life',
     text: s => (s.person.crime.inherit ? `${s.person.crime.inherit.from}'s old people are waiting to see what you will do.` : 'A car, a long drive, and a room with a lamp. They have been asking about you. So have the others.'),
-    choices: [0, 1, 2].map(i => ({ label: (s, c) => (c.g[i] ? `${c.g[i][1]}. The chief is ${MOB_NATURES[c.g[i][2]][0]}` : ''), cond: (s, c) => !s.person.mob.out && !!c.g[i], effect: (s, c) => { const o = joinOutfit(s, c.g[i][0]); if (!o) return 'The door was shut.'; log(s, `You were let in by ${o.name}.`, 'milestone'); return `"You can start by moving my car," said ${o.chief.first} ${o.chief.last}. It is under Crime, The outfit.`; } }))
-      .concat([{ label: 'Take the chair that was left to you', cond: s => !!s.person.crime.inherit && s.person.age >= 18, effect: s => mobInherit(s) || 'The room was empty.' }, { label: 'Go home', effect: () => 'You went home. They let you. That was the polite part of it.' }])
+    choices: [0, 1, 2].map(i => ({ label: (s, c) => (c.g[i] ? `${c.g[i][1]}. The boss is ${MOB_NATURES[c.g[i][2]][0]}` : ''), cond: (s, c) => !s.person.mob.out && !!c.g[i], effect: (s, c) => { const o = joinOutfit(s, c.g[i][0]); if (!o) return 'The door was shut.'; log(s, `You were let in by ${o.name}.`, 'milestone'); return `"You can start by moving my car," said ${o.chief.first} ${o.chief.last}. Find it under Crime, Your gang.`; } }))
+      .concat([{ label: 'Take over the gang that was left to you', cond: s => !!s.person.crime.inherit && s.person.age >= 18, effect: s => mobInherit(s) || 'The room was empty.' }, { label: 'Go home', effect: () => 'You went home. They let you. That was the polite part of it.' }])
   },
   {
     id: 'dare_steal', minAge: 9, maxAge: 15,
