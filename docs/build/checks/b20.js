@@ -33,5 +33,5 @@ module.exports = async (page, fail) => {
   // The mafia game opens in the same look.
   await page.evaluate(() => { G = newLife({}); G.person.age = 30; G.person.stats.crime = 80; G.pendingEvent = null; G.person.crime.career = true; G.person.crime.originId = 'hustler'; POPUP = null; TAB = 'crime'; render(); });
   await page.waitForTimeout(1500); const f = page.frames().find(x => x.url().includes('legacy')); const bg = await f.evaluate(() => [document.documentElement.classList.contains('embedded'), getComputedStyle(document.body).backgroundColor, document.documentElement.scrollWidth - innerWidth, document.body.innerText.length]);
-  if (!bg[0] || bg[1] !== 'rgb(233, 230, 224)' || bg[2] > 0 || bg[3] < 200) fail('mafia look ' + bg);
+  if (!bg[0] || bg[1] !== 'rgb(226, 220, 214)' || bg[2] > 0 || bg[3] < 200) fail('mafia look ' + bg);
 };

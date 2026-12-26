@@ -59,7 +59,7 @@ const COIN = ['wag', 'Dogecoin', 0.15, 0, 'It began as a joke about a dog. The j
 const ASSETS = Object.fromEntries(
   SHARES.map(x => [x[0], { id: x[0], name: x[1], kind: 'share', sector: x[2], start: x[3], div: x[4], beta: SECTORS[x[2]][2], swing: x[5], line: x[6], icon: SECTORS[x[2]][1] }])
     .concat(FUNDS.map(x => [x[0], { id: x[0], name: x[1], kind: 'fund', start: x[2], div: x[3], beta: x[4], swing: x[5], line: x[6], icon: '🧺' }]), [[COIN[0], { id: COIN[0], name: COIN[1], kind: 'coin', start: COIN[2], div: 0, beta: 2.2, swing: 0.75, line: COIN[4], icon: '🐕' }]]).concat(EXTRAS.map(x => [x[0], { id: x[0], name: x[1], kind: x[2], icon: x[3], start: x[4], div: x[5], beta: x[6], swing: x[7], line: x[8] }])));
-const INVESTOR_LEVELS = [[0, 'Beginner', 'Funds and shares.'], [60, 'Careful reader', 'Coins.'], [180, 'Old hand', 'New companies ask you first, and you may bet against things.'], [400, 'Sees it coming', 'A hint about next year.'], [800, 'The Oracle', 'Clearer hints, and lower fees.']];
+const INVESTOR_LEVELS = [[0, 'Beginner', 'Funds, shares, metals and coins.'], [60, 'Careful reader', 'Fees a tenth lower.'], [180, 'Old hand', 'New companies ask you first, and you may bet against things.'], [400, 'Sees it coming', 'A hint about next year.'], [800, 'The Oracle', 'Clearer hints, and lower fees.']];
 const FEE = 0.004;
 const GAINS_TAX = 0.18;
 
@@ -78,7 +78,7 @@ function portWorth(s) { return s.person.port ? Object.keys(s.person.port).reduce
 NET_WORTH_HOOKS.push(portWorth);
 NET_WORTH_HOOKS.push(s => (s.person.books ? s.person.books.abroad : 0));
 function investorLevel(s) { const xp = s.person.inv ? s.person.inv.xp : 0; let i = 0; while (i < INVESTOR_LEVELS.length - 1 && xp >= INVESTOR_LEVELS[i + 1][0]) i++; return i; }
-function feeRate(s) { const b = s.person.inv && BROKERS[s.person.inv.broker]; const f = b ? b[3] : FEE; return investorLevel(s) >= 4 ? f / 4 : f; }
+function feeRate(s) { const b = s.person.inv && BROKERS[s.person.inv.broker]; const f = b ? b[3] : FEE; return investorLevel(s) >= 4 ? f / 4 : investorLevel(s) >= 1 ? f * 0.9 : f; }
 
 /* ---------------- Buying and selling ---------------- */
 
@@ -101,7 +101,7 @@ registerPopup('asset', (s, id) => {
   const h = held(s, id);
   const m = marketOf(s);
   const v = heldValue(s, id);
-  const locked = p.age < 18 ? 'Needs age 18.' : p.prison ? 'Not from in here.' : a.kind === 'coin' && investorLevel(s) < 1 ? 'Learn a little first: be a Careful reader.' : usedThisYear(s, 'buy_' + id) ? 'You bought this year.' : null;
+  const locked = p.age < 18 ? 'Needs age 18.' : p.prison ? 'Not from in here.' : usedThisYear(s, 'buy_' + id) ? 'You bought this year.' : null;
   const sellLock = usedThisYear(s, 'sell_' + id) ? 'You sold this year.' : p.prison ? 'Not from in here.' : null;
   const o = [0.1, 0.25, 0.5, 1].map(f => { const c = Math.floor(p.money * f / 100) * 100; return { label: `Buy ${fmtMoney(c)}`, icon: '📥', desc: f === 1 ? 'Everything you have. Think about that sentence.' : `${Math.round(f * 100)}% of your cash.`, act: 'asset_buy', args: [id, c], locked: locked || (c < 100 ? 'You need at least $100.' : null) }; });
   if (h) for (const f of [0.5, 1]) { const tax = sellTax(s, id, f); o.unshift({ label: f === 1 ? `Sell it all, ${fmtMoney(v)}` : `Sell half, ${fmtMoney(v / 2)}`, icon: '📤', fx: [tax ? [`Tax ${fmtMoney(tax)}`, 'cost'] : ['No tax']], act: 'asset_sell', args: [id, f], locked: sellLock }); }
@@ -116,7 +116,7 @@ function sellTax(s, id, f) { const h = held(s, id); return h ? Math.max(0, Math.
 registerAct('asset_buy', (s, id, cash) => {
   const a = ASSETS[id];
   const p = s.person;
-  if (!a || !(cash >= 100) || p.money < cash || p.age < 18 || p.prison || usedThisYear(s, 'buy_' + id) || (a.kind === 'coin' && investorLevel(s) < 1)) return null;
+  if (!a || !(cash >= 100) || p.money < cash || p.age < 18 || p.prison || usedThisYear(s, 'buy_' + id)) return null;
   markUsed(s, 'buy_' + id);
   p.money -= cash;
   const h = p.port[id] || (p.port[id] = { units: 0, paid: 0 });
