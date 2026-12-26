@@ -27,8 +27,8 @@ module.exports = async (page, fail) => {
       return { alive: G.person.biz.length > 0, total, last: b.last.profit }; };
     for (const id of ['stall', 'cafe', 'bar', 'hotel', 'airline']) { let ok = 0, dead = 0, prof = 0; const N = 60; for (let i = 0; i < N; i++) { const a = play(id, true, 5); if (a.alive && a.last > 0) ok++; prof += a.last / BIZ_BY_ID[id].price; if (!play(id, false, 8).alive) dead++; } out.rate[id] = [Math.round(ok / N * 100), Math.round(dead / N * 100), Math.round(prof / N * 100)]; }
     // Washing money moves it exactly once.
-    rich(BIZ_BY_ID.bar); const b = foundBusiness(G, 'bar', 'Low Lights').biz; G.person.crime.state = { player: { cash: { dirty: 50000 } }, meta: {} }; const before = b.cash; const real = chance; const w = ACTS.biz_wash(G, b.id, 0.33); out.wash = G.person.crime.state.player.cash.dirty < 50000 && (w.title === 'Audit' || b.cash > before) && !ACTS.biz_wash(G, b.id, 1);
-    G.person.crime.state = null;
+    rich(BIZ_BY_ID.bar); const b = foundBusiness(G, 'bar', 'Low Lights').biz; G.person.mob.dirty = 50000; const before = b.cash; const real = chance; const w = ACTS.biz_wash(G, b.id, 0.33); out.wash = G.person.mob.dirty < 50000 && (w.title === 'Audit' || b.cash > before) && !ACTS.biz_wash(G, b.id, 1);
+    G.person.mob.dirty = 0;
     out.worth = netWorth(G) > G.person.money;
     // Heirs take it over.
     const kid = addPerson(G, 'child', { age: 22, last: G.person.last }); G.person.alive = false; G.person.cause = 'x'; const ns = continueAsHeir(G, kid.id); out.heir = ns.person.biz.length === 1;

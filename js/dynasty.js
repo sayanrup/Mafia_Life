@@ -98,10 +98,6 @@ function continueAsHeir(s, id) {
   else if (heir.role === 'child') p.stats.happiness = clamp(Math.round(p.stats.happiness + (heir.closeness - 50) / 4), 20, 100);
   p.money = Math.round(Math.max(0, old.money - old.debt) * plan.cut);
 
-  if (old.crime && old.crime.state) {
-    p.crime.inherit = { state: old.crime.state, dirtyCash: old.crime.state.player.cash.dirty, from: old.first };
-    log(ns, `${old.first}'s criminal operation is still out there, waiting for someone to take it over.`, 'crime');
-  }
 
   // The family, seen from where they stand.
   const alive = s.people.filter(n => n.alive && n.id !== heir.id);

@@ -125,7 +125,7 @@ const MILESTONES = {
     ['time10', 'They kept your room', 'Spend ten years inside.', 20, s => of(s.person.prisonYears || 0, 10)],
     ['victory', 'The whole city', 'Take over every district.', 100, s => yes(s.person.crime.victoryLogged)],
     ['clean70', 'Not so much as a ticket', 'Turn 70 with a clean record.', 25, s => (s.person.crime.record === 0 ? of(s.person.age, 70) : 0)],
-    ['straight', 'Out', 'Leave a criminal career, and stay out until 60.', 40, s => (s.person.crime.state && !s.person.crime.career ? of(s.person.age, 60) : 0)]]]
+    ['straight', 'Out', 'Leave a criminal career, and stay out until 60.', 40, s => (s.person.flags.inMob && !s.person.crime.career ? of(s.person.age, 60) : 0)]]]
 };
 const MILESTONE_LIST = Object.entries(MILESTONES).flatMap(([group, [icon, list]]) => list.map(m => ({ id: m[0], label: m[1], desc: m[2], pts: m[3], far: m[4], group, icon })));
 

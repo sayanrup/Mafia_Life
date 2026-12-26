@@ -5,7 +5,7 @@
    One law system serves every kind of crime:
    - mischief (crime.js) records juvenile offenses and opens cases for adults
    - petty crime actions (below) add heat and open cases when caught
-   - a mafia arrest (crime.js -> crimeArrest) opens a tier 3 case
+   - the end of a long investigation (mob.js -> mobArrest) opens a tier 3 case
    Each case is decided in the "court_case" event: fight it, take a
    plea, or hire a better lawyer first.
    State: s.person.law = { heat, offenses, probation, lawyer, case }
@@ -222,10 +222,7 @@ registerSystem({
     // Heat cools off over time, faster with good karma.
     addLawHeat(s, p.stats.karma >= 70 ? -8 : -5);
     // A hot criminal operation shows up in your life.
-    if (p.crime.career && p.crime.state) {
-      const h = p.crime.state.player.heat;
-      law.heat = Math.max(law.heat, Math.round(Math.max(h.pd, h.feds) / 2));
-    }
+    if (p.mob && p.mob.probe > 30) law.heat = Math.max(law.heat, Math.round(p.mob.probe / 3));
     // Probation: a yearly check.
     if (law.probation > 0 && !p.prison) {
       law.probation--;

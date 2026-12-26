@@ -31,7 +31,7 @@ const HUBS = [
   { id: 'work', label: 'Work', icon: 'briefcase', groups: [['Earn', ['career', 'hustles']], ['Own', ['business', 'boardroom', 'corporate']], ['Be known', ['sport', 'fame']]] },
   { id: 'money', label: 'Money', icon: 'wallet', groups: [['Cash', ['money', 'bank']], ['Investments', ['invest', 'property', 'estate']], ['Things', ['garage', 'mall']]] },
   { id: 'legacy', label: 'Legacy', icon: 'landmark', groups: [['Law', ['heirs', 'law']], ['Fortune', ['house', 'giving', 'office']], ['Remembered', ['legacy']]] },
-  { id: 'crime', label: 'Crime', icon: 'venetian-mask', extra: true, groups: [['', ['inside', 'streets', 'crime']]] },
+  { id: 'crime', label: 'Crime', icon: 'venetian-mask', extra: true, groups: [['Inside', ['inside']], ['The street', ['streets', 'gigs']], ['The organisation', ['outfit', 'turf']], ['Money', ['rackets', 'wash']]] },
   { id: 'royal', label: 'Royal', icon: 'crown', extra: true, groups: [['', ['crown']]] },
   { id: 'more', label: 'Menu', icon: 'menu', groups: [['', ['more', 'settings']]] }
 ];
@@ -39,17 +39,17 @@ for (const h of HUBS) h.tabs = h.groups.flatMap(g => g[1]);
 // What the player reads. The ids in the code keep their old names.
 const TAB_NAMES = { life: 'Life', people: 'Family and friends', career: 'Jobs and hustles', hobbies: 'Pastimes', lifestyle: 'Habits', love: 'Romance', tree: 'Family tree', pets: 'Animals', hustles: 'Side projects', business: 'Businesses', corporate: 'Takeovers', fame: 'Fame', school: 'Education', money: 'Overview', invest: 'Markets', property: 'Property', estate: 'Development', garage: 'Vehicles', travel: 'Journeys', giving: 'Good works', office: 'Family office', law: 'Tax and record', legacy: 'Milestones' };
 const nameTab = t => (TAB_NAMES[t.id] ? Object.assign({}, t, { label: TAB_NAMES[t.id] }) : t);
-const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', boardroom: '🪑', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', crime: '🕶️', settings: '⚙️', more: '🧰' };
+const TAB_ICONS = { life: '⚡', hobbies: '🎨', lifestyle: '🥗', heirs: '📜', legacy: '🏆', people: '❤️', school: '🎓', career: '💼', hustles: '🚀', business: '🏢', boardroom: '🪑', corporate: '🏙️', money: '💵', bank: '🏦', invest: '📈', inside: '⛓️', streets: '🌃', crown: '🏰', sport: '🏅', fame: '🌟', travel: '✈️', love: '💘', mall: '🛒', garage: '🚗', pets: '🐾', house: '👑', giving: '🕊️', office: '🏛️', tree: '🌳', property: '🏠', estate: '🏗️', law: '⚖️', settings: '⚙️', more: '🧰', gigs: '📋', outfit: '🎩', turf: '🗺️', rackets: '🗝️', wash: '🧺' };
 // One line under a name in an umbrella's list: how it stands today.
 const SUMMARY = {
   people: s => `${s.people.filter(n => n.alive).length} people`, love: s => { const n = partnerOf(s); return n ? `${n.first}, ${Math.round(n.closeness)}% close` : 'Nobody at the moment'; }, pets: s => (s.person.pets.length ? s.person.pets.map(x => x.name).join(', ') : 'None yet'), tree: s => `Generation ${s.generation || 1}`,
   career: s => { const p = s.person; const h = (p.hustles.list || []).filter(x => !x.paused).map(x => HUSTLES_BY_ID[x.id].name); return [p.job ? jobTitle(p.job) : p.retired ? 'Retired' : p.age < 15 ? 'Not yet' : 'No job'].concat(h).join(', '); }, business: s => (s.person.biz.length ? `${s.person.biz.length} running` : 'None yet'), boardroom: s => { const l = listedOf(s); return l.length ? `${l.length} public compan${l.length > 1 ? 'ies' : 'y'}` : 'Opens when you go public'; }, corporate: s => (holdings(s).length ? `${holdings(s).length} held, ${shortMoney(corpWorth(s))}` : 'Buy other companies'),
   sport: s => sportTitle(s) || 'Six sports', fame: s => { const n = followersOf(s); return n ? `${count(n)} followers` : 'No accounts yet'; }, money: s => `Net worth ${shortMoney(netWorth(s))}`, bank: s => `${shortMoney(bankHeld(s.person.bank))} saved, credit ${Math.round(s.person.bank.credit)}`, invest: s => (portWorth(s) ? shortMoney(portWorth(s)) : 'Shares, funds, metals, coins'), property: s => (s.person.homes.length ? `${s.person.homes.length} owned` : 'None owned'), estate: s => (s.person.estate ? s.person.estate.name : 'Buy land, and build'),
   garage: s => (s.person.garage.length ? s.person.garage.map(g => CARS[g.id].name).join(', ') : 'Cars, boats, planes'), mall: s => `${s.person.bag.length} thing${s.person.bag.length === 1 ? '' : 's'} owned`, heirs: s => { const h = heirOf(s); return h ? `${h.first} comes next` : 'No heir chosen'; }, law: s => (s.person.law.case ? 'A case is open' : s.person.law.offenses.length ? `${s.person.law.offenses.length} on your record` : 'Clean record'), house: s => (s.house ? s.house.name : 'Found your House'), giving: s => (s.house && s.house.boards.length ? `${s.house.boards.length} board${s.house.boards.length > 1 ? 's' : ''}` : 'Hospitals, schools, art'), office: s => (s.house && s.house.office ? shortMoney(s.house.office.money) : 'Not open yet'), legacy: s => `Score ${legacyScore(s)}`,
-  streets: s => `Street Smarts ${Math.round(s.person.stats.crime)}`, crime: () => 'Your operation', inside: s => `${s.person.prison ? s.person.prison.yearsLeft : 0} years left`
+  streets: s => `${RUNGS[rungOf(s)][2]}, Street Smarts ${Math.round(s.person.stats.crime)}`, gigs: s => `${Math.max(0, GIGS_A_YEAR - (s.used.mobGigs || 0))} left this year`, outfit: s => (s.person.mob.out ? `${MOB_RANKS[s.person.mob.out.rank][0]}, ${s.person.mob.out.name}` : 'Nobody has let you in yet'), turf: s => `${turfMine(s).length} of 8 streets`, rackets: s => (s.person.mob.rackets.length ? `${s.person.mob.rackets.length} running, ${shortMoney(s.person.mob.rackets.reduce((t, r) => t + racketTake(s, r), 0))} a year` : 'Nothing yet'), wash: s => `${shortMoney(dirtyCash(s))} not clean`, inside: s => `${s.person.prison ? s.person.prison.yearsLeft : 0} years left`
 };
 // A dot beside a name: something there is waiting for you.
-const WAITING = { business: s => s.person.biz.some(b => (b.ask && !runsItself(b)) || b.cash < 0), boardroom: s => listedOf(s).some(b => b.board && b.board.ask && mySeats(b)), corporate: s => controlled(s).some(c => c.question !== null && c.question !== undefined), property: s => s.person.homes.some(h => h.applicants && h.applicants.length && !h.tenant), law: s => !!s.person.law.case || (s.person.age >= 18 && s.person.books && s.person.books.accountant === 'none' && !usedThisYear(s, 'tax_file') && !s.person.prison && taxPaid(s) > 2000), heirs: s => s.person.age >= 60 && !s.person.will && inheritorsOf(s).length > 1 };
+const WAITING = { turf: s => mobRank(s) >= 3 && (s.person.mob.gangs || []).some(g => g.war && !usedThisYear(s, `gang_${g.id}_war`)), wash: s => s.person.mob.probe >= 70, business: s => s.person.biz.some(b => (b.ask && !runsItself(b)) || b.cash < 0), boardroom: s => listedOf(s).some(b => b.board && b.board.ask && mySeats(b)), corporate: s => controlled(s).some(c => c.question !== null && c.question !== undefined), property: s => s.person.homes.some(h => h.applicants && h.applicants.length && !h.tenant), law: s => !!s.person.law.case || (s.person.age >= 18 && s.person.books && s.person.books.accountant === 'none' && !usedThisYear(s, 'tax_file') && !s.person.prison && taxPaid(s) > 2000), heirs: s => s.person.age >= 60 && !s.person.will && inheritorsOf(s).length > 1 };
 
 // Which log tags each filter chip shows.
 const LOG_FILTERS = {
@@ -72,16 +72,6 @@ function render() {
   document.documentElement.classList.remove('has-pin');
   if (!G) { POPUP = null; app.innerHTML = renderStart(); return; }
   if (!G.person.alive) { POPUP = null; app.innerHTML = renderDeath(); window.scrollTo(0, 0); return; }
-
-  if (TAB === 'crime') {
-    if (!crimeTabAvailable()) TAB = 'life';
-    else {
-      // Keep the iframe alive across re-renders; only refresh the strip.
-      if (!document.getElementById('crime-frame')) app.innerHTML = renderCrimeView();
-      updateCrimeBar();
-      return;
-    }
-  }
 
   const oldStory = document.querySelector('.story');
   const storyY = oldStory ? oldStory.scrollTop : null;
@@ -131,7 +121,7 @@ function foldCards() {
   cards.forEach((card, i) => {
     const h = card.firstElementChild;
     const key = `${TAB}|${h.textContent.replace(/[\d,.$%]+/g, '').trim()}`;
-    const open = FOLDS[key] === undefined ? i === first : FOLDS[key];
+    const open = FOLDS[key] === undefined ? i === first || i === 0 : FOLDS[key];
     const inside = card.querySelectorAll('.opt:not(:disabled), .asset, .person').length;
     card.classList.add('folds');
     card.classList.toggle('shut', !open);
@@ -261,7 +251,8 @@ function alerts() {
   const p = G.person;
   const l = [];
   if (p.prison) l.push(`You are in prison, with ${p.prison.yearsLeft} year${p.prison.yearsLeft > 1 ? 's' : ''} left.`);
-  if (p.crime.state && p.crime.state.player.cash.dirty > 0) l.push(`You hold ${shortMoney(p.crime.state.player.cash.dirty)} of dirty cash.`);
+  if (p.mob && p.mob.probe >= 70 && !p.prison) l.push(`${probeWord(p.mob.probe)} (Crime, Clean money).`);
+  if (p.mob && mobRank(G) >= 3 && !p.prison) for (const g of p.mob.gangs || []) if (g.war && !usedThisYear(G, `gang_${g.id}_war`)) l.push(`There is a war with ${esc(g.name)} (Crime, Turf).`);
   return l;
 }
 function doingNow() {
@@ -315,24 +306,18 @@ function renderLog(all) {
 
 /* ---------------- Hubs and navigation ---------------- */
 
-function crimeTabAvailable() {
-  return G && G.person.alive && G.person.crime.career && !G.person.prison;
-}
-
-// Every screen that can be opened right now.
 function navTabs() {
   const tabs = TABS.slice();
   for (const t of EXTRA_TABS) {
     if (!t.show || t.show(G)) tabs.push(t);
   }
-  if (crimeTabAvailable()) tabs.push({ id: 'crime', label: 'Empire', order: 70 });
   return tabs.sort((a, b) => a.order - b.order).map(nameTab);
 }
 const hubOf = id => HUBS.find(h => h.tabs.includes(id) || `hub_${h.id}` === id);
 // What is under an umbrella: what is open now, and what is still locked.
 function under(hub) {
   const open = navTabs();
-  return hub.groups.map(([title, ids]) => [title, ids.filter(id => id !== 'hustles' && id !== 'life').map(id => open.find(t => t.id === id) || (!hub.extra && TAB_NEEDS[id] ? { id, label: TAB_NAMES[id] || TAB_NEEDS[id][0], locked: true } : null)).filter(Boolean)]).filter(g => g[1].length);
+  return hub.groups.map(([title, ids]) => [title, ids.filter(id => id !== 'hustles' && id !== 'life').map(id => open.find(t => t.id === id) || (TAB_NEEDS[id] ? { id, label: TAB_NAMES[id] || TAB_NEEDS[id][0], locked: true } : null)).filter(Boolean)]).filter(g => g[1].length);
 }
 function visibleHubs() {
   const open = navTabs().map(t => t.id);
@@ -424,7 +409,7 @@ function statusLines() {
   const home = p.age < 18 ? 'Living with family' : p.housing === 'owned' ? 'In your own home' : p.housing === 'renting' ? `Renting (${fmtMoney(rentCost(G))}/yr)` : 'Living with parents';
   const love = partner ? `${roleLabel(partner)}: ${esc(partner.first)}` : 'Single';
   const lines = [['Education', edu], ['Work', work], ['Home', p.prison ? 'Prison cell' : home], ['Love', love]];
-  if (p.crime.career && p.crime.state) lines.push(['Crime', `${p.crime.state.player.rank} &middot; ${p.crime.monthsLeft}/${MONTHS_PER_YEAR} months left`]);
+  if (p.mob && p.mob.out) lines.push(['Crime', `${MOB_RANKS[p.mob.out.rank][0]}, ${esc(p.mob.out.name)}`]);
   if (p.crime.record > 0) lines.push(['Record', `${p.crime.record} offense${p.crime.record > 1 ? 's' : ''}`]);
   if (p.flags.iqKnown) lines.push(['IQ', `${p.iq} (${learningLabel(p.iq)}; above ${smartsComfort(p.iq)} Smarts fades slowly)`]);
   for (const fn of STATUS_LINES) {
@@ -626,54 +611,3 @@ function renderDeath() {
   `;
 }
 
-/* ---------------- Crime ---------------- */
-
-function renderStreetsCard() {
-  const p = G.person;
-  const c = p.crime;
-  if (p.age < 13) return '';
-  let body;
-  if (c.career && c.state) {
-    const cp = c.state.player;
-    body = `
-      <div class="kv"><span class="muted">Rank</span><span>${cp.rank}</span></div>
-      <div class="kv"><span class="muted">Dirty cash</span><span>${fmtMoney(cp.cash.dirty)}</span></div>
-      <div class="kv"><span class="muted">Crew</span><span>${cp.crew.size}</span></div>
-      <div class="kv"><span class="muted">Heat (police / feds / gangs)</span><span>${cp.heat.pd} / ${cp.heat.feds} / ${cp.heat.gangs}</span></div>
-      <div class="kv"><span class="muted">Months left this year</span><span>${c.monthsLeft}/${MONTHS_PER_YEAR}</span></div>
-      <div class="row wrap">
-        ${p.prison ? '<span class="muted small">Your operation waits for you on the outside.</span>' : `<button class="btn-primary" onclick="uiTab('crime')">Open your operation</button>`}
-        <button onclick="uiGoStraight()">Go straight</button>
-      </div>`;
-  } else if (c.career) {
-    body = `<div class="row"><button class="btn-primary" onclick="uiTab('crime')">Make your first moves</button></div>`;
-  } else {
-    const blocker = canEnterCrime(G);
-    const verb = c.inherit ? `Take over ${esc(c.inherit.from)}'s operation` : c.state ? 'Get back into the life' : 'Get into the life';
-    body = `
-      <div class="muted small">A criminal career unlocks the streets: crimes, crews, drug operations, rival gangs and the police. Each year gives you 12 months to make moves. Street Smarts from mischief gives you a head start.</div>
-      <div class="kv"><span class="muted">Street Smarts</span><span>${Math.round(p.stats.crime)}</span></div>
-      <div class="row">${blocker ? `<span class="muted small">${blocker}</span>` : `<button onclick="uiEnterCrime()">${verb}</button>`}</div>`;
-  }
-  return `<div class="card streets-card"><h2>The Streets</h2>${body}</div>`;
-}
-
-function renderCrimeView() {
-  return `
-    <div class="crime-view">
-      <div class="crime-bar">
-        <button onclick="uiTab('life')">&larr; Today</button>
-        <div id="crime-bar-info" class="small"></div>
-      </div>
-      <iframe id="crime-frame" src="legacy/index.html?embed=1" title="Your criminal operation"></iframe>
-    </div>
-  `;
-}
-
-function updateCrimeBar() {
-  const el = document.getElementById('crime-bar-info');
-  if (!el || !G) return;
-  const p = G.person;
-  const left = p.crime.monthsLeft;
-  el.innerHTML = `${esc(p.first)}, age ${p.age} &middot; <span class="${left ? '' : 'warn'}">${left}/${MONTHS_PER_YEAR} months left</span>`;
-}

@@ -157,7 +157,7 @@ registerAct('abroad_do', (s, what, v) => {
   const b = p.books;
   if (usedThisYear(s, 'abroad') || p.age < 18 || p.prison) return null;
   if (what === 'send') { if (!(v >= 10000) || p.money < v) return null; p.money -= v; b.abroad += v; addLawHeat(s, 5); }
-  else if (what === 'dirty') { if (!(v > 0) || dirtyCash(s) < v) return null; p.crime.state.player.cash.dirty -= v; b.abroad += Math.round(v * 0.75); addLawHeat(s, 12); }
+  else if (what === 'dirty') { if (!(v > 0) || dirtyCash(s) < v) return null; takeDirty(s, v); b.abroad += Math.round(v * 0.75); addLawHeat(s, 12); }
   else { if (!(b.abroad > 0)) return null; const all = b.abroad; b.abroad = 0; markUsed(s, 'abroad'); if (chance(0.12)) { p.money += Math.round(all * 0.5); addLawHeat(s, 14); return { ok: false, title: 'The man with the hat', text: 'He asked what was in the suitcase. He asked it very politely. Half of it is his government\'s now.' }; } p.money += all; return { ok: true, text: 'The man in the hat was looking at somebody else\'s suitcase.' }; }
   markUsed(s, 'abroad');
   return { ok: true, text: 'You were given a number, and told to remember it, and not the bank.' };

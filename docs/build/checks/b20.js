@@ -30,8 +30,4 @@ module.exports = async (page, fail) => {
   for (const [k, [w, c]] of Object.entries(r.rate)) if (w < 25 || w > 85 || c < 3 || c > 55) fail(`${k}: wins ${w}%, court ${c}%`);
   if (r.yes < 30 || r.yes > 80) fail('friends who agree ' + r.yes); if (r.parole < 25 || r.parole > 75) fail('parole ' + r.parole); if (r.escape < 12 || r.escape > 60) fail('escape ' + r.escape); if (r.clean !== 30) fail('clean lives ' + r.clean);
   await page.click('.opt:has-text("Plan a job")'); await page.click('#popup-root .opt:has-text("The bicycle shed")'); await page.click('#popup-root .opt:has-text("Quietly")'); await page.click('#popup-root .opt >> nth=0'); if (!await page.$('#popup-root, #modal-root')) fail('job through clicks');
-  // The mafia game opens in the same look.
-  await page.evaluate(() => { G = newLife({}); G.person.age = 30; G.person.stats.crime = 80; G.pendingEvent = null; G.person.crime.career = true; G.person.crime.originId = 'hustler'; POPUP = null; TAB = 'crime'; render(); });
-  await page.waitForTimeout(1500); const f = page.frames().find(x => x.url().includes('legacy')); const bg = await f.evaluate(() => [document.documentElement.classList.contains('embedded'), getComputedStyle(document.body).backgroundColor, document.documentElement.scrollWidth - innerWidth, document.body.innerText.length]);
-  if (!bg[0] || bg[1] !== 'rgb(226, 220, 214)' || bg[2] > 0 || bg[3] < 200) fail('mafia look ' + bg);
 };
