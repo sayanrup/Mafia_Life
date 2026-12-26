@@ -53,11 +53,11 @@ function replyWorth(r) {
   return v(r[2]) * Math.min(1, r[1]) + v(r[3]) * (1 - Math.min(1, r[1]));
 }
 // Runs before the year's books; what you did this year is already counted.
-function freshHands(s, fn) { const u = s.used; const g = s.groupUsed; s.used = {}; s.groupUsed = {}; try { fn(); } finally { s.used = u; s.groupUsed = g; } }
+function freshHands(s, fn) { const u = s.used; const g = s.groupUsed; const jail = s.person.prison; s.used = {}; s.groupUsed = {}; s.person.prison = null; try { fn(); } finally { s.used = u; s.groupUsed = g; s.person.prison = jail; } }
 function ceoYear(s) {
   let did = 0;
   for (const b of s.person.biz.slice()) {
-    const c = ceoFor(s, b);
+    const c = runsItself(b) ? null : ceoFor(s, b); // a manager with a vision has it in hand
     if (c) {
       if (b.ask && DECISION_BY_ID[b.ask.id]) { const l = DECISION_BY_ID[b.ask.id].slice(4).map((r, i) => [i, replyWorth(r)]).sort((x, y) => y[1] - x[1]); if (ACTS.biz_answer(s, b.id, chance(0.35 + c.skill / 150) ? l[0][0] : pick(l)[0])) did++; }
       if (c.does === 'all') freshHands(s, () => {
@@ -77,7 +77,7 @@ function ceoYear(s) {
 }
 // The office lends a business the money for its bills, while there is somebody there to ask.
 function officeCovers(s, b, need) { const o = s.house && s.house.office; if (!ceoFor(s, b) || o.money < need * 1.5) return false; o.money -= need; b.cash = 0; b.red = 0; log(s, `The family office paid ${fmtMoney(need)} of bills for ${b.name}.`, 'money'); return true; }
-registerSystem({ id: 'officeceo', order: 51.8, init() {}, heir() {}, year(s) { if (!s.person.prison || ceoFor(s)) ceoYear(s); } });
+registerSystem({ id: 'officeceo', order: 51.8, init() {}, heir() {}, year(s) { ceoYear(s); } });
 registerSystem({
   id: 'officestaff', order: 89.5, init() {}, migrate(s) { staffOf(s); },
   heir(o, ns) { const t = staffOf(ns); if (t && t.books) ns.person.books.accountant = 'office'; },
