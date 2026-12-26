@@ -19,6 +19,8 @@ const REAL_CORPS = [['Walmart', 'grocery', 750], ['Tesco', 'grocery', 32], ['Car
   ['Best Buy', 'electronics', 17], ['Sony', 'electronics', 130], ['Tiffany & Co.', 'jeweller', 16], ['Titan', 'jeweller', 36], ['IKEA', 'furniture', 60], ['Wayfair', 'furniture', 8], ['Las Vegas Sands', 'casino', 36], ['MGM Resorts', 'casino', 11], ['AMC Theatres', 'cinema', 1.5], ['PVR INOX', 'cinema', 1.4], ['Six Flags', 'themepark', 4], ['Universal Music', 'label', 48], ['Nintendo', 'gamestudio', 85], ['Electronic Arts', 'gamestudio', 42], ['Ubisoft', 'gamestudio', 1.6],
   ['Microsoft', 'software', 3200], ['Salesforce', 'software', 260], ['Infosys', 'software', 85], ['Zoho', 'software', 12], ['WPP', 'agency', 8], ['Omnicom', 'agency', 16], ['First Solar', 'solar', 22], ['Tata Power', 'solar', 15], ['Live Nation', 'events', 30], ['Ecolab', 'cleaning', 70], ['Securitas', 'security', 8], ['Bright Horizons', 'nursery', 7], ['Booking.com', 'travelshop', 165], ['MakeMyTrip', 'travelshop', 11], ['Uber', 'taxi', 160], ['Ola', 'taxi', 2], ['FedEx', 'courier', 65], ['DHL', 'courier', 50], ['Maersk', 'shipping', 26], ['Royal Caribbean', 'shipping', 60], ['Vinci', 'builder', 65], ['Larsen & Toubro', 'builder', 55], ['Toyota', 'carmaker', 250], ['Tesla', 'carmaker', 1000], ['Tata Motors', 'carmaker', 35], ['Ford', 'carmaker', 45]];
 // What a business of this worth is about as big as.
+// Bosses are invented, and never share a name with a real company: "Zara ... was led out" must not be about a shop.
+function bossName(g) { let n = ''; do n = `${firstNameFor(g)} ${pick(LAST_NAMES)}`; while (REAL_CORPS.some(c => n.includes(c[0]))); return n; }
 function sizeLike(v) { if (v < 6e7) return null; return REAL_CORPS.reduce((b, c) => (Math.abs(Math.log(c[2] * 1e9 / v)) < Math.abs(Math.log(b[2] * 1e9 / v)) ? c : b))[0]; }
 const BOSS_STYLES = {
   steady: { label: 'Steady', grow: 0, margin: 0, swing: 0.6 }, cutter: { label: 'Cost-cutter', grow: -1, margin: 1.5, swing: 1 }, dreamer: { label: 'Dreamer', grow: 2, margin: -0.5, swing: 1.7 },
@@ -34,7 +36,7 @@ const CORP_B = { Retail: 'Stores', Food: 'Kitchens', Media: 'Press', Automotive:
 function newCompany(scale, taken) {
   if (scale !== 'local') {
     const l = REAL_CORPS.filter(c => (scale === 'global' ? c[2] >= 40 : c[2] < 40) && !(taken && taken.has(c[0])));
-    if (l.length) { const c = pick(l); const g = pick(['male', 'female']); return { id: uid('c'), name: c[0], type: c[1], real: true, scale, value: Math.round(c[2] * rand(85, 118) / 100 * 1e6) * 1000, margin: rand(6, 16), trend: rand(-2, 6), listed: true, asking: null, boss: { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, style: pick(['steady', 'cutter', 'dreamer', 'builder', 'fixer']), skill: rand(45, 92) }, stake: 0, paid: 0, plan: 'steady', question: null }; }
+    if (l.length) { const c = pick(l); const g = pick(['male', 'female']); return { id: uid('c'), name: c[0], type: c[1], real: true, scale, value: Math.round(c[2] * rand(85, 118) / 100 * 1e6) * 1000, margin: rand(6, 16), trend: rand(-2, 6), listed: true, asking: null, boss: { name: bossName(g), style: pick(['steady', 'cutter', 'dreamer', 'builder', 'fixer']), skill: rand(45, 92) }, stake: 0, paid: 0, plan: 'steady', question: null }; }
   }
   const range = { local: [250000, 3000000], national: [8000000, 400000000], global: [900000000, 12000000000] }[scale];
   const pool = BIZ_TYPES.filter(t => scale === 'local' ? t.price < 700000 : scale === 'national' ? t.price > 200000 : t.price > 5000000);
@@ -42,7 +44,7 @@ function newCompany(scale, taken) {
   const value = Math.round(range[0] * Math.pow(range[1] / range[0], Math.random()) / 1000) * 1000;
   const g = pick(['male', 'female']);
   return { id: uid('c'), name: `${pick(CORP_A)} ${CORP_B[t.industry]}`, type: t.id, scale, value, margin: rand(4, 16), trend: rand(-4, 6), listed: scale !== 'local' && chance(0.6), asking: null,
-    boss: { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, style: pick(Object.keys(BOSS_STYLES)), skill: rand(25, 90) }, stake: 0, paid: 0, plan: 'steady', question: null };
+    boss: { name: bossName(g), style: pick(Object.keys(BOSS_STYLES)), skill: rand(25, 90) }, stake: 0, paid: 0, plan: 'steady', question: null };
 }
 function freshCorp() {
   const companies = [];
@@ -169,7 +171,7 @@ registerAct('corp_boss', (s, id, style) => {
   markUsed(s, 'boss_' + id);
   const g = pick(['male', 'female']);
   const old = c.boss.name;
-  c.boss = { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, style, skill: rand(35, 95) };
+  c.boss = { name: bossName(g), style, skill: rand(35, 95) };
   c.value = Math.round(c.value * 0.98);
   return { ok: true, title: 'A new chief executive', text: `${old} left with a plant and a very large cheque. ${c.boss.name} has already moved the desk.` };
 });

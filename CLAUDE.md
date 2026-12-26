@@ -89,6 +89,7 @@ Conventions:
 | #79 | Organised crime inside the main game: gigs, the outfit, turf, rackets, clean money (`js/mob.js`, `js/mob_data.js`, check b41); the iframe is gone |
 | #80 | Acting and music in depth: records, labels, rooms, casting boards, credits, yearly moments (`js/stardom.js`, check b42); hustle cards in tabs |
 | #81 | Dating app with stats, age ranges and a line of your own, prenups with terms (`js/courtship.js`, check b43); every popup closes; Family and friends starts open |
+| #82 | Rents shown everywhere, following the area and every renovation; 7 more upgrades; property buttons under their row (check b44) |
 
 ## Autonomous mode (owner's instruction, 25 Dec 2026)
 
@@ -133,6 +134,7 @@ Built in nine groups. **No cap on hustles** (it replaces decision 9): burnout an
 33. Family and friends keeps every section open from the start (`ALWAYS_OPEN` in `js/ui.js`); other long pages fold
 34. **Every popup has a close button.** `close: null` marks a scene: it shows "Leave it", and `POPUP_LEAVE[id]` in `js/popups.js` says what walking out costs. Life events (`#modal-root`) still need an answer
 35. Dating app shows stats (`ensureDateStats`), takes several age ranges (`AGE_RANGES`, all 18 or over; `dateAge` still decides), and a prenup (`PAPERS`) is offered before the wedding
+36. Property: show the rent everywhere (`rentPaid`, `rentRows`); rents follow the area each year (`rentIndex`, `yearAreaRent`), under a lease by `LEASE_STEP` at most; every renovation raises the rent at once (`finishReno`). Buttons that belong to a list row sit under it (`.with-btn`). Check b44
 
 ## The plan: docs/DESIGN.md and docs/haiku/
 
