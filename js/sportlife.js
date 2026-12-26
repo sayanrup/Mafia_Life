@@ -52,7 +52,7 @@ function finishTable(s, x, r) {
   const step = top / of * 0.72;
   const me = x.club || `${s.person.first} ${s.person.last}`;
   const names = new Set([me]);
-  const other = () => { for (let i = 0; i < 30; i++) { const n = team ? newClub() : `${firstNameFor(pick(['male', 'female']))} ${pick(LAST_NAMES)}`; if (!names.has(n)) { names.add(n); return n; } } return `Number ${names.size + 1}`; };
+  const other = () => { for (let i = 0; i < 30; i++) { const n = team ? newClub(x.id, x.tier) : `${firstNameFor(pick(['male', 'female']))} ${pick(LAST_NAMES)}`; if (!names.has(n)) { names.add(n); return n; } } return `Number ${names.size + 1}`; };
   // The top three, and the ones around you.
   const want = [...new Set([1, 2, 3, pos - 1, pos, pos + 1, of].filter(n => n >= 1 && n <= of))].sort((a, b) => a - b);
   const pts = n => Math.max(3, Math.round(top - (n - 1) * step - (n > 1 ? 1 : 0)));

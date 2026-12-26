@@ -180,7 +180,7 @@ function renderMoneyTab() {
   const total = netWorth(G);
   const assets = [['💵', 'Cash', p.money], ['🏦', 'In the bank', bankHeld(p.bank)], ['🏠', 'Home equity', homeEquity(G)], ['🏢', 'Businesses', p.biz && p.biz.length ? bizWorth(G) : 0], ['📈', 'Shares and companies', corpWorth(G)], ['🏗️', 'Property company', estateWorth(G)], ['🏛️', 'Family office', officeWorth(G)], ['📊', 'Investments', portWorth(G)], ['🚗', 'Vehicles and valuables', garageWorth(G)], ['🏝️', 'Abroad', p.books ? p.books.abroad : 0]];
   const owned = total + p.debt;
-  return `${p.age >= 14 ? renderNews() : ''}
+  return `${renderLiving()}${p.age >= 14 ? renderNews() : ''}
     <div class="card">
       <h2>Age ${p.age} &middot; Net worth</h2>
       <div class="networth ${total < 0 ? 'debt' : ''}">${fmtMoney(total)}</div>

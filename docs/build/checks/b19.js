@@ -24,7 +24,7 @@ module.exports = async (page, fail) => {
   console.log('B19:', JSON.stringify(r));
   if (r.bad.length) fail([...new Set(r.bad)].slice(0, 8).join(' | '));
   for (const k of ['young', 'noPass', 'pass', 'two', 'tongue', 'move', 'home', 'refused', 'old']) if (!r[k]) fail(k);
-  if (r.six !== 6) fail('posts a year ' + r.six); if (r.crowd[0] < 2000 || r.crowd[0] > 60000 || r.crowd[1] > 4) fail('followers ' + r.crowd); if (r.keep > 35) fail('silence keeps ' + r.keep + '%');
+  if (r.six !== 6) fail('posts a year ' + r.six); if (r.crowd[0] < 1e6 || r.crowd[0] > 3e7) fail('followers ' + r.crowd); if (r.keep > 35) fail('silence keeps ' + r.keep + '%');
   await page.click('.opt:has-text("Make one good, long video")'); await page.click('#popup-root .close'); await page.click('.asset:has-text("YouTube")'); await page.keyboard.press('Escape');
-  await page.click('.nav-btn:has-text("Shop")'); await page.click('.subtabs .chip:has-text("Travel")'); await page.click('.tile:has-text("Velia")'); await page.click('#popup-root .opt >> nth=0'); await page.click('#popup-root .opt:has-text("Comfortably")'); await page.click('#popup-root .opt:has-text("Just you")'); await page.click('#popup-root .opt >> nth=0'); if (!await page.$('#popup-root .close')) fail('trip result');
+  await page.click('.nav-btn:has-text("Shop")'); await page.click('.subtabs .chip:has-text("Travel")'); await page.click('.tile:has-text("Italy")'); await page.click('#popup-root .opt >> nth=0'); await page.click('#popup-root .opt:has-text("Comfortably")'); await page.click('#popup-root .opt:has-text("Just you")'); await page.click('#popup-root .opt >> nth=0'); if (!await page.$('#popup-root .close')) fail('trip result');
 };

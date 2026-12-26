@@ -36,7 +36,7 @@ module.exports = async (page, fail) => {
   });
   console.log('B5:', JSON.stringify(r));
   if (r.bad.length) fail(r.bad.slice(0, 8).join(', '));
-  if (r.count !== 23) fail('23 kinds of business');
+  if (r.count < 50) fail('kinds of business ' + r.count);
   for (const [k, v] of Object.entries(r.rate)) { if (v[0] < 55) fail(`${k}: careful owners succeed ${v[0]}%`); if (v[1] < 50) fail(`${k}: careless owners fail ${v[1]}%`); if (v[2] > 135) fail(`${k}: too easy, ${v[2]}% of price a year`); }
   for (const k of ['wash', 'worth', 'heir']) if (!r[k]) fail(k);
   await page.click('.opt:has-text("Cafe") >> nth=0');

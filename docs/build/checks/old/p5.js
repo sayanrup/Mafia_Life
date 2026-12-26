@@ -24,6 +24,8 @@ module.exports = async (page, fail) => {
     for (let i = 0; i < 30 && !found; i++) { while (G.pendingEvent) resolvePendingEvent(G, G.pendingEvent.choices[G.pendingEvent.choices.length - 1].idx); G.person.stats.health = 100; ageUp(G); found = !G.person.flags.affair; }
     out.affairFound = found;
     out.everyone = timeWithEveryone(G, 'family').ok && !timeWithEveryone(G, 'family').ok;
+    // An affair can end the marriage, so make sure there is a partner to show.
+    if (!partnerOf(G)) { const q = addPerson(G, 'spouse', { age: G.person.age, closeness: 60 }); ensureLove(q); }
     TAB = 'people'; render();
     out.trustBar = document.querySelector('.content').textContent.includes('Trust');
     return out;

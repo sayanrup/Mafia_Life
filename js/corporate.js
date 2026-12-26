@@ -8,7 +8,18 @@
    take dividends and answer one board question a year.
    ============================================================ */
 
-const CORP_LIMIT = 8;
+const CORP_LIMIT = 60; // as many as you can afford, really
+// Real companies and roughly what they are worth, in billions. The people who
+// run them here are invented, and nothing dishonest ever happens to them:
+// thieves and collapses are for the invented companies.
+const REAL_CORPS = [['Walmart', 'grocery', 750], ['Tesco', 'grocery', 32], ['Carrefour', 'grocery', 10], ['Reliance Retail', 'grocery', 90], ['Delta Air Lines', 'airline', 35], ['Ryanair', 'airline', 28], ['IndiGo', 'airline', 24], ['Marriott', 'hotel', 75], ['Hilton', 'hotel', 60], ['Pfizer', 'pharma', 145], ['Novartis', 'pharma', 230], ['Cipla', 'pharma', 14],
+  ['Apple', 'telecom', 3400], ['Vodafone', 'telecom', 26], ['AT&T', 'telecom', 170], ['Bharti Airtel', 'telecom', 120], ['HSBC', 'bank', 190], ['ICICI Bank', 'bank', 105], ['Citigroup', 'bank', 135], ['Meta', 'social', 1500], ['Reddit', 'social', 25], ['Snap', 'social', 16], ['Netflix', 'studio', 420], ['Disney', 'studio', 190], ['Lionsgate', 'studio', 2], ['Nike', 'clothing', 105], ['Zara', 'clothing', 150], ['H&M', 'clothing', 24], ['Levi Strauss', 'clothing', 7],
+  ['Manchester United', 'football', 3.2], ['Borussia Dortmund', 'football', 0.45], ['Juventus', 'football', 1.1], ['Planet Fitness', 'gym', 8], ['Petco', 'petshop', 0.9], ['Barnes & Noble', 'bookshop', 0.8], ['The New York Times', 'press', 9], ['Starbucks', 'cafe', 105], ['Zillow', 'realty', 18], ['JD Wetherspoon', 'bar', 1], ['Shake Shack', 'foodtruck', 4], ['AutoZone', 'garage', 55], ['CarMax', 'dealer', 12], ['Cash Converters', 'pawn', 0.12],
+  ['McDonald\'s', 'restaurant', 215], ['Darden Restaurants', 'restaurant', 24], ['Greggs', 'bakery', 2.5], ['Domino\'s', 'pizzeria', 16], ['Pizza Hut', 'pizzeria', 5], ['Heineken', 'brewery', 45], ['Carlsberg', 'brewery', 17], ['Anheuser-Busch', 'brewery', 120], ['Treasury Wine Estates', 'vineyard', 5], ['Deere', 'farm', 130], ['L\'Oréal', 'salon', 220], ['Ulta Beauty', 'salon', 20], ['Straumann', 'clinic', 20], ['CVS Health', 'pharmacy', 80], ['Boots', 'pharmacy', 8],
+  ['Best Buy', 'electronics', 17], ['Sony', 'electronics', 130], ['Tiffany & Co.', 'jeweller', 16], ['Titan', 'jeweller', 36], ['IKEA', 'furniture', 60], ['Wayfair', 'furniture', 8], ['Las Vegas Sands', 'casino', 36], ['MGM Resorts', 'casino', 11], ['AMC Theatres', 'cinema', 1.5], ['PVR INOX', 'cinema', 1.4], ['Six Flags', 'themepark', 4], ['Universal Music', 'label', 48], ['Nintendo', 'gamestudio', 85], ['Electronic Arts', 'gamestudio', 42], ['Ubisoft', 'gamestudio', 1.6],
+  ['Microsoft', 'software', 3200], ['Salesforce', 'software', 260], ['Infosys', 'software', 85], ['Zoho', 'software', 12], ['WPP', 'agency', 8], ['Omnicom', 'agency', 16], ['First Solar', 'solar', 22], ['Tata Power', 'solar', 15], ['Live Nation', 'events', 30], ['Ecolab', 'cleaning', 70], ['Securitas', 'security', 8], ['Bright Horizons', 'nursery', 7], ['Booking.com', 'travelshop', 165], ['MakeMyTrip', 'travelshop', 11], ['Uber', 'taxi', 160], ['Ola', 'taxi', 2], ['FedEx', 'courier', 65], ['DHL', 'courier', 50], ['Maersk', 'shipping', 26], ['Royal Caribbean', 'shipping', 60], ['Vinci', 'builder', 65], ['Larsen & Toubro', 'builder', 55], ['Toyota', 'carmaker', 250], ['Tesla', 'carmaker', 1000], ['Tata Motors', 'carmaker', 35], ['Ford', 'carmaker', 45]];
+// What a business of this worth is about as big as.
+function sizeLike(v) { if (v < 6e7) return null; return REAL_CORPS.reduce((b, c) => (Math.abs(Math.log(c[2] * 1e9 / v)) < Math.abs(Math.log(b[2] * 1e9 / v)) ? c : b))[0]; }
 const BOSS_STYLES = {
   steady: { label: 'Steady', grow: 0, margin: 0, swing: 0.6 }, cutter: { label: 'Cost-cutter', grow: -1, margin: 1.5, swing: 1 }, dreamer: { label: 'Dreamer', grow: 2, margin: -0.5, swing: 1.7 },
   builder: { label: 'Empire-builder', grow: 1.5, margin: -0.3, swing: 1.2 }, fixer: { label: 'Fixer', grow: -0.5, margin: 0.5, swing: 0.9 }, crook: { label: 'Too charming', grow: 1, margin: 1, swing: 1.4 }
@@ -18,9 +29,13 @@ const CORP_PLANS = {
   milk: { label: 'Take the money', grow: -5, pay: 0.95, desc: 'Big dividends. The company shrinks.' }, clean: { label: 'Do it properly', grow: 1, pay: 0.35, desc: 'Fewer scandals, better sleep, karma.' }
 };
 const CORP_A = ['Gull', 'Harrow', 'Tern', 'Vesper', 'Alder', 'Marlow', 'Quill', 'Orrin', 'Fable', 'Cobalt', 'Saint', 'Linden', 'Rook', 'Ember', 'Hollis', 'Juniper', 'Pike', 'Sable', 'Wren', 'Castor'];
-const CORP_B = { Retail: 'Stores', Food: 'Kitchens', Media: 'Press', Automotive: 'Motors', Property: 'Estates', Nightlife: 'Rooms', Fitness: 'Athletic', Fashion: 'Apparel', Hospitality: 'Hotels', Technology: 'Systems', Sport: 'United', Entertainment: 'Pictures', Health: 'Pharma', Finance: 'Trust', Transport: 'Air' };
+const CORP_B = { Retail: 'Stores', Food: 'Kitchens', Media: 'Press', Automotive: 'Motors', Property: 'Estates', Nightlife: 'Rooms', Fitness: 'Athletic', Fashion: 'Apparel', Hospitality: 'Hotels', Technology: 'Systems', Sport: 'United', Entertainment: 'Pictures', Health: 'Pharma', Finance: 'Trust', Transport: 'Air', Farming: 'Farms', Beauty: 'Beauty', Energy: 'Energy', Events: 'Events', Services: 'Services', Education: 'Schools' };
 
-function newCompany(scale) {
+function newCompany(scale, taken) {
+  if (scale !== 'local') {
+    const l = REAL_CORPS.filter(c => (scale === 'global' ? c[2] >= 40 : c[2] < 40) && !(taken && taken.has(c[0])));
+    if (l.length) { const c = pick(l); const g = pick(['male', 'female']); return { id: uid('c'), name: c[0], type: c[1], real: true, scale, value: Math.round(c[2] * rand(85, 118) / 100 * 1e6) * 1000, margin: rand(6, 16), trend: rand(-2, 6), listed: true, asking: null, boss: { name: `${firstNameFor(g)} ${pick(LAST_NAMES)}`, style: pick(['steady', 'cutter', 'dreamer', 'builder', 'fixer']), skill: rand(45, 92) }, stake: 0, paid: 0, plan: 'steady', question: null }; }
+  }
   const range = { local: [250000, 3000000], national: [8000000, 400000000], global: [900000000, 12000000000] }[scale];
   const pool = BIZ_TYPES.filter(t => scale === 'local' ? t.price < 700000 : scale === 'national' ? t.price > 200000 : t.price > 5000000);
   const t = pick(pool);
@@ -32,8 +47,8 @@ function newCompany(scale) {
 function freshCorp() {
   const companies = [];
   const names = new Set();
-  const want = { local: 14, national: 16, global: 6 };
-  for (const [scale, n] of Object.entries(want)) for (let i = 0; i < n; i++) { let c = newCompany(scale); for (let k = 0; k < 12 && names.has(c.name); k++) c = newCompany(scale); if (names.has(c.name)) continue; names.add(c.name); companies.push(c); }
+  const want = { local: 22, national: 34, global: 24 };
+  for (const [scale, n] of Object.entries(want)) for (let i = 0; i < n; i++) { let c = newCompany(scale, names); for (let k = 0; k < 12 && names.has(c.name); k++) c = newCompany(scale, names); if (names.has(c.name)) continue; names.add(c.name); companies.push(c); }
   companies.forEach(c => { if (chance(0.22)) c.asking = Math.round(c.value * rand(85, 125) / 100); });
   return { companies, news: [] };
 }
@@ -41,7 +56,7 @@ function corpOf(s) { return s.corp || (s.corp = freshCorp()); }
 function companyById(s, id) { return corpOf(s).companies.find(c => c.id === id); }
 function holdings(s) { return s.corp ? s.corp.companies.filter(c => c.stake > 0) : []; }
 function controlled(s) { return holdings(s).filter(c => c.stake > 50); }
-function corpWorth(s) { return holdings(s).reduce((t, c) => t + Math.round(c.value * c.stake / 100), 0); }
+function corpWorth(s) { return holdings(s).reduce((t, c) => t + Math.round(corpEq(c) * c.stake / 100), 0); }
 NET_WORTH_HOOKS.push(corpWorth);
 function corpNews(s, text) { const n = corpOf(s).news; n.unshift({ age: s.person.age, text }); if (n.length > 12) n.pop(); }
 function corpHealth(c) { return c.trend >= 4 ? 'Growing' : c.trend >= -1 ? 'Steady' : 'Struggling'; }
@@ -53,7 +68,9 @@ function buyStake(s, c, pct, cost) {
   if (p.money < cost) return `Needs ${fmtMoney(cost)}. You have ${fmtMoney(p.money)}.`;
   if (!c.stake && holdings(s).length >= CORP_LIMIT) return `You can hold ${CORP_LIMIT} companies.`;
   p.money -= cost;
-  c.stake = Math.min(100, c.stake + pct);
+  const had = c.stake;
+  c.stake = Math.min(100, Math.round((c.stake + pct) * 100) / 100);
+  if (had <= 50 && c.stake > 50) tookControl(s, c);
   c.paid += cost;
   if (c.stake > 50) c.asking = null;
   return null;
@@ -81,7 +98,9 @@ registerAct('corp_offer', (s, id, premium) => {
   const cost = Math.round(c.value * (1 + premium / 100) * (100 - c.stake) / 100);
   if (s.person.money < cost) return { ok: false, text: `Needs ${fmtMoney(cost)}. You have ${fmtMoney(s.person.money)}.` };
   const odds = 12 + premium * 1.4 - c.trend * 3 + (standing(s) - 40) / 2 + (c.listed ? -8 : 0);
-  if (rand(1, 100) > odds) return { ok: true, title: 'No', text: pick(['The founder walked you to the door herself. She has a very strong handshake.', 'They were flattered. They were not for sale.', 'The answer came on paper so thick it would not fold.']) };
+  const roll = rand(1, 100);
+  if (roll > odds && roll <= odds + 22) { c.counter = premium + rand(8, 20); return { popup: 'corp_counter', args: [id] }; }
+  if (roll > odds) return { ok: true, title: 'No', text: pick(['The founder walked you to the door herself. She has a very strong handshake.', 'They were flattered. They were not for sale.', 'The answer came on paper so thick it would not fold.']) };
   if (regulatorBlocks(s, c)) return { ok: true, title: 'Blocked', text: 'They said yes. The regulator did not.' };
   buyStake(s, c, 100 - c.stake, cost);
   corpNews(s, `${c.name} agreed to your offer.`);
@@ -105,7 +124,7 @@ registerAct('corp_tender', (s, id) => {
   if (s.person.money < cost) return { ok: false, text: `Needs ${fmtMoney(cost)}. You have ${fmtMoney(s.person.money)}.` };
   markUsed(s, 'tender_' + id);
   adjust(s, { stress: 8 });
-  const odds = 30 + c.stake - c.trend * 3 + (standing(s) - 40) / 3 + s.person.stats.smarts / 8;
+  const odds = 30 + c.stake - c.trend * 3 + (standing(s) - 40) / 3 + s.person.stats.smarts / 8 + (c.seats || 0) * 10;
   if (rand(1, 100) <= odds && !regulatorBlocks(s, c)) {
     const err = buyStake(s, c, need, cost);
     if (err) return { ok: false, text: err };
@@ -122,20 +141,21 @@ registerAct('corp_sell', (s, id, share) => {
   const c = companyById(s, id);
   if (!c || !c.stake) return null;
   const pct = share >= 1 ? c.stake : Math.max(1, Math.round(c.stake * share));
-  const got = Math.round(c.value * pct / 100 * (c.listed ? 0.99 : 0.93));
+  const got = Math.round(corpEq(c) * pct / 100 * (c.listed ? 0.99 : 0.93));
   const basis = Math.round(c.paid * pct / c.stake);
   const tax = Math.round(Math.max(0, got - basis) * 0.18);
   s.person.money += got - tax;
   c.paid -= basis;
   c.stake -= pct;
   if (c.stake <= 0) { c.stake = 0; c.paid = 0; c.question = null; }
+  if (c.stake < 5) c.seats = 0;
   log(s, `You sold ${pct}% of ${c.name} for ${fmtMoney(got)}.`, 'money');
   return { ok: true, title: 'Sold', text: `${fmtMoney(got)}, less ${fmtMoney(tax)} in tax.` };
 });
 registerAct('corp_strip', (s, id) => {
   const c = companyById(s, id);
   if (!c || c.stake <= 50) return null;
-  const got = Math.round(c.value * c.stake / 100 * 1.08);
+  const got = Math.round(corpEq(c) * c.stake / 100 * 1.08);
   s.person.money += got;
   adjust(s, { karma: -14, happiness: -3 });
   s.corp.companies = s.corp.companies.filter(x => x !== c);
@@ -145,7 +165,7 @@ registerAct('corp_strip', (s, id) => {
 registerAct('corp_plan', (s, id, plan) => { const c = companyById(s, id); if (!c || c.stake <= 50) return null; c.plan = plan; return { popup: 'company', args: [id] }; });
 registerAct('corp_boss', (s, id, style) => {
   const c = companyById(s, id);
-  if (!c || c.stake <= 50 || usedThisYear(s, 'boss_' + id)) return null;
+  if (!c || c.stake <= 50 || usedThisYear(s, 'boss_' + id) || (c.real && style === 'crook')) return null;
   markUsed(s, 'boss_' + id);
   const g = pick(['male', 'female']);
   const old = c.boss.name;
@@ -163,6 +183,8 @@ const BOARD_QUESTIONS = [
   ['The staff want a share of the profits.', [['Yes', { value: 3, karma: 7 }, 'Nobody has called in sick on a Friday since.'], ['No', { value: -2, karma: -3 }, 'There was a very quiet strike. The coffee was terrible for a month.']]],
   ['A newspaper has the story. Your friend owns the newspaper.', [['Call your friend', { value: 2, heat: 5, karma: -4 }, 'It ran on page thirty, under a crossword.'], ['Tell it yourself, first', { value: -1, karma: 6 }, 'It was over by the weekend. They had nothing left to find.']]]
 ];
+// Real companies are only asked these: nothing that hints at wrongdoing.
+const FAIR_QUESTIONS = [0, 2, 4, 5];
 registerPopup('corp_question', (s, id) => {
   const c = companyById(s, id);
   if (!c || c.question === null || c.question === undefined) return null;
@@ -190,20 +212,7 @@ function floatBlocker(b) {
   if (b.last.profit <= 0) return 'Needs a year in profit.';
   return null;
 }
-registerPopup('corp_float', s => ({ title: 'Go public', text: 'Sell part of a business to strangers. You keep running it, and they keep an eye on you.', options: s.person.biz.flatMap(b => [20, 40].map(v => ({ label: `Float ${v}% of ${esc(b.name)}`, desc: `About ${fmtMoney(bizValue(b) * b.own / 100 * v / 100 * 1.35)} for you. You would keep ${Math.round(b.own * (100 - v) / 100)}%, and that share of every payout.`, act: 'corp_ipo', args: [b.id, v], locked: floatBlocker(b) }))) }));
-registerAct('corp_ipo', (s, id, v) => {
-  v = v === 20 ? 20 : 40;
-  const b = bizById(s, id);
-  if (!b || floatBlocker(b)) return null;
-  const got = Math.round(bizValue(b) * b.own / 100 * v / 100 * 1.35 * economyFactor(s));
-  b.own = Math.round(b.own * (100 - v) / 100);
-  b.listed = true;
-  b.fame = clamp(b.fame + 15, 0, 100);
-  s.person.money += got;
-  adjust(s, { happiness: 12, stress: 6 });
-  log(s, `${b.name} went public. You sold ${v}% for ${fmtMoney(got)}.`, 'milestone');
-  return { ok: true, title: 'You rang the bell', text: `It was heavier than it looked. ${fmtMoney(got)}, and four thousand new people who want to know how you are.` };
-});
+registerPopup('corp_float', s => ({ title: 'Go public', text: 'Sell part of a business to strangers. You keep running it, and they keep an eye on you.', options: s.person.biz.map(b => ({ label: b.name, desc: b.listed ? 'It is on the exchange.' : `${readiness(b)}% ready.`, act: 'popup_open', args: ['ipo_size', b.id], locked: floatBlocker(b) })) }));
 
 registerPopup('company', (s, id) => {
   const c = companyById(s, id);
@@ -227,10 +236,11 @@ registerPopup('company', (s, id) => {
       const v = Math.round(c.value * 1.3 * (51 - c.stake) / 100); o.push({ label: 'Go for control', desc: `Bid ${fmtMoney(v)} for enough shares to run it, whether they like it or not.`, act: 'corp_tender', args: [id], locked: usedThisYear(s, 'tender_' + id) ? 'One bid a year.' : need(v) });
     }
   }
-  if (c.stake) o.push({ label: 'Sell half your stake', desc: fmtMoney(c.value * c.stake / 200), act: 'corp_sell', args: [id, 0.5] }, { label: 'Sell it all', desc: fmtMoney(c.value * c.stake / 100), act: 'corp_sell', args: [id, 1] });
-  return { title: c.name, text: `${t.name}, ${c.scale}. ${c.listed ? 'On the exchange.' : 'Private.'}`, html: kvRow('Value', fmtMoney(c.value)) + kvRow('Profit', `${fmtMoney(c.value * c.margin / 100)} a year`) + kvRow('Health', corpHealth(c)) + kvRow('Chief executive', `${c.boss.name} (${BOSS_STYLES[c.boss.style].label.toLowerCase()})`) + kvRow('You own', `${c.stake}%`) + (c.listed && c.stake < 49 ? amountBox('10,000') : '<div style="height:10px"></div>'), options: o };
+  o.splice(mine ? (c.question !== null && c.question !== undefined ? 1 : 0) : o.length, 0, ...corpExtras(s, c));
+  if (c.stake) o.push({ label: 'Sell half your stake', desc: fmtMoney(corpEq(c) * c.stake / 200), act: 'corp_sell', args: [id, 0.5] }, { label: 'Sell it all', desc: fmtMoney(corpEq(c) * c.stake / 100), act: 'corp_sell', args: [id, 1] });
+  return { title: c.name, text: `${t.name}, ${c.scale}. ${c.listed ? 'On the exchange.' : 'Private.'}`, html: kvRow('Value', fmtMoney(c.value)) + (c.debt ? kvRow('It owes', `${fmtMoney(c.debt)}, at 7%`) : '') + (c.seats ? kvRow('Your seats on the board', c.seats) : '') + kvRow('Profit', `${fmtMoney(c.value * c.margin / 100)} a year`) + kvRow('Health', corpHealth(c)) + kvRow('Chief executive', `${c.boss.name} (${BOSS_STYLES[c.boss.style].label.toLowerCase()})`) + kvRow('You own', `${c.stake}%`) + (c.listed && c.stake < 49 ? amountBox('10,000') : '<div style="height:10px"></div>'), options: o };
 });
-registerPopup('corp_bosses', (s, id) => ({ title: 'Who should run it?', options: Object.entries(BOSS_STYLES).map(([k, v]) => ({ label: v.label, desc: `Growth ${v.grow >= 0 ? '+' : ''}${v.grow}, margin ${v.margin >= 0 ? '+' : ''}${v.margin}. ${v.swing > 1.2 ? 'Big swings.' : v.swing < 0.8 ? 'Few surprises.' : ''}`, act: 'corp_boss', args: [id, k] })) }));
+registerPopup('corp_bosses', (s, id) => ({ title: 'Who should run it?', options: Object.entries(BOSS_STYLES).filter(([k]) => k !== 'crook' || !(companyById(s, id) || {}).real).map(([k, v]) => ({ label: v.label, desc: `Growth ${v.grow >= 0 ? '+' : ''}${v.grow}, margin ${v.margin >= 0 ? '+' : ''}${v.margin}. ${v.swing > 1.2 ? 'Big swings.' : v.swing < 0.8 ? 'Few surprises.' : ''}`, act: 'corp_boss', args: [id, k] })) }));
 
 function yearCorp(s) {
   const corp = corpOf(s);
@@ -244,18 +254,20 @@ function yearCorp(s) {
     c.value = Math.max(20000, Math.round(c.value * (1 + clamp(grow, -35, 40) / 100)));
     c.margin = clamp(Math.round((c.margin + (rand(-2, 2) + st.margin * 0.5) * 0.5 + (9 - c.margin) * 0.1) * 10) / 10, -6, 24);
     if (c.stake > 0) {
-      const share = Math.round(c.value * c.margin / 100 * plan.pay * c.stake / 100);
+      const interest = Math.round((c.debt || 0) * 0.07);
+      const share = Math.round((c.value * c.margin / 100 - interest) * plan.pay * c.stake / 100);
+      if (c.debt) { c.debt = Math.round(c.debt * 0.95 + Math.max(0, interest - Math.max(0, c.value * c.margin / 100))); if (c.debt > c.value * 0.97) { log(s, `The banks took ${c.name} from you. It owed ${fmtMoney(c.debt)}.`, 'milestone'); corpNews(s, `The banks have taken ${c.name}.`); Object.assign(c, { stake: 0, paid: 0, debt: 0, seats: 0, question: null }); continue; } }
       if (share > 0) { const net = Math.round(share * 0.8); s.person.money += net; income += net; }
       if (c.stake > 50 && c.plan === 'clean') adjust(s, { karma: 1 });
-      if (c.boss.style === 'crook' && chance(0.12)) { c.value = Math.round(c.value * 0.7); corpNews(s, `${c.boss.name} of ${c.name} was led out of the building.`); log(s, `The head of ${c.name} had been stealing for years. It lost a third of its value.`, 'money'); c.boss.style = 'steady'; if (c.stake > 50) addLawHeat(s, 6); }
-      if (c.stake > 50) c.question = chance(0.65) ? rand(0, BOARD_QUESTIONS.length - 1) : null;
-      if (c.trend < -10 && chance(0.12)) { log(s, `${c.name} collapsed. Your ${c.stake}% is worth nothing.`, 'milestone'); corpNews(s, `${c.name} collapsed.`); corp.companies = corp.companies.filter(x => x !== c); continue; }
+      if (!c.real && c.boss.style === 'crook' && chance(0.12)) { c.value = Math.round(c.value * 0.7); corpNews(s, `${c.boss.name} of ${c.name} was led out of the building.`); log(s, `The head of ${c.name} had been stealing for years. It lost a third of its value.`, 'money'); c.boss.style = 'steady'; if (c.stake > 50) addLawHeat(s, 6); }
+      if (c.stake > 50) c.question = chance(0.65) ? (c.real ? pick(FAIR_QUESTIONS) : rand(0, BOARD_QUESTIONS.length - 1)) : null;
+      if (!c.real && c.trend < -10 && chance(0.12)) { log(s, `${c.name} collapsed. Your ${c.stake}% is worth nothing.`, 'milestone'); corpNews(s, `${c.name} collapsed.`); corp.companies = corp.companies.filter(x => x !== c); continue; }
     }
     if (!c.stake) c.asking = c.trend < -5 && chance(0.5) ? Math.round(c.value * 0.85) : chance(0.12) ? Math.round(c.value * rand(95, 125) / 100) : c.asking && chance(0.6) ? c.asking : null;
   }
-  while (corp.companies.length < 34) corp.companies.push(newCompany(weightedPick(['local', 'national', 'global'], x => ({ local: 5, national: 4, global: 1 }[x]))));
+  while (corp.companies.length < 76) corp.companies.push(newCompany(weightedPick(['local', 'national', 'global'], x => ({ local: 5, national: 4, global: 1 }[x])), new Set(corp.companies.map(q => q.name))));
   const big = corp.companies.slice().sort((a, b) => Math.abs(b.trend) - Math.abs(a.trend))[0];
-  corpNews(s, `${big.name} ${big.trend > 0 ? 'had the best year on the street' : 'had a year nobody there will talk about'}.`);
+  corpNews(s, `${big.name} ${big.trend > 0 ? 'had the best year on the street' : 'had a hard year'}.`);
   if (income) log(s, `Your companies paid you ${fmtMoney(income)} in dividends, after tax.`, 'money');
 }
 registerSystem({
@@ -271,7 +283,8 @@ registerSystem({
 
 let CORP_TAB = 'market';
 let CORP_SIZE = 'sale';
-function uiCorp(k, v) { if (k === 'tab') CORP_TAB = v; else CORP_SIZE = v; render(); }
+let CORP_KIND = '';
+function uiCorp(k, v) { if (k === 'tab') CORP_TAB = v; else if (k === 'kind') CORP_KIND = v; else CORP_SIZE = v; render(); }
 function renderCorporate() {
   const corp = corpOf(G);
   const mine = holdings(G);
@@ -280,10 +293,11 @@ function renderCorporate() {
   const tests = { sale: c => c.asking && !c.stake, local: c => c.scale === 'local', national: c => c.scale === 'national', global: c => c.scale === 'global', listed: c => c.listed };
   let body;
   if (CORP_TAB === 'yours') body = mine.length ? `<div class="opts">${mine.map(row).join('')}</div>` : '<div class="muted">You own no companies yet. Look under Market for one that is for sale, or buy a few shares.</div>';
+  else if (CORP_TAB === 'fresh') body = `<p class="small muted">They are about to list. Ask for shares at the first price, and see what the first day does to it.</p><div class="opts">${freshOf(G).map(f => optionButton({ label: f.name, icon: BIZ_BY_ID[f.type].icon, desc: f.hype > 70 ? 'Everybody is talking about it.' : f.hype > 40 ? 'Some people are talking about it.' : 'Nobody is talking about it.', fx: [[`$${f.price} a share`, 'cost'], ...(f.put ? [[`You asked for ${fmtMoney(f.put)}`]] : [])], act: 'popup_open', args: ['fresh', f.id] })).join('')}</div>`;
   else if (CORP_TAB === 'news') body = corp.news.length ? corp.news.map(n => `<div class="kv"><span>${esc(n.text)}</span><span class="muted">Age ${n.age}</span></div>`).join('') : '<div class="muted">Nothing has happened yet. Something will.</div>';
-  else body = `<div class="chips" style="margin-bottom:8px">${[['sale', 'For sale'], ['local', 'Local'], ['national', 'National'], ['global', 'Global'], ['listed', 'On the exchange']].map(([k, l]) => chip('size', k, l, CORP_SIZE === k)).join('')}</div><div class="opts">${corp.companies.filter(tests[CORP_SIZE]).sort((a, b) => a.value - b.value).map(row).join('') || '<div class="muted">Nothing here this year.</div>'}</div>`;
-  return `<div class="card"><h2>The corporate world</h2><div class="muted small">Buy a company, or enough of one. Over half makes it yours to run.</div>${kvRow('You hold', `${mine.length} of ${CORP_LIMIT}`)}${kvRow('Worth', fmtMoney(corpWorth(G)))}
-    <div class="chips" style="margin-top:10px">${chip('tab', 'market', 'Market', CORP_TAB === 'market')}${chip('tab', 'yours', 'Yours', CORP_TAB === 'yours')}${chip('tab', 'news', 'News', CORP_TAB === 'news')}${G.person.biz.length ? `<button class="chip" ${actAttr('popup_open', 'corp_float')}>Go public</button>` : ''}</div></div>
+  else body = `<div class="chips" style="margin-bottom:8px">${[['sale', 'For sale'], ['local', 'Local'], ['national', 'National'], ['global', 'Global'], ['listed', 'On the exchange']].map(([k, l]) => chip('size', k, l, CORP_SIZE === k)).join('')}</div><div class="chips" style="margin-bottom:8px">${[['', 'Every kind']].concat([...new Set(corp.companies.map(c => BIZ_BY_ID[c.type].industry))].sort().map(x => [x, x])).map(([k, l]) => chip('kind', k, l, CORP_KIND === k)).join('')}</div><div class="opts">${corp.companies.filter(tests[CORP_SIZE]).filter(c => !CORP_KIND || BIZ_BY_ID[c.type].industry === CORP_KIND).sort((a, b) => a.value - b.value).map(row).join('') || '<div class="muted">Nothing here this year.</div>'}</div>`;
+  return `<div class="card"><h2>The corporate world</h2><div class="muted small">Buy a company, or enough of one. Over half makes it yours to run.</div>${kvRow('You hold', mine.length)}${kvRow('Worth', fmtMoney(corpWorth(G)))}${mine.length ? kvRow('Paid to you', `About ${fmtMoney(mine.reduce((t, c) => t + Math.max(0, (c.value * c.margin / 100 - (c.debt || 0) * 0.07) * (c.stake > 50 ? CORP_PLANS[c.plan].pay : 0.4) * c.stake / 100 * 0.8), 0))} a year`) : ''}
+    <div class="chips" style="margin-top:10px">${chip('tab', 'market', 'Market', CORP_TAB === 'market')}${chip('tab', 'yours', 'Yours', CORP_TAB === 'yours')}${chip('tab', 'fresh', 'New listings', CORP_TAB === 'fresh')}${chip('tab', 'news', 'News', CORP_TAB === 'news')}${G.person.biz.length ? `<button class="chip" ${actAttr('popup_open', 'corp_float')}>Go public</button>` : ''}</div></div>
     <div class="card">${body}</div>`;
 }
 registerTab({ id: 'corporate', label: 'Companies', order: 44, show: s => s.person.age >= 18, render: () => renderCorporate() });

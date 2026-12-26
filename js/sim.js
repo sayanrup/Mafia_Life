@@ -117,6 +117,7 @@ function yearMoney(s) {
   costs += p.education.enrolled || (!p.job && !p.retired && !isPro(s) && !royalPay(s)) ? Math.min(living, Math.max(2000, p.money * 0.5)) : living;
 
   p.money = Math.round(p.money + income - costs);
+  payLine(s, [['your job', p.job ? Math.round(takeHome(jobSalary(p.job) * (1 - (p.job.partTime ? 0 : p.job.pension || 0) / 100))) : 0], [p.sport ? SPORTS[p.sport.id][0].toLowerCase() : 'sport', sportPay(s)], ['the crown', royalPay(s)], ['pension', (p.retired ? p.pension : 0) + (p.servicePension || 0)], ['state support', stateSupport(s)]], Math.round(costs));
 
   if (p.debt > 0) p.debt = Math.round(p.debt * (1 + (typeof debtRate === 'function' ? debtRate(s) : 0.05)));
   if (p.money < 0) p.money += coverShort(s, -p.money);

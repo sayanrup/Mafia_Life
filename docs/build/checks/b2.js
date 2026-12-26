@@ -70,7 +70,7 @@ module.exports = async (page, fail) => {
   if (r.grad < 60 || r.grad > 97) fail('graduation rate ' + r.grad + '%');
   // The chain through real clicks.
   await page.click('text=Apply to college');
-  await page.click('#popup-root .opt:has-text("State university")');
+  await page.click('#popup-root .opt:has-text("University of Michigan")');
   await page.click('#popup-root .opt:has-text("Family help")');
   await page.click('#popup-root .opt:has-text("Business")');
   await page.click('#popup-root .opt:not(:disabled) >> nth=0');

@@ -79,7 +79,14 @@ const capOf = x => 21 + x.talent * 0.72;
 const TALENT_WORDS = [[88, 'He has stopped writing. He is just watching you.'], [74, '"Where did you get this one?" he said, to nobody.'], [58, '"Yes," he said. "There is something there."'], [42, '"Works hard," he wrote. He underlined it, kindly.'], [0, '"Lovely manners," he wrote.']];
 const talentLine = x => TALENT_WORDS.find(w => x.talent >= w[0])[1];
 const isTeam = x => SPORTS[x.id][3] === 'team';
-const newClub = () => `${pick(CITIES)} ${pick(CLUB_ENDS)}`;
+// Real clubs, by level: the best, the first division, the second, the small ones.
+const CLUBS = {
+  football: [['Dulwich Hamlet', 'FC United of Manchester', 'Clapton', 'Detroit City', 'Gokulam Kerala', 'Hashtag United', 'Bohemians', 'Forest Green Rovers', 'Barnet', 'Sutton United', 'Altrincham', 'Shelbourne', 'Partick Thistle', 'Cork City', 'Boreham Wood', 'Maidstone United', 'Eastleigh', 'Yeovil Town', 'Gateshead', 'Rochdale', 'Solihull Moors', 'Halifax Town'], ['Wrexham', 'Leeds United', 'Sunderland', 'Millwall', 'Norwich City', 'Sheffield Wednesday', 'Middlesbrough', 'Preston North End', 'Portsmouth', 'Derby County', 'Queens Park Rangers', 'Bristol City', 'Swansea City', 'Cardiff City', 'Hull City', 'Coventry City', 'Stoke City', 'Luton Town', 'Blackburn Rovers', 'Watford', 'Plymouth Argyle', 'Oxford United'],
+    ['Everton', 'Fulham', 'Brighton', 'Real Betis', 'Sevilla', 'Lyon', 'Marseille', 'Roma', 'Lazio', 'Fiorentina', 'Ajax', 'Benfica', 'Porto', 'Celtic', 'Inter Miami', 'LA Galaxy', 'Mumbai City', 'Mohun Bagan', 'Boca Juniors', 'Flamengo', 'Galatasaray', 'Al Nassr'], ['Real Madrid', 'Barcelona', 'Manchester United', 'Manchester City', 'Liverpool', 'Arsenal', 'Chelsea', 'Tottenham Hotspur', 'Bayern Munich', 'Borussia Dortmund', 'Juventus', 'Inter Milan', 'AC Milan', 'Paris Saint-Germain', 'Atletico Madrid', 'Newcastle United', 'Aston Villa', 'Napoli', 'Bayer Leverkusen', 'RB Leipzig', 'Monaco', 'Atalanta']],
+  basketball: [['London Lions', 'Newcastle Eagles', 'Taipei Fubon Braves', 'Vancouver Bandits', 'Leicester Riders', 'Bristol Flyers', 'Sheffield Sharks', 'Surrey Scorchers', 'Cheshire Phoenix', 'Ottawa Blackjacks', 'Calgary Surge', 'Plymouth City Patriots', 'Manchester Basketball', 'Caledonia Gladiators', 'Edmonton Stingers', 'Niagara River Lions'], ['Real Madrid Baloncesto', 'Olympiacos', 'Panathinaikos', 'Fenerbahce', 'Maccabi Tel Aviv', 'Alba Berlin', 'Zalgiris Kaunas', 'Perth Wildcats', 'Sydney Kings', 'Melbourne United', 'Alvark Tokyo', 'Virtus Bologna', 'Partizan', 'Crvena zvezda', 'ASVEL', 'Baskonia', 'Valencia Basket', 'Anadolu Efes'],
+    ['Charlotte Hornets', 'Detroit Pistons', 'Orlando Magic', 'Indiana Pacers', 'Utah Jazz', 'Portland Trail Blazers', 'Atlanta Hawks', 'New Orleans Pelicans', 'Sacramento Kings', 'Washington Wizards', 'Memphis Grizzlies', 'Toronto Raptors', 'Houston Rockets', 'Brooklyn Nets'], ['Los Angeles Lakers', 'Boston Celtics', 'Golden State Warriors', 'Chicago Bulls', 'New York Knicks', 'Miami Heat', 'Philadelphia 76ers', 'Dallas Mavericks', 'Denver Nuggets', 'Milwaukee Bucks', 'Phoenix Suns', 'LA Clippers', 'San Antonio Spurs', 'Cleveland Cavaliers', 'Oklahoma City Thunder', 'Minnesota Timberwolves']]
+};
+const newClub = (id, tier) => (CLUBS[id] && tier >= 1 ? pick(CLUBS[id][clamp(tier, 1, 4) - 1]) : `${pick(CITIES)} ${pick(CLUB_ENDS)}`);
 function sportStart(s, id) {
   const p = s.person;
   const d = SPORTS[id];
@@ -196,7 +203,7 @@ function settleSeason(s, edge) {
   if (x.offer) extra += ` There is somebody in a long coat by the gate. ${x.offer.club ? `${x.offer.club} would like to talk.` : 'They think that you should turn up at bigger things.'}`;
   return [r, extra.trim()];
 }
-function makeOffer(s, tier) { const x = sportOf(s); x.offer = { tier, club: isTeam(x) ? newClub() : null, pay: Math.round(TIER_PAY[tier] * SPORTS[x.id][7] * (0.8 + x.fans / 220 + Math.random() * 0.3)), years: rand(2, 4), asked: false }; }
+function makeOffer(s, tier) { const x = sportOf(s); x.offer = { tier, club: isTeam(x) ? newClub(x.id, tier) : null, pay: Math.round(TIER_PAY[tier] * SPORTS[x.id][7] * (0.8 + x.fans / 220 + Math.random() * 0.3)), years: rand(2, 4), asked: false }; }
 registerPopup('sport_offer', s => {
   const x = sportOf(s);
   const o = x && x.offer;
@@ -261,7 +268,7 @@ function leaveSport(s, k) {
   x.offer = null; x.play = null; x.out = 0;
   if (x.peak >= 2) log(s, `Your last game. ${x.seasons.length} seasons${x.titles ? `, ${x.titles} title${x.titles === 1 ? '' : 's'}` : ''}${x.cup ? ', and one for the whole country' : ''}. They stood up before you had even come off.`, 'milestone');
   if (k === 'stop') { s.person.sportPast = { id: x.id, peak: x.peak, titles: x.titles, cup: x.cup, seasons: x.seasons.length }; s.person.sport = null; return; }
-  x.role = k; x.tier = k === 'coach' ? Math.max(1, x.peak - 1) : x.peak; x.club = k === 'coach' ? newClub() : null; x.trust = 55; x.left = 3; x.pay = coachPay(x);
+  x.role = k; x.tier = k === 'coach' ? Math.max(1, x.peak - 1) : x.peak; x.club = k === 'coach' ? newClub(x.id, x.tier) : null; x.trust = 55; x.left = 3; x.pay = coachPay(x);
 }
 function coachPay(x) { return x.role === 'talk' ? Math.round(55000 + x.fans * 1900) : Math.round([0, 32000, 72000, 260000, 900000][x.tier] * SPORTS[x.id][7]); }
 const COACH_WAYS = { hard: ['Run them until they are sick', '🥵', 'fitness', 'They hate you. They have won nine in a row.', 'They hate you.'], clever: ['Draw it all on a board', '🧠', 'smarts', 'There were arrows. For once, everybody followed the arrows.', 'Somebody has drawn a hat on one of the arrows.'], kind: ['Learn all of their names, and their mothers\' names', '🫶', 'karma', 'They would run through a wall for you. One of them did. It was a thin wall.', 'They like you very much. They have lost to everybody.'], talk: ['The speech', '📣', 'looks', 'You used the pause. You always use the pause.', 'You used the pause. Somebody\'s telephone rang in it.'] };
@@ -273,7 +280,7 @@ registerAct('coach_year', (s, k) => {
   x.done = s.person.age;
   const good = statCheck(s.person.stats[c[2]] * 0.7 + x.skill * 0.15 + 8, 51 + x.tier * 6, c[2]);
   x.trust = clamp(x.trust + (good ? 17 : -15), 0, 100);
-  if (good && x.trust > 82 && chance(0.4)) { x.titles++; log(s, `${x.club} won the league, and they threw you in a fountain.`, 'milestone'); if (x.tier < 4) { x.tier++; x.club = newClub(); x.trust = 58; x.pay = coachPay(x); return { ok: true, title: 'Champions', text: `${c[3]} You won it. By Monday ${x.club} had rung.` }; } }
+  if (good && x.trust > 82 && chance(0.4)) { x.titles++; log(s, `${x.club} won the league, and they threw you in a fountain.`, 'milestone'); if (x.tier < 4) { x.tier++; x.club = newClub(x.id, x.tier); x.trust = 58; x.pay = coachPay(x); return { ok: true, title: 'Champions', text: `${c[3]} You won it. By Monday ${x.club} had rung.` }; } }
   return { ok: good, title: c[0], text: good ? c[3] : c[4] };
 });
 
@@ -291,7 +298,7 @@ registerSystem({
     if (p.prison) { log(s, `Your ${SPORTS[x.id][0].toLowerCase()} ended with a door shutting.`, 'sport'); p.sportPast = { id: x.id, peak: x.peak, titles: x.titles, cup: x.cup, seasons: x.seasons.length }; p.sport = null; return; }
     if (x.role === 'coach') {
       if (x.done !== p.age - 1) x.trust = clamp(x.trust - 7, 0, 100);
-      if (x.trust < 22 && chance(0.7)) { log(s, `${x.club} have let you go. They thanked you for everything, on a very small card.`, 'sport'); adjust(s, { happiness: -10, stress: 6 }); if (x.tier > 1) { x.tier--; x.club = newClub(); x.trust = 52; x.pay = coachPay(x); log(s, `${x.club} rang, a month later.`, 'sport'); } else { p.sport = null; return; } }
+      if (x.trust < 22 && chance(0.7)) { log(s, `${x.club} have let you go. They thanked you for everything, on a very small card.`, 'sport'); adjust(s, { happiness: -10, stress: 6 }); if (x.tier > 1) { x.tier--; x.club = newClub(x.id, x.tier); x.trust = 52; x.pay = coachPay(x); log(s, `${x.club} rang, a month later.`, 'sport'); } else { p.sport = null; return; } }
       if (p.age >= 68) { log(s, 'You gave the whistle to somebody younger.', 'sport'); p.sport = null; }
       return;
     }
@@ -315,7 +322,7 @@ registerSystem({
         x.tier--;
         x.pay = x.tier ? Math.round(TIER_PAY[x.tier] * d[7] * 0.8) : 0;
         x.left = 2;
-        if (isTeam(x)) x.club = x.tier ? newClub() : `${pick(CITIES)} Old Boys`;
+        if (isTeam(x)) x.club = x.tier ? newClub(x.id, x.tier) : `${pick(CITIES)} Old Boys`;
         adjust(s, { happiness: -6 });
         log(s, x.tier ? `They did not ask you to stay. You are with ${x.club || 'the ones coming up, and the ones going down'} now.` : 'Nobody rang this summer. You play on Sundays, for nothing, and it is almost the same.', 'sport');
       } else if (x.left <= 0) { x.left = rand(2, 3); if (isTeam(x)) { x.pay = Math.round(TIER_PAY[x.tier] * d[7] * (0.85 + x.fans / 160)); log(s, `${x.club} want you for ${x.left} more years, at ${fmtMoney(x.pay)}.`, 'sport'); } }
@@ -339,7 +346,7 @@ function renderSport() {
   if (x.role === 'talk') return `${head}<p class="small muted">${AFTER.talk[2]}</p>${statBar('Remembered', x.fans)}${kvRow('Pay', `${fmtMoney(x.pay)} a year`)}</div>${history}`;
   if (x.role === 'coach') return `${head}<p class="small muted">${d[8][x.tier]}. You are the coach.</p>${statBar('They trust you', x.trust)}${kvRow('Pay', `${fmtMoney(x.pay)} a year`)}${kvRow('Titles', x.titles)}</div><div class="card"><h2>This year</h2><div class="opts">${Object.entries(COACH_WAYS).map(([k, c]) => optionButton({ label: c[0], icon: c[1], fx: [[cap(c[2])]], act: 'coach_year', args: [k], locked: usedThisYear(G, 'coach') ? 'One plan a year. Then you stand there.' : null })).join('')}</div></div>${history}`;
   const last = p.age >= d[5] ? `<p class="small muted">You are ${p.age}. The young ones call you "sir".</p>` : `<p class="small muted">${talentLine(x)}</p>`;
-  return `${head}<div class="small muted">${d[8][x.tier]}${x.tier < 4 ? `. Next: ${d[8][x.tier + 1].toLowerCase()}, at about ${TIER_NEED[x.tier + 1]}` : ''}</div>${last}${statBar('Skill', x.skill)}${statBar('Form', x.form)}${statBar('Tired', x.tired, true)}${x.tier ? statBar('Fans', x.fans) : ''}${x.pay ? kvRow(isTeam(x) ? 'Pay' : 'Last year', fmtMoney(x.pay)) : ''}${isTeam(x) && x.tier ? kvRow('Contract', `${x.left} more year${x.left === 1 ? '' : 's'}`) : ''}${kvRow('Titles', x.titles)}${x.cup ? kvRow('For the country', x.cup) : ''}</div>
+  return `${head}<div class="small muted">${d[8][x.tier]}${x.tier < 4 ? `. Next: ${d[8][x.tier + 1].toLowerCase()}, at about ${TIER_NEED[x.tier + 1]}` : ''}</div>${last}${statBar('Skill', x.skill)}${statBar('Form', x.form)}${statBar('Tired', x.tired, true)}${x.tier ? statBar('Fans', x.fans) : ''}${x.pay ? kvRow(isTeam(x) ? 'Pay, every year' : 'Prize money, last year', `${fmtMoney(x.pay)}, ${fmtMoney(sportPay(G))} after tax`) : ''}${isTeam(x) && x.tier ? kvRow('Contract', `${x.left} more year${x.left === 1 ? '' : 's'}`) : ''}${kvRow('Titles', x.titles)}${x.cup ? kvRow('For the country', x.cup) : ''}</div>
     ${x.offer ? `<div class="card"><h2>An offer</h2><div class="opts">${optionButton({ label: esc(x.offer.club || d[8][x.offer.tier]), icon: '✍️', desc: `${d[8][x.offer.tier]}. It will not wait for ever.`, act: 'popup_open', args: ['sport_offer'] })}</div></div>` : ''}
     <div class="card"><h2>The season</h2><div class="opts">${optionButton({ label: x.play ? 'Go on' : 'Play the season', icon: d[1], desc: 'Three moments. The rest is running about.', act: 'sport_season', locked: seasonBlock(G) })}${x.tier >= 3 ? optionButton({ label: 'Play for the country', icon: '🏟️', desc: 'Every four years, and only the best.', act: 'popup_open', args: ['cup'], locked: cupBlock(G) }) : ''}</div></div>
     ${renderSportTalks(x)}

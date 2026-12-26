@@ -148,7 +148,7 @@ const BIZ_DECISIONS = [
   D('award', 'Business of the year', 'You are on the list. There is a dinner. There is a form, and a fee, and a man called Clive.', null, ['Go, in the good shoes', 0.45, { f: 14, m: 8, bank: -1 }, { bank: -1, m: 3 }, 'You won! It is glass, and shaped like a flame, or a fish.', 'You lost to a garden centre. Clive cried.'], ['Send {w}', 0.5, { f: 10, worker: 18, m: 6 }, { worker: 10 }, '{w} won it for you, and thanked their mum.', '{w} had the time of their life.'], ['Stay in', 1, { q: 3 }, {}, 'You had soup, and did the accounts, and it was rather nice.', '']),
   D('strike', 'They have sat down', 'All of them. In the middle of the floor. They would like Fridays, and a kettle that works.', b => b.morale < 62, ['Give them both', 1, { c: 3, m: 22 }, {}, 'It was the kettle. It had always been the kettle.', ''], ['Give them the kettle', 0.55, { m: 10 }, { m: -9, s: -6 }, 'They looked at each other. They got up.', 'They have brought their own kettle, and a drum.'], ['Wait', 0.35, { m: -4 }, { s: -12, m: -14 }, 'It got cold. They went home.', 'It did not get cold. Somebody brought a guitar.']),
   D('tech', 'Your whole system has stopped', 'There is a small picture of a padlock, and a clock. They would like some money by midnight.', null, ['Pay', 0.6, { bank: -8 }, { bank: -8, s: -7 }, 'It all came back. They sent a survey.', 'They took it, and asked for more.'], ['Start again, on paper', 0.7, { s: -5, m: 6 }, { s: -10 }, 'Everybody could see what everybody was doing. Some of it has stayed on paper.', 'Somebody has lost the paper.'], ['Ring {w}\'s nephew', 0.5, { f: 3, q: 3 }, { s: -9 }, 'He is fourteen. He asked for a pizza.', 'He is fourteen. It is worse now.']),
-  D('expand', 'An empty place, two streets away', 'You walked past it. You walked past it again. You have looked through the letter box.', b => b.level < 9, ['Take it', 0.62, { bank: -13, b: 7, m: -3 }, { bank: -18, b: 2 }, 'There is a queue at both. They are telling each other that the other one is better.', 'It is on the wrong side of the road. Nobody can say why that matters.'], ['Try it for a summer', 0.7, { bank: 3, f: 5 }, { bank: -4 }, 'It was a lovely summer. You have kept the key.', 'It rained.'], ['Walk past it a third time', 1, {}, {}, 'It is a dentist now.', '']),
+  D('expand', 'An empty place, two streets away', 'You walked past it. You walked past it again. You have looked through the letter box.', null, ['Take it', 0.62, { bank: -13, b: 7, m: -3 }, { bank: -18, b: 2 }, 'There is a queue at both. They are telling each other that the other one is better.', 'It is on the wrong side of the road. Nobody can say why that matters.'], ['Try it for a summer', 0.7, { bank: 3, f: 5 }, { bank: -4 }, 'It was a lovely summer. You have kept the key.', 'It rained.'], ['Walk past it a third time', 1, {}, {}, 'It is a dentist now.', '']),
   D('kid', 'Work experience', 'A school would like you to take somebody for two weeks. He is fifteen. He has not said anything yet.', null, ['Yes', 0.75, { karma: 5, m: 3, intern: 1 }, { m: -2, karma: 3 }, 'On the last day he said, "Can I stay?"', 'He set fire to a bin. It was not a large bin.'], ['Not this year', 1, {}, {}, 'You were fifteen once. Somebody had said yes.', '']),
   D('charity', 'The hall roof', 'They are mending the roof of the hall. Your name would be on a board. It would be spelt right. They have promised.', null, ['Pay for all of it', 1, { bank: -5, f: 9, karma: 8 }, {}, 'It is spelt right. It is on the roof.', '', [2, { s: 6 }, 'In the bad winter, people walked past two others to come to you. It was the roof.']], ['Give them something for the raffle', 1, { f: 2, karma: 2 }, {}, 'It was won by a man who already had one.', '']),
   D('famous', 'She would like it to be quiet', 'Somebody extremely famous has come in, in a hat, by the back door.', null, ['Say nothing to anybody', 1, { karma: 3, m: 2 }, {}, 'She stayed for two hours. She washed up her own cup.', '', [1, { f: 13 }, 'She has told a magazine that there is only one place where she is left alone. She has told them the address.']], ['Ask for a photograph', 0.6, { f: 11 }, { f: -4, m: -3 }, 'She took off the hat. It is behind the counter, in a frame.', 'She left. She left the hat.']),
@@ -219,15 +219,15 @@ function yearTeam(s, b) {
   }
   b.manager = !!managerOf(b);
 }
-function afterBiz(s, b) { newCands(b); b.ask = newAsk(b); }
+function afterBiz(s, b) { newCands(b); b.ask = newAsk(b); yearListed(s, b); }
 
 /* ---------------- Screen ---------------- */
 
 let BIZ_TAB = 'run';
 function uiBizTab(k) { BIZ_TAB = k; render(); }
 function bizTabs(b) {
-  const l = [['run', 'Run', '🏪'], ['team', 'People', '🧑'], ['ask', 'Decisions', '🤔'], ['money', 'Money', '💵']];
-  return `<div class="chips career-tabs">${l.map(t => `<button class="chip ${BIZ_TAB === t[0] ? 'on' : ''}" onclick="uiBizTab('${t[0]}')">${px(t[2])}${t[1]}${t[0] === 'ask' && b.ask ? '<i class="badge" aria-label="waiting"></i>' : ''}</button>`).join('')}</div>`;
+  const l = [['run', 'Run', '🏪'], ['team', 'People', '🧑'], ['ask', 'Decisions', '🤔'], ['money', 'Money', '💵'], ['own', 'Owners', '🤝']];
+  return `<div class="chips career-tabs five">${l.map(t => `<button class="chip ${BIZ_TAB === t[0] ? 'on' : ''}" onclick="uiBizTab('${t[0]}')">${px(t[2])}${t[1]}${(t[0] === 'ask' && b.ask) || (t[0] === 'own' && b.pub && b.pub.bid) ? '<i class="badge" aria-label="waiting"></i>' : ''}</button>`).join('')}</div>`;
 }
 function renderBizTeam(b) {
   ensureTeam(b);
